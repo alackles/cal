@@ -2,19 +2,11 @@
 
 ## What This Is
 
-[description of project, 4-5 sentences max]
+A personal family calendar app for a two-mom household, intended to be used only by us, not distributed or sold as a product. It can be personalized to our specific tastes.
 
 ## Specifications
 
 See @SPEC.md for full specs. **Do not edit SPEC.md** -- when changes arise or decisions are made regarding the layout of the app which a human might want to know, instead add to DECISIONS.md.
-
-## Working agreement
-
-[norms & goals to follow for the project - e.g., "The goal is something that just works"; "Must be securely robust to injection attacks"; things like that.]
-
-## Architecture Overview
-
-[begin with any initial constraints on stack or deployment; fills in over time as the project is built]
 
 ## Documentation
 
@@ -29,4 +21,4 @@ Freely update all these documents (except SPEC.md).
 
 ## Additional Notes
 
-[any notes or additional things you want claude to know at the outset of a project or on each turn]
+The repository will be hosted on GitHub publicly, so any private information should be .gitignored or otherwise hidden, but otherwise I don't mind people seeing the messy build process.
