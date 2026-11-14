@@ -1,0 +1,67 @@
+# ---- Secrets (this repo is public) ----
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.pem
+*.key
+*.keystore
+*.jks
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+credentials.json
+secrets/
+
+# ---- Real calendar data ----
+# Exports, DB dumps, and anything pulled from Outlook stay local.
+*.ics
+!tests/fixtures/**/*.ics
+*.sql
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+data/
+pgdata/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.python-version
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Node / Expo ----
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+# Generated native projects (Expo continuous native generation)
+ios/
+android/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# ---- Docker ----
+docker-compose.override.yml
+
+# ---- Editors / OS ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---- Claude Code (per-machine settings) ----
+.claude/settings.local.json
