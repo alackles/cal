@@ -1,1 +1,45 @@
-A personal calendar app.
+# cal
+
+A homemade calendar app for one specific family: two moms and a toddler.
+
+It isn't a product and isn't meant to become one. It's public because the build process might be interesting to someone, and because the ideas in it might be worth stealing.
+
+## Why build a calendar?
+
+We were running our household off several Outlook calendars stitched together, and it kept breaking. Things desynced, and Outlook had no way to say the things we actually needed to say to each other:
+
+- **"This affects you."** Most of my events are just "I'm busy." A few mean "you're handling dinner alone tonight." A normal calendar shows them all the same way.
+- **"This is happening, but we might not go."** Library storytime every Tuesday, the farmers market, a neighbor's open house. These are options, not commitments, and they shouldn't block time or set off reminders until we decide to go.
+- **"This is our kid's, so it's both of ours."** Charlie's appointments belong to both of us equally. Either of us can add, move, or annotate them.
+
+One of us also has a work Outlook calendar that has to stay accurate so colleagues and students can book time. So the app syncs with Outlook, but treats it as a mirror, not the home base.
+
+## How it works (planned)
+
+| Concept | What it means |
+| --- | --- |
+| **Salience** (`fyi` / `aware` / `important`) | How much your *partner* needs to notice an event. It controls how the event looks on their calendar, whether it shows on their widget, and whether they get a reminder. |
+| **Attendance mode** (`committed` / `background`) | Background events show up as dashed, lighter "maybe" blocks. You can promote a single occurrence ("we're going this week") without changing the whole series. |
+| **Three calendars** | One each for Acacia, Katie, and Charlie. Charlie's is fully shared. |
+| **Outlook bridge** | Work events come in read-only. Family events go out to Outlook as plain busy blocks. |
+
+Clients: web (desktop browser), Android, and iOS, with home screen widgets and push reminders.
+
+## Status
+
+Pre-build. The spec is written ([docs/SPEC.md](docs/SPEC.md)) and nothing is implemented yet.
+
+## For coders
+
+**Stack:** FastAPI + PostgreSQL backend in Docker on a VPS. A Microsoft Graph sync worker. One Expo (React Native) codebase for iOS, Android, and web, using expo-widgets and expo-notifications.
+
+**Repo layout:**
+
+- `docs/SPEC.md`: the original spec, frozen on purpose so you can see where the idea started
+- `docs/DECISIONS.md`: every design decision since then, and whether a human or the AI made it
+- `docs/HUMAN.md`: the human developer's to-do list
+- `docs/HANDOFF.md`: notes the AI leaves for its next session
+- `docs/plans/`: approved implementation plans
+- `CLAUDE.md`: instructions for Claude Code, which does most of the typing here
+
+**Forking:** almost everything is hardcoded for our two-person household, deliberately. If you fork it, plan to rip out the assumptions about who the users are. The salience and background-event ideas should carry over to other households fine.
