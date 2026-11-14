@@ -12,7 +12,7 @@ See @docs/SPEC.md for full specs. **Do not edit SPEC.md** -- when changes arise 
 
 - Exactly two users, forever. Don't build user management, invitations, multi-tenancy, or anything shaped like a product. Hardcoding the household is fine.
 - "Just works" beats "robust." Prefer the simplest mechanism that meets the spec (polling before queues, last-write-wins before merge logic). Mention the fancier option in a sentence if it'd earn its keep later.
-- No subscriptions or recurring fees to run our own app, and open, self-maintained tooling wins over convenience. Example: no paid Apple Developer account. We sideload and re-sign Katie's iOS app ourselves. Extra maintenance effort is an acceptable price.
+- No subscriptions or recurring fees to run our own app, and open, self-maintained tooling wins over convenience. Example: no paid Apple Developer account. We sideload and re-sign Katie's iOS app ourselves. Extra maintenance effort is an acceptable price. Exception: the VPS and domain name are acceptable paid infrastructure.
 - Follow the spec's build order (phases 1–6). Each phase should end with something usable.
 - Tests are sized to the stakes: recurrence expansion, timezones, and Outlook sync round-trips deserve real tests; CRUD plumbing mostly doesn't.
 

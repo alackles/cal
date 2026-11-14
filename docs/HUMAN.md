@@ -8,7 +8,7 @@ Pre-build. Spec written, repo docs set up, `.gitignore` in place. No code yet.
 
 ## Next time
 
-Outlook bridge settled (shared calendar link in, nothing written back). Next: start Phase 1 planning.
+All up-front design questions are answered. Next: plan Phase 1 (backend + web app, including tags) with Claude in plan mode.
 
 ## To do
 
