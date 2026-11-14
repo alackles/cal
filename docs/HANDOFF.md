@@ -20,4 +20,4 @@ Things you'd want to know:
   - Widgets on a free account are uncertain. A widget is its own App ID, and App Groups may not be allowed. Research this at Phase 4.
   - Building the app needs macOS (GitHub's free Mac build machines for public repos could do it). Re-signing can happen from Linux (Sideloader, SideStore).
 - iOS notification rework approved (see DECISIONS.md). VPS + domain are fine as paid infrastructure.
-- **Next concrete action:** Phase 1 planning in plan mode. Wait for Acacia's go-ahead before starting.
+- **Next concrete action:** Phase 1 is planned and approved: `docs/plans/2026-11-14-phase-1-backend-and-web.md`. Start at Step 0 when Acacia says go, one step per checkpoint.
