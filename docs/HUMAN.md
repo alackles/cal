@@ -13,10 +13,10 @@ Outlook bridge settled (shared calendar link in, nothing written back). Next: st
 ## To do
 
 - [ ] **Outlook publish check** (before Phase 2): in Outlook on the web, go to Settings → Calendar → Shared calendars → "Publish a calendar." See whether it's enabled for your account and whether it'll publish "all details." If it is, the link it gives you is a secret. Don't paste it anywhere public.
-- [ ] **Apple Developer decision** (before Phase 3): $99/yr paid program vs. a free Apple ID plus a borrowed Mac. See notes below.
 
 ## Done
 
+- Apple Developer decision: no paid account; sideload + re-sign ourselves (2026-11-14)
 - Template output styles removed from the repo (they were overriding your personal hobby/scholarly styles)
 - `.gitignore` added
 
