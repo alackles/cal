@@ -21,7 +21,7 @@ One of us also has a work Outlook calendar that has to stay accurate so colleagu
 | **Salience** (`fyi` / `aware` / `important`) | How much your *partner* needs to notice an event. It controls how the event looks on their calendar, whether it shows on their widget, and whether they get a reminder. |
 | **Attendance mode** (`committed` / `background`) | Background events show up as dashed, lighter "maybe" blocks. You can promote a single occurrence ("we're going this week") without changing the whole series. |
 | **Three calendars** | One each for Acacia, Katie, and Charlie. Charlie's is fully shared. |
-| **Outlook bridge** | Work events come in read-only. Family events go out to Outlook as plain busy blocks. |
+| **Outlook bridge** | Work events come in read-only, from Outlook's published calendar link. Nothing is pushed back to Outlook. |
 
 Clients: web (desktop browser), Android, and iOS, with home screen widgets and push reminders.
 
@@ -31,7 +31,7 @@ Pre-build. The spec is written ([docs/SPEC.md](docs/SPEC.md)) and nothing is imp
 
 ## For coders
 
-**Stack:** FastAPI + PostgreSQL backend in Docker on a VPS. A Microsoft Graph sync worker. One Expo (React Native) codebase for iOS, Android, and web, using expo-widgets and expo-notifications.
+**Stack:** FastAPI + PostgreSQL backend in Docker on a VPS. A small worker that polls Outlook's published `.ics` feed. One Expo (React Native) codebase for iOS, Android, and web.
 
 **Repo layout:**
 

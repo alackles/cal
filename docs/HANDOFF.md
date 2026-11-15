@@ -21,3 +21,9 @@ Things you'd want to know:
   - Building the app needs macOS (GitHub's free Mac build machines for public repos could do it). Re-signing can happen from Linux (Sideloader, SideStore).
 - iOS notification rework approved (see DECISIONS.md). VPS + domain are fine as paid infrastructure.
 - **Next concrete action:** Phase 1 is planned and approved: `docs/plans/2026-11-14-phase-1-backend-and-web.md`. Start at Step 0 when Acacia says go, one step per checkpoint.
+
+## 2026-11-15 — Phase 1 build begins
+
+- **Step 0 done:** the plan's decision table is in DECISIONS.md (plus one convention row for the `source`/`external_uid` schema swap). README's Outlook lines were stale (they still said busy blocks get pushed out and mentioned a Graph worker); fixed.
+- **Docker:** Acacia's user wasn't in the `docker` group at the start of this session, so `docker ps` failed with permission denied. Added to HUMAN.md. Until that's fixed, nothing that needs Postgres can be run by you either.
+- **Node is v18.19** on this machine. Recent Expo SDKs want Node 20+. Deal with this at Step 5 (likely suggest `nvm` or `fnm`, not a system package).

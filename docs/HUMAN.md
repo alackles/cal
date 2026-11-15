@@ -4,14 +4,18 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Pre-build. Spec written, repo docs set up, `.gitignore` in place. No code yet.
+Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). Building one step at a time, with a check from you after each.
 
 ## Next time
 
-All up-front design questions are answered. Next: plan Phase 1 (backend + web app, including tags) with Claude in plan mode.
+Phase 1, Step 1 check: start the dev database and API, hit `/health`, run the seed script. Instructions are in the To do list below.
 
 ## To do
 
+- [ ] **Let your user run Docker** (needed for Step 1's check, and for the tests). Right now `docker` says "permission denied" because you're not in the `docker` group. Run `sudo usermod -aG docker $USER`, then log out and back in (or run `newgrp docker` in one terminal). Heads-up: being in the `docker` group is effectively root on this machine. That's the usual tradeoff on a personal laptop, but it's your call. Rootless Docker is the alternative if you'd rather not.
+- [ ] **Pick passwords** for you and Katie when you run the seed script (Step 1). They're hashed before storage; the seed script prompts for them.
+- [ ] **Confirm or correct the default timezone.** I assumed `America/Chicago` (Appleton, WI). Tell Claude if that's wrong.
+- [ ] **Choose a VPS provider and register a domain** (needed by Step 9, deploy).
 - [ ] **Outlook publish check** (before Phase 2): in Outlook on the web, go to Settings → Calendar → Shared calendars → "Publish a calendar." See whether it's enabled for your account and whether it'll publish "all details." If it is, the link it gives you is a secret. Don't paste it anywhere public.
 
 ## Done
