@@ -18,7 +18,12 @@ See @docs/SPEC.md for full specs. **Do not edit SPEC.md** -- when changes arise 
 
 ## Architecture Overview
 
-Nothing is built yet. Planned shape (from the spec):
+**Built so far (Phase 1, in progress):**
+
+- `backend/`: FastAPI + SQLAlchemy 2.0 (sync) + Alembic, managed with uv. `app/models.py` is the schema. `app/seed.py` creates the household. Only `/health` is exposed so far.
+- `docker-compose.yml` at the root is the dev stack: Postgres 17, plus the API with live reload on `localhost:8000`.
+
+Planned shape (from the spec, as amended in DECISIONS.md):
 
 - **Backend** — FastAPI + PostgreSQL (SQLAlchemy/Alembic), Dockerized on a Linux VPS behind nginx. Source of truth for all calendar data.
 - **Sync worker** — Microsoft Graph bridge for Acacia's Outlook only: inbound read-only mirror (webhooks + delta polling), outbound busy blocks. Outlook is a mirror, never the source.

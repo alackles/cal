@@ -8,18 +8,28 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-Phase 1, Step 1 check: start the dev database and API, hit `/health`, run the seed script. Instructions are in the To do list below.
+**Phase 1, Step 1 check.** The dev stack is already running (I started it). From the repo root:
+
+1. Open http://localhost:8000/health. You should see `{"status":"ok"}`.
+2. Seed the household. It prompts for each person's login email and password:
+   `docker compose exec api python -m app.seed`
+3. Optional: open http://localhost:8000/docs. It only has `/health` for now. The rest of the API arrives in Steps 3–4.
+4. Optional: make a real `.env`: `cp .env.example .env`, then set `JWT_SECRET` (the command to generate one is in the file). This isn't needed until Step 3.
+
+Stop the stack with `docker compose down`. Your data survives in a Docker volume; `docker compose down -v` wipes it.
+
+Then tell Claude whether it worked, and whether to go on to Step 2 (recurrence math + tests).
 
 ## To do
 
-- [x] **Let your user run Docker** (needed for Step 1's check, and for the tests). Right now `docker` says "permission denied" because you're not in the `docker` group. Run `sudo usermod -aG docker $USER`, then log out and back in (or run `newgrp docker` in one terminal). Heads-up: being in the `docker` group is effectively root on this machine. That's the usual tradeoff on a personal laptop, but it's your call. Rootless Docker is the alternative if you'd rather not.
-- [x] **Pick passwords** for you and Katie when you run the seed script (Step 1). They're hashed before storage; the seed script prompts for them.
-- [x] **Confirm or correct the default timezone.** I assumed `America/Chicago` (Appleton, WI). Tell Claude if that's wrong.
-- [x] **Choose a VPS provider and register a domain** (needed by Step 9, deploy).
 - [ ] **Outlook publish check** (before Phase 2): in Outlook on the web, go to Settings → Calendar → Shared calendars → "Publish a calendar." See whether it's enabled for your account and whether it'll publish "all details." If it is, the link it gives you is a secret. Don't paste it anywhere public.
 
 ## Done
 
+- Added yourself to the `docker` group (2026-11-15). Terminals opened before that need a re-login, or `newgrp docker`.
+- Picked passwords for the seed script (2026-11-15). They go in when you run it; see "Next time."
+- Default timezone `America/Chicago` ticked (2026-11-15).
+- VPS provider and domain chosen (2026-11-15).
 - Apple Developer decision: no paid account; sideload + re-sign ourselves (2026-11-14)
 - Template output styles removed from the repo (they were overriding your personal hobby/scholarly styles)
 - `.gitignore` added
