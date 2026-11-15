@@ -25,9 +25,9 @@ See @docs/SPEC.md for full specs. **Do not edit SPEC.md** -- when changes arise 
 
 Planned shape (from the spec, as amended in DECISIONS.md):
 
-- **Backend** — FastAPI + PostgreSQL (SQLAlchemy/Alembic), Dockerized on a Linux VPS behind nginx. Source of truth for all calendar data.
-- **Sync worker** — Microsoft Graph bridge for Acacia's Outlook only: inbound read-only mirror (webhooks + delta polling), outbound busy blocks. Outlook is a mirror, never the source.
-- **Clients** — one Expo (React Native) codebase → iOS (Katie), Android (Acacia), web (Acacia's Linux desktop). Widgets via expo-widgets, push via expo-notifications.
+- **Backend** — FastAPI + PostgreSQL (SQLAlchemy/Alembic), Dockerized on a Linux VPS behind a TLS reverse proxy (nginx or Caddy, decided at Step 9). Source of truth for all calendar data.
+- **Outlook mirror** (Phase 2): polls Acacia's published Outlook `.ics` link and stores the events as a read-only mirror. Nothing is pushed back to Outlook. (The spec's Graph sync was replaced; see DECISIONS.md.)
+- **Clients** — one Expo (React Native) codebase → iOS (Katie), Android (Acacia), web (Acacia's Linux desktop). Widgets via expo-widgets. Reminders are local notifications on iOS (no paid Apple account), per DECISIONS.md.
 
 Core concepts that make this app different from a stock calendar: **salience** (how much your *partner* needs to care), **attendance mode** (committed vs. background "this exists as an option"), and Charlie's calendar as a fully shared space. See the spec's "Custom Concepts" section.
 
