@@ -22,14 +22,15 @@ Then tell Claude whether it worked, and whether to go on to Step 2 (recurrence m
 
 ## To do
 
-- [ ] **Outlook publish check** (before Phase 2): in Outlook on the web, go to Settings → Calendar → Shared calendars → "Publish a calendar." See whether it's enabled for your account and whether it'll publish "all details." If it is, the link it gives you is a secret. Don't paste it anywhere public.
+- [x] **Outlook publish check** (before Phase 2): in Outlook on the web, go to Settings → Calendar → Shared calendars → "Publish a calendar." See whether it's enabled for your account and whether it'll publish "all details." If it is, the link it gives you is a secret. Don't paste it anywhere public.
+- [ ] **Choose a domain** for the calendar.
 
 ## Done
 
 - Added yourself to the `docker` group (2026-11-15). Terminals opened before that need a re-login, or `newgrp docker`.
 - Picked passwords for the seed script (2026-11-15). They go in when you run it; see "Next time."
 - Default timezone `America/Chicago` ticked (2026-11-15).
-- VPS provider and domain chosen (2026-11-15).
+- VPS provider chosen (2026-11-15).
 - Apple Developer decision: no paid account; sideload + re-sign ourselves (2026-11-14)
 - Template output styles removed from the repo (they were overriding your personal hobby/scholarly styles)
 - `.gitignore` added
