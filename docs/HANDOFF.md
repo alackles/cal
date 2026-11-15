@@ -40,5 +40,6 @@ Things you'd want to know:
 - **Verifying without Docker:** before Docker worked, I ran the `pgserver` pip package (bundles Postgres 16 binaries) from the scratchpad to autogenerate and test the migration. It's a handy fallback if Docker is ever unavailable again.
 - **Tests against Postgres (Steps 2–4):** not wired yet. The plan says tests use the dev compose Postgres. Suggested shape: a `cal_test` database that the test fixture creates, built with `Base.metadata.create_all` (or `alembic upgrade`), and running `docker compose exec api pytest`.
 - The FastAPI TestClient warns that `httpx` is deprecated in favor of `httpx2` for starlette's test client. Harmless; consider swapping at Step 3.
-- **Open question:** Acacia ticked "confirm the America/Chicago default" in HUMAN.md without saying anything else. I asked her to confirm in words before marking it confirmed in DECISIONS.md.
-- **Next concrete action:** wait for Acacia's Step 1 check (seed + `/health`), then Step 2 (`backend/app/recurrence.py` + tests).
+- **Step 1 check passed** (2026-11-15): `/health` returns OK, and the dev DB is seeded with both real logins. Don't `docker compose down -v` casually: that wipes them, and she'd have to re-seed.
+- Confirmed: `America/Chicago` is right. VPS is Hetzner; domain not chosen yet (HUMAN.md). Outlook publishing works with **all details**, so the Phase 2 `.ics` mirror gets real titles and notes, not just busy blocks.
+- **Next concrete action:** Step 2 (`backend/app/recurrence.py` + tests), once Acacia says go. Recurrence is pure functions, so most tests need no DB. Wire up the Postgres test fixture at Step 3.

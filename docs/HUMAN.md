@@ -8,29 +8,19 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**Phase 1, Step 1 check.** The dev stack is already running (I started it). From the repo root:
-
-1. Open http://localhost:8000/health. You should see `{"status":"ok"}`.
-2. Seed the household. It prompts for each person's login email and password:
-   `docker compose exec api python -m app.seed`
-3. Optional: open http://localhost:8000/docs. It only has `/health` for now. The rest of the API arrives in Steps 3–4.
-4. Optional: make a real `.env`: `cp .env.example .env`, then set `JWT_SECRET` (the command to generate one is in the file). This isn't needed until Step 3.
-
-Stop the stack with `docker compose down`. Your data survives in a Docker volume; `docker compose down -v` wipes it.
-
-Then tell Claude whether it worked, and whether to go on to Step 2 (recurrence math + tests).
+Step 1 passed. Waiting on your go-ahead for **Step 2**: recurrence math + tests. Its check: run `docker compose exec api pytest` and skim the test names to confirm they describe the behaviors you want.
 
 ## To do
 
-- [x] **Outlook publish check** (before Phase 2): in Outlook on the web, go to Settings → Calendar → Shared calendars → "Publish a calendar." See whether it's enabled for your account and whether it'll publish "all details." If it is, the link it gives you is a secret. Don't paste it anywhere public.
-- [ ] **Choose a domain** for the calendar.
+- [ ] **Choose a domain** for the calendar (needed by Step 9, deploy).
 
 ## Done
 
 - Added yourself to the `docker` group (2026-11-15). Terminals opened before that need a re-login, or `newgrp docker`.
-- Picked passwords for the seed script (2026-11-15). They go in when you run it; see "Next time."
-- Default timezone `America/Chicago` ticked (2026-11-15).
-- VPS provider chosen (2026-11-15).
+- Phase 1, Step 1 check passed: `/health` OK, and the seed created both logins (2026-11-15).
+- Default timezone `America/Chicago` confirmed (2026-11-15).
+- VPS provider chosen: Hetzner (2026-11-15).
+- Outlook publish check: publishing is enabled and can include all details (2026-11-15). The link is a secret; it'll go in `.env` in Phase 2.
 - Apple Developer decision: no paid account; sideload + re-sign ourselves (2026-11-14)
 - Template output styles removed from the repo (they were overriding your personal hobby/scholarly styles)
 - `.gitignore` added

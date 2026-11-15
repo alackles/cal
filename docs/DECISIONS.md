@@ -17,5 +17,7 @@
 | 2026-11-14 | **Recurring edits offer This one / This and following / All.** "This and following" splits the series in two. | Had recommended only This/All. | Chose all three. |
 | 2026-11-14 | **Each viewer picks colors for all three calendars** in their own view. These are the default fills for untagged events and are private, like tags. *Diverges from spec* (a single color per user, shown to the partner). | Proposed. | Chose it. |
 | 2026-11-14 | **Partner's events are read-only to you.** You edit your own calendar plus Charlie's. You can still tag partner events privately. | Proposed, from a reading of the spec. | Chose it. |
-| 2026-11-14 | **Events store an IANA timezone**, so recurrences keep wall-clock time across DST. Default `America/Chicago` (*unconfirmed*: assumed from Lawrence University's location). | Convention. | |
+| 2026-11-14 | **Events store an IANA timezone**, so recurrences keep wall-clock time across DST. Default `America/Chicago`. | Convention; guessed the default from Lawrence University's location. | Confirmed Chicago (2026-11-15). |
 | 2026-11-14 | **Event schema swaps `outlook_event_id`/`sync_direction` for `source` (`app`/`outlook`) plus a nullable `external_uid`.** Follows from the `.ics`-feed bridge: there's no outbound sync, and the feed's UID gives mirrored events a stable identity so tags survive re-polls. *Diverges from spec.* | Convention (follows from the earlier Outlook decisions). | |
+| 2026-11-15 | **Hosting on a Hetzner VPS.** Domain not chosen yet. | | Chose it. |
+| 2026-11-15 | **Outlook's published calendar link includes all details** (not just free/busy), so the Phase 2 mirror can show real titles, locations, and notes. | | Checked her Outlook settings. |
