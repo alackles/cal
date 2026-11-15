@@ -8,7 +8,7 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**Phase 1, Step 2 check.** Run `docker compose exec api pytest -v` and skim the test names (34 of them, in `backend/tests/test_recurrence.py`). Each name is a behavior. Tell Claude if any is wrong or missing. Then say whether to go on to Step 3 (login + events API).
+Step 2 approved. Waiting on your go-ahead for **Step 3**: login + the events API. Its check: try the endpoints in the interactive docs at http://localhost:8000/docs.
 
 ## To do
 
@@ -16,6 +16,7 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Done
 
+- Phase 1, Step 2 check passed: recurrence test names reviewed and approved (2026-11-15).
 - Added yourself to the `docker` group (2026-11-15). Terminals opened before that need a re-login, or `newgrp docker`.
 - Phase 1, Step 1 check passed: `/health` OK, and the seed created both logins (2026-11-15).
 - Default timezone `America/Chicago` confirmed (2026-11-15).

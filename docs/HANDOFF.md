@@ -48,5 +48,8 @@ Things you'd want to know:
   - `plan_split` returns a `SplitPlan` (old rule, new rule, new start/end, exceptions to move/drop). The API layer applies it: update rows, re-point moved exceptions, delete dropped ones, **copy every viewer's `event_tags` row** (that test belongs to Step 4).
   - Tests construct transient `Event`/`EventException` rows. Python-side column defaults don't apply until flush, so the test helpers set every field explicitly.
   - Mutation check done: expanding in UTC instead of local makes 10 tests fail. The suite has teeth.
-- **Open for Step 3:** what "edit All" does to existing exceptions when the series' timing changes. Recommended: drop them, the same rule as the split (and what Outlook does). The alternative is re-keying by local date, which works only when the days stay the same. Ask Acacia. Also: `normalize_rrule` must be called on every client-supplied rule, and start times should be truncated to whole seconds (dateutil drops microseconds from DTSTART, which would break identity matching).
+- **Step 2 approved** (2026-11-15). Acacia liked the DST trick.
+- **Settled for Step 3:** "edit All" with a timing change drops the series' exceptions (DECISIONS.md). Monthly-on-the-31st skipping is fine; she has no such events, so no "last day of month" preset.
+- **Test names double as documentation.** Acacia noticed the recurrence test names read like a behavior spec and could seed user-facing docs later. Keep writing test names as plain-English sentences about behavior, not implementation. `pytest --collect-only -q` turns them into a list. This is an idea, not a commitment to write docs.
+- Still true for Step 3: `normalize_rrule` must be called on every client-supplied rule, and start times should be truncated to whole seconds (dateutil drops microseconds from DTSTART, which would break identity matching).
 - **Next concrete action:** Step 3 (auth + events API + Postgres test fixture), once Acacia says go.
