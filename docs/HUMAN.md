@@ -8,7 +8,7 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-Step 1 passed. Waiting on your go-ahead for **Step 2**: recurrence math + tests. Its check: run `docker compose exec api pytest` and skim the test names to confirm they describe the behaviors you want.
+**Phase 1, Step 2 check.** Run `docker compose exec api pytest -v` and skim the test names (34 of them, in `backend/tests/test_recurrence.py`). Each name is a behavior. Tell Claude if any is wrong or missing. Then say whether to go on to Step 3 (login + events API).
 
 ## To do
 

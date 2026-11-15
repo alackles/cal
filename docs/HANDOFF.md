@@ -42,4 +42,11 @@ Things you'd want to know:
 - The FastAPI TestClient warns that `httpx` is deprecated in favor of `httpx2` for starlette's test client. Harmless; consider swapping at Step 3.
 - **Step 1 check passed** (2026-11-15): `/health` returns OK, and the dev DB is seeded with both real logins. Don't `docker compose down -v` casually: that wipes them, and she'd have to re-seed.
 - Confirmed: `America/Chicago` is right. VPS is Hetzner; domain not chosen yet (HUMAN.md). Outlook publishing works with **all details**, so the Phase 2 `.ics` mirror gets real titles and notes, not just busy blocks.
-- **Next concrete action:** Step 2 (`backend/app/recurrence.py` + tests), once Acacia says go. Recurrence is pure functions, so most tests need no DB. Wire up the Postgres test fixture at Step 3.
+- **Step 2 done (recurrence), awaiting Acacia's skim of the test names.**
+  - `app/recurrence.py` is pure. `expand()`, `normalize_rrule()`, `plan_split()`, `cap_before()`, and `is_occurrence()` take ORM rows or transient instances (Protocols).
+  - Key trick: the rrule's DTSTART is the event's start *as an aware datetime in its own zoneinfo*. dateutil then does wall-clock stepping, and comparisons against UTC `UNTIL` are absolute. I verified this on dateutil 4.0.
+  - `plan_split` returns a `SplitPlan` (old rule, new rule, new start/end, exceptions to move/drop). The API layer applies it: update rows, re-point moved exceptions, delete dropped ones, **copy every viewer's `event_tags` row** (that test belongs to Step 4).
+  - Tests construct transient `Event`/`EventException` rows. Python-side column defaults don't apply until flush, so the test helpers set every field explicitly.
+  - Mutation check done: expanding in UTC instead of local makes 10 tests fail. The suite has teeth.
+- **Open for Step 3:** what "edit All" does to existing exceptions when the series' timing changes. Recommended: drop them, the same rule as the split (and what Outlook does). The alternative is re-keying by local date, which works only when the days stay the same. Ask Acacia. Also: `normalize_rrule` must be called on every client-supplied rule, and start times should be truncated to whole seconds (dateutil drops microseconds from DTSTART, which would break identity matching).
+- **Next concrete action:** Step 3 (auth + events API + Postgres test fixture), once Acacia says go.
