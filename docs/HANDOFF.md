@@ -52,4 +52,12 @@ Things you'd want to know:
 - **Settled for Step 3:** "edit All" with a timing change drops the series' exceptions (DECISIONS.md). Monthly-on-the-31st skipping is fine; she has no such events, so no "last day of month" preset.
 - **Test names double as documentation.** Acacia noticed the recurrence test names read like a behavior spec and could seed user-facing docs later. Keep writing test names as plain-English sentences about behavior, not implementation. `pytest --collect-only -q` turns them into a list. This is an idea, not a commitment to write docs.
 - Still true for Step 3: `normalize_rrule` must be called on every client-supplied rule, and start times should be truncated to whole seconds (dateutil drops microseconds from DTSTART, which would break identity matching).
-- **Next concrete action:** Step 3 (auth + events API + Postgres test fixture), once Acacia says go.
+- **Step 3 done (auth + events API), awaiting Acacia's `/docs` walkthrough.** 65 tests (34 recurrence + 31 API).
+  - `app/auth.py`: JWT plus the `CurrentUser` dependency. `OAuth2PasswordBearer(tokenUrl="/auth/login")` gives `/docs` its login button.
+  - `app/permissions.py`: `can_edit_calendar` and `can_edit_event`. Step 4's `editable` display flag should call these, not reimplement them.
+  - `app/routes/events.py`: all scopes. `_edit_following` calls `plan_split` twice: once to learn the occurrence's original start/end (needed to decide `timing_changed`), then for real. It's cheap, and clearer than threading the logic through. **The split already copies every viewer's `event_tags` rows** (insert-from-select), but nothing tests that yet. Step 4's test should split a series that both users have tagged.
+  - A client that sends the *unchanged* RRULE on a "following" edit gets the remainder rule (e.g. COUNT reduced). A changed rule applies as sent.
+  - `tests/conftest.py` points `DATABASE_URL` at `<db>_test` *before* importing app modules. It creates that database if missing, runs `create_all` once per session, and does `TRUNCATE ... RESTART IDENTITY` before each test, so users are always ids 1 (Acacia) and 2 (Katie). Works both on the host (`uv run pytest`, via localhost:5432) and in the container.
+  - Mutation checks: the permission tests catch "anyone edits anything" (4 failures), and the split tests catch "split forgets exceptions" (1 failure).
+  - Swapped dev dep `httpx` → `httpx2` (Starlette 1.10 deprecates httpx for TestClient). Added `python-multipart` for the login form.
+- **Next concrete action:** Step 4 (tags, calendar colors, `display.py`, privacy tests), once Acacia says go.

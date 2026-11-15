@@ -8,7 +8,20 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-Step 2 approved. Waiting on your go-ahead for **Step 3**: login + the events API. Its check: try the endpoints in the interactive docs at http://localhost:8000/docs.
+**Phase 1, Step 3 check: the events API.** I rebuilt the running stack. Your seeded logins are still there.
+
+1. Open http://localhost:8000/docs and click **Authorize** (top right). Put your email in *username* and your password in *password*; leave the client fields blank.
+2. **Make a repeating event.** Open `POST /events` → *Try it out*, paste this, and hit Execute. It's made-up data, but it does land in your local dev database:
+   ```json
+   {"calendar_id": "charlie", "title": "Storytime", "start_time": "2026-11-17T10:00:00-06:00",
+    "end_time": "2026-11-17T11:00:00-06:00", "recurrence_rule": "FREQ=WEEKLY;COUNT=5",
+    "attendance_mode": "background"}
+   ```
+3. **See the occurrences.** `GET /events` with start `2026-11-01T00:00:00Z` and end `2026-12-31T00:00:00Z`. Use the Z form; a `+` in a URL turns into a space.
+4. **Edit one.** Copy an occurrence's `event_id` and `original_start` into `PATCH /events/{event_id}/occurrences/{original_start}` with `{"scope": "this", "attendance_mode": "committed"}`. That's "we're going this week." Then try `"scope": "following"` with a new title on a later one, and list again.
+5. **Permissions.** Make an event on `"calendar_id": "acacia"`. Click Authorize → Logout, then log in as Katie. She should see it in the list but get **403** when she edits it. She *can* edit the Charlie events.
+
+The raw responses won't show tags or colors yet; those arrive in Step 4. Then tell Claude how it went, and whether to go on to Step 4 (tags, calendar colors, per-viewer display).
 
 ## To do
 

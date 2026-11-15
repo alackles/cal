@@ -4,8 +4,12 @@ from sqlalchemy import text
 
 from app import config
 from app.db import SessionDep
+from app.routes import auth, events
 
-app = FastAPI(title="cal")
+if not config.JWT_SECRET:
+    raise RuntimeError("JWT_SECRET is not set. Copy .env.example to .env and fill it in.")
+
+app = FastAPI(title="cal", description="Family calendar API. Log in with the Authorize button.")
 
 app.add_middleware(
     CORSMiddleware,
@@ -14,8 +18,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
+app.include_router(events.router)
 
-@app.get("/health")
+
+@app.get("/health", tags=["health"])
 def health(session: SessionDep) -> dict:
     # Touch the database so "ok" means the whole stack is up, not just uvicorn.
     session.execute(text("SELECT 1"))

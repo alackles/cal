@@ -20,7 +20,7 @@ See @docs/SPEC.md for full specs. **Do not edit SPEC.md** -- when changes arise 
 
 **Built so far (Phase 1, in progress):**
 
-- `backend/`: FastAPI + SQLAlchemy 2.0 (sync) + Alembic, managed with uv. `app/models.py` is the schema. `app/seed.py` creates the household. Only `/health` is exposed so far.
+- `backend/`: FastAPI + SQLAlchemy 2.0 (sync) + Alembic, managed with uv. `app/models.py` is the schema. `app/seed.py` creates the household. `app/recurrence.py` holds the pure recurrence/DST/split math. Routes: login (JWT), `/me`, `/calendars`, and events CRUD with This/Following/All edit scopes (`app/routes/`). Edit rights live in `app/permissions.py`. Tests: `docker compose exec api pytest`, against a separate `cal_test` database.
 - `docker-compose.yml` at the root is the dev stack: Postgres 17, plus the API with live reload on `localhost:8000`.
 
 Planned shape (from the spec, as amended in DECISIONS.md):

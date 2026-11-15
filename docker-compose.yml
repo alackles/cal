@@ -26,6 +26,8 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql+psycopg://cal:cal@db:5432/cal
+      # Dev-only fallback so the stack runs without a .env. Prod has no fallback.
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-do-not-use-in-production}
     depends_on:
       db:
         condition: service_healthy
