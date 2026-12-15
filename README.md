@@ -27,16 +27,17 @@ Clients: web (desktop browser), Android, and iOS, with home screen widgets and p
 
 ## Status
 
-Pre-build. The spec is written ([docs/SPEC.md](docs/SPEC.md)) and nothing is implemented yet.
+Phase 1 of 6, in progress. The backend works (login, events, recurring events with "this one / this and following / all" edits) and is tested. No app to look at yet; the web calendar comes next, after tags and colors.
 
 ## For coders
 
-**Stack:** FastAPI + PostgreSQL backend in Docker on a VPS. A small worker that polls Outlook's published `.ics` feed. One Expo (React Native) codebase for iOS, Android, and web.
+**Stack:** FastAPI + PostgreSQL backend, hosted on a home server and reachable only over our Tailscale network. A small worker that polls Outlook's published `.ics` feed. One Expo (React Native) codebase for iOS, Android, and web.
 
 **Repo layout:**
 
+- `docs/DESIGN.md`: what's true about the design right now, kept short
 - `docs/SPEC.md`: the original spec, frozen on purpose so you can see where the idea started
-- `docs/DECISIONS.md`: every design decision since then, and whether a human or the AI made it
+- `docs/DECISIONS.md`: every design decision since then, whether a human or the AI made it, and sometimes what we expect to happen
 - `docs/HUMAN.md`: the human developer's to-do list
 - `docs/HANDOFF.md`: notes the AI leaves for its next session
 - `docs/plans/`: approved implementation plans

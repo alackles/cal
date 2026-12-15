@@ -1,63 +1,45 @@
 # Handoff
 
-## 2026-11-14 — first session
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-15. The November narrative is in git history: `git log -p docs/HANDOFF.md`.*
 
-The project was set up from Acacia's Claude Code template repo; the spec was drafted in Claude.ai beforehand. This session only touched docs: rewrote CLAUDE.md and README.md, added `.gitignore`, and logged decisions.
+## Where things stand
 
-Things you'd want to know:
+Phase 1, Steps 0–3 built. The Step 3 check (Acacia walks the events API in `/docs`) **never happened**. It gets redone here once the database is up.
 
-- **Output-style override.** The template repo shipped `.claude/output-styles/TEMPLATE-hobby.md` with `name: hobby`, which silently overrode Acacia's real `~/.claude/output-styles/hobby.md`, so the first session ran on a placeholder-filled style. I deleted the templates. If your style ever has `[your name]`-type placeholders in it, check for this override again.
-- **Per-viewer tags** are the big addition beyond the spec (see DECISIONS.md). The mental model: event *facts* are shared; event *presentation* (tags, colors) is per-viewer and private. I recommended building the table into the Phase 1 schema. Acacia hasn't confirmed that. Also unconfirmed: my proposal that the tag sets the fill color while salience and attendance keep controlling weight, border, and dashes.
-- **Titles always show** across partners. `fyi` only dims.
-- **Outlook bridge settled, and much smaller than the spec.** Inbound = poll Outlook's shared/published `.ics` link (a secret; goes in `.env`). Outbound busy blocks are dropped: Acacia marks busy manually. No Graph, no Azure app. Both changes are logged in DECISIONS.md as spec divergences. Still open: whether she also wants family events *visible inside Outlook*. If yes, the app can serve its own `.ics` feed for Outlook to subscribe to (visual only, no free/busy).
-- **Tag colors:** confirmed as the initial approach (tag = fill; salience/attendance = weight/border/dashes).
-- **Git author gotcha:** this environment sets `GIT_AUTHOR_NAME=Claude` (and the email) globally. That's right for your commits, but if you ever commit something Acacia wrote, unset those vars (`env -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL git commit ...`). First session's history was split: spec + her setup edits under her name, docs/.gitignore/template removal under Claude.
-- **Tags are Phase 1 now** (Acacia overruled my "defer the tables" suggestion; she has a clear model). Tags attach at the series level, never to an occurrence. They are just buckets. Resolved: **one tag per event per viewer** (a nullable tag reference on the viewer's per-event row, not a many-to-many table), and the tag interface ships in Phase 1. Tags on Outlook-mirrored events need the mirror to keep a stable identity per event (`.ics` UID) across re-polls.
-- **No paid Apple account, ever.** This is a principle (open software, no recurring fees), not a budget question, so don't re-suggest the $99 as "easier." Consequences to design around:
-  - On iOS, nothing can be pushed from the server to the native app.
-  - Reminders for Katie's events should be *local* notifications, scheduled on the phone itself.
-  - Web Push to a Safari home-screen web app needs no developer account; that's a possible route for "partner just added something important" alerts.
-  - Widgets on a free account are uncertain. A widget is its own App ID, and App Groups may not be allowed. Research this at Phase 4.
-  - Building the app needs macOS (GitHub's free Mac build machines for public repos could do it). Re-signing can happen from Linux (Sideloader, SideStore).
-- iOS notification rework approved (see DECISIONS.md). VPS + domain are fine as paid infrastructure.
-- **Next concrete action:** Phase 1 is planned and approved: `docs/plans/2026-11-14-phase-1-backend-and-web.md`. Start at Step 0 when Acacia says go, one step per checkpoint.
+The project moved this month from the machine it was started on to `church`, the household's Arch server, under the `hub` account in `~/apps/cal`. Production is now planned for church too, as a tailnet-only Tailscale Service (DECISIONS.md, 2026-12-15). The hub-level `~/apps/CLAUDE.md` covers the box: no sudo for `hub`, the tailscale operator rules and guard hook, the serve snapshot habit, and the URL registry. Read it before any tailscale or systemd work.
 
-## 2026-11-15 — Phase 1 build begins
+The 2026-12-15 session also reorganized the docs: DESIGN.md is new, this file is now rewritten each session, and DECISIONS.md and SPEC.md are no longer loaded automatically.
 
-- **Step 0 done:** the plan's decision table is in DECISIONS.md (plus one convention row for the `source`/`external_uid` schema swap). README's Outlook lines were stale (they still said busy blocks get pushed out and mentioned a Graph worker); fixed.
-- **Docker:** Acacia's user wasn't in the `docker` group at the start of this session. She added it mid-session. If your shell still predates the group change, `docker` fails with permission denied, but `sg docker -c "docker compose ..."` works. Another container stack on this machine (LibreChat) is running, but it doesn't bind host ports 5432 or 8000.
-- **Node is v18.19** on this machine. Recent Expo SDKs want Node 20+. Deal with this at Step 5 (likely suggest `nvm` or `fnm`, not a system package).
-- **Step 1 done (backend skeleton), awaiting Acacia's check.** What exists:
-  - `backend/` is a uv project (no build-system; run things as `python -m app.x` from `backend/`).
-  - `app/config.py` holds env-var constants and loads the repo-root `.env`.
-  - `app/db.py` has the engine plus a `SessionDep` Annotated dependency. Use it in routes; ruff's B008 rejects `= Depends(...)` defaults.
-  - `app/models.py` has every table in the plan. Enums are VARCHAR + CHECK, not native PG enums, so migrations stay painless.
-  - `event_tags` has a composite FK `(tag_id, user_id) → tags(id, user_id)`. The DB itself refuses filing an event under someone else's tag. I verified that it raises `ForeignKeyViolation`.
-  - `app/auth.py` is argon2 hashing only so far.
-  - `app/seed.py` is idempotent and prompts for emails and passwords.
-  - One Alembic migration (autogenerated).
-- **Dev stack:** the api container's venv lives at `/opt/venv`, so the `./backend` bind-mount doesn't hide it. The container runs `alembic upgrade head` on every start, with `--reload`. Postgres is 17 (not 18: 18 moved its data directory, which breaks the usual volume path).
-- **Verifying without Docker:** before Docker worked, I ran the `pgserver` pip package (bundles Postgres 16 binaries) from the scratchpad to autogenerate and test the migration. It's a handy fallback if Docker is ever unavailable again.
-- **Tests against Postgres (Steps 2–4):** not wired yet. The plan says tests use the dev compose Postgres. Suggested shape: a `cal_test` database that the test fixture creates, built with `Base.metadata.create_all` (or `alembic upgrade`), and running `docker compose exec api pytest`.
-- The FastAPI TestClient warns that `httpx` is deprecated in favor of `httpx2` for starlette's test client. Harmless; consider swapping at Step 3.
-- **Step 1 check passed** (2026-11-15): `/health` returns OK, and the dev DB is seeded with both real logins. Don't `docker compose down -v` casually: that wipes them, and she'd have to re-seed.
-- Confirmed: `America/Chicago` is right. VPS is Hetzner; domain not chosen yet (HUMAN.md). Outlook publishing works with **all details**, so the Phase 2 `.ics` mirror gets real titles and notes, not just busy blocks.
-- **Step 2 done (recurrence), awaiting Acacia's skim of the test names.**
-  - `app/recurrence.py` is pure. `expand()`, `normalize_rrule()`, `plan_split()`, `cap_before()`, and `is_occurrence()` take ORM rows or transient instances (Protocols).
-  - Key trick: the rrule's DTSTART is the event's start *as an aware datetime in its own zoneinfo*. dateutil then does wall-clock stepping, and comparisons against UTC `UNTIL` are absolute. I verified this on dateutil 4.0.
-  - `plan_split` returns a `SplitPlan` (old rule, new rule, new start/end, exceptions to move/drop). The API layer applies it: update rows, re-point moved exceptions, delete dropped ones, **copy every viewer's `event_tags` row** (that test belongs to Step 4).
-  - Tests construct transient `Event`/`EventException` rows. Python-side column defaults don't apply until flush, so the test helpers set every field explicitly.
-  - Mutation check done: expanding in UTC instead of local makes 10 tests fail. The suite has teeth.
-- **Step 2 approved** (2026-11-15). Acacia liked the DST trick.
-- **Settled for Step 3:** "edit All" with a timing change drops the series' exceptions (DECISIONS.md). Monthly-on-the-31st skipping is fine; she has no such events, so no "last day of month" preset.
-- **Test names double as documentation.** Acacia noticed the recurrence test names read like a behavior spec and could seed user-facing docs later. Keep writing test names as plain-English sentences about behavior, not implementation. `pytest --collect-only -q` turns them into a list. This is an idea, not a commitment to write docs.
-- Still true for Step 3: `normalize_rrule` must be called on every client-supplied rule, and start times should be truncated to whole seconds (dateutil drops microseconds from DTSTART, which would break identity matching).
-- **Step 3 done (auth + events API), awaiting Acacia's `/docs` walkthrough.** 65 tests (34 recurrence + 31 API).
-  - `app/auth.py`: JWT plus the `CurrentUser` dependency. `OAuth2PasswordBearer(tokenUrl="/auth/login")` gives `/docs` its login button.
-  - `app/permissions.py`: `can_edit_calendar` and `can_edit_event`. Step 4's `editable` display flag should call these, not reimplement them.
-  - `app/routes/events.py`: all scopes. `_edit_following` calls `plan_split` twice: once to learn the occurrence's original start/end (needed to decide `timing_changed`), then for real. It's cheap, and clearer than threading the logic through. **The split already copies every viewer's `event_tags` rows** (insert-from-select), but nothing tests that yet. Step 4's test should split a series that both users have tagged.
-  - A client that sends the *unchanged* RRULE on a "following" edit gets the remainder rule (e.g. COUNT reduced). A changed rule applies as sent.
-  - `tests/conftest.py` points `DATABASE_URL` at `<db>_test` *before* importing app modules. It creates that database if missing, runs `create_all` once per session, and does `TRUNCATE ... RESTART IDENTITY` before each test, so users are always ids 1 (Acacia) and 2 (Katie). Works both on the host (`uv run pytest`, via localhost:5432) and in the container.
-  - Mutation checks: the permission tests catch "anyone edits anything" (4 failures), and the split tests catch "split forgets exceptions" (1 failure).
-  - Swapped dev dep `httpx` → `httpx2` (Starlette 1.10 deprecates httpx for TestClient). Added `python-multipart` for the login form.
-- **Next concrete action:** Step 4 (tags, calendar colors, `display.py`, privacy tests), once Acacia says go.
+## Next actions, in order
+
+1. **Postgres.** Acacia is installing the `postgresql` package (`sudo pacman -S postgresql`); check with `which initdb`. Then, all as `hub`:
+   - `initdb` a cluster under `hub`'s home, using scram-sha-256 auth. Other accounts on church can reach 127.0.0.1, so no `trust` lines.
+   - Listen on 127.0.0.1:5432 only. Set `unix_socket_directories` to a directory `hub` owns, because `/run/postgresql` belongs to the `postgres` user.
+   - Run it from a `systemctl --user` unit (linger is on).
+   - Create the role and the `cal` database, and put `DATABASE_URL` and a real `JWT_SECRET` in `cal/.env`.
+   - Get `uv run pytest` fully green from `backend/`. The conftest makes `cal_test` itself.
+   - Retire `docker-compose.yml` and `backend/Dockerfile`, and replace the README/CLAUDE run instructions with the native ones.
+   - Don't show passwords in chat or commit them.
+2. **Dev API as a user service, served as `svc:cal-dev`.**
+   - Run uvicorn on 127.0.0.1:8000 from a `systemctl --user` unit, with `alembic upgrade head` before start.
+   - Define the Service through the Tailscale API (`~/.env` has the key; see the hub CLAUDE.md for how to pass it safely).
+   - Snapshot `tailscale serve status --json`, then run `tailscale serve --service=svc:cal-dev --https=443 http://127.0.0.1:8000`.
+   - Add a row to the hub registry.
+3. **Seeding is Acacia's job.** `uv run python -m app.seed` prompts for both logins' emails and passwords, so she runs it herself over SSH. The old dev database stayed on the other machine; nothing in it needs migrating (made-up data).
+4. **The Step 3 walkthrough**, at the `svc:cal-dev` URL. The instructions are in HUMAN.md; update the URL there once the service exists.
+5. **Step 4:** tags, calendar colors, `display.py`, privacy tests. Fold in the fix for the one-occurrence validation gap (gotchas below).
+
+## Gotchas that are still live
+
+- **Git authorship.** `GIT_AUTHOR_NAME`/`EMAIL` are set to Claude in `~/.claude/settings.json`, which is right for your commits. To commit something Acacia wrote, use `env -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL git commit ...`.
+- **Public repo.** Write tailnet URLs as `<tailnet>.ts.net` in anything committed here.
+- **Toolchain on church.** Python 3.14 (fine: all 34 recurrence tests pass and ruff is clean), Node 26 (should be fine for Expo; check at Step 5), uv, no Docker.
+- **Fallback database.** If Postgres is ever unavailable, the `pgserver` pip package bundles Postgres binaries and runs from a scratch directory. Good enough for tests.
+- **ruff's B008 rule** rejects `= Depends(...)` defaults. Use the `Annotated` aliases instead (`SessionDep`, `CurrentUser`).
+- **Input normalization.** `normalize_rrule` must run on every client-supplied rule, and start/end times are truncated to whole seconds: dateutil drops microseconds, which would break matching occurrences by identity. `_clean()` in `routes/events.py` does both.
+- **The DST trick.** The rrule's DTSTART is the event's start as an aware datetime in its own zone. dateutil then steps in wall-clock time, while comparisons against a UTC `UNTIL` are absolute.
+- **A split copies tags.** "This and following" copies every viewer's `event_tags` row into the new series (an insert-from-select). This is untested. Step 4's privacy tests should split a series that both users have tagged.
+- **One-occurrence edits skip all-day validation.** A scope "this" edit doesn't run `_check_event`. An `all_day` override with non-midnight times gets through, and so does an `end_time` override without a `start_time` override. Small fix; do it in Step 4.
+- **Test fixtures.** `tests/conftest.py` points `DATABASE_URL` at `<db>_test` before importing the app. Each test starts from a `TRUNCATE ... RESTART IDENTITY`, so Acacia is always user 1 and Katie user 2.
+- **Test names are behavior sentences.** Keep writing them that way. Acacia is musing about "tests as decisions" (`~/apps/TODO.md`); mention it if test or decision structure comes up.
+- **Phase 2, Outlook time zones.** Outlook's `.ics` feeds usually give Windows zone names in TZID ("Central Standard Time"), not IANA ones, so the mirror needs a mapping (CLDR's windowsZones). Moved occurrences arrive as separate VEVENTs that share the series UID and carry a RECURRENCE-ID. Those map straight onto `event_exceptions`.

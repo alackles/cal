@@ -1,0 +1,57 @@
+# Design: what's true now
+
+*Edited in place. Keep it under ~100 lines; when it fills up, cut what no longer constrains the code. A date in brackets points at the DECISIONS.md row with the who and why. History lives there and in git, not here.*
+
+## What this is
+
+A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly two users, forever. It replaces a fragile multi-Outlook setup. Acacia's work Outlook calendar shows up inside it as a read-only mirror.
+
+## Core concepts (the reason the app exists)
+
+- **Salience** (`fyi` / `aware` / `important`, default `aware`): how much the *partner* needs to notice an event. It only affects the partner's view; your own events always show in full. `fyi` dims an event but never hides its title [2026-11-14].
+- **Attendance mode** (`committed` / `background`): background events are options ("storytime exists"). They're drawn dashed and lighter, and don't block time or remind. One occurrence can be promoted to committed without touching the series.
+- **Three calendars:** Acacia's, Katie's, and Charlie's. Charlie's is fully shared. Your partner's events are read-only to you [2026-11-14].
+- **Facts are shared; presentation is private.** Event fields are the same for both users. Tags and calendar colors are per-viewer and invisible to the partner [2026-11-14].
+  - Tags are buckets. Each viewer puts an event in at most one of their own tags. A tag covers the whole series, never a single occurrence.
+  - Each viewer picks a color for each of the three calendars; that's the fill for untagged events.
+  - Tag sets the fill color; salience and attendance keep weight, border, and dashes.
+- **Recurring edits** offer This one / This and following / All. "Following" splits the series. A timing change drops per-occurrence exceptions [2026-11-15].
+
+## Principles
+
+- "Just works" beats "robust." The simplest mechanism that meets the need: polling before queues, last-write-wins before merging.
+- No subscriptions or fees to run our own app. Open, self-maintained tooling over convenience, even at extra maintenance cost [2026-11-14].
+- Tests are sized to the stakes: recurrence, timezones, permissions, tag privacy, and Outlook round-trips get real tests; CRUD plumbing doesn't. Test names are plain-English sentences about behavior.
+- The repo is public. No secrets, no real calendar data, no tailnet hostnames.
+
+## Non-goals
+
+- User management, invitations, sharing beyond the two of us, anything product-shaped.
+- Writing to Outlook: no busy blocks pushed out, no Microsoft Graph, no Azure app [2026-11-14].
+- A paid Apple Developer account. Katie's iPhone gets a sideloaded build, re-signed by us [2026-11-14].
+- Server push to iOS. Reminders there are local notifications; partner alerts go through Web Push to a home-screen web app [2026-11-14].
+- Public internet exposure. The app lives on the tailnet only [2026-12-15].
+- Importing Outlook categories as tags.
+- User-defined calendars beyond the three.
+
+## Architecture (built)
+
+- `backend/`: FastAPI + SQLAlchemy 2.0 (sync) + Alembic, managed with uv.
+  - `app/models.py` is the schema. Enums are VARCHAR + CHECK. `event_tags` has a composite FK so the database refuses filing an event under someone else's tag.
+  - `app/recurrence.py`: pure recurrence math. Expansion runs in the event's own IANA timezone (default `America/Chicago`), so wall-clock times hold across DST.
+  - `app/routes/`: login (JWT, form post), `/me`, `/calendars`, events CRUD with all three edit scopes.
+  - `app/permissions.py`: who may edit what. Anything else that needs edit rights calls it.
+  - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
+- `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
+
+## Architecture (planned, as amended)
+
+- **Hosting:** everything runs on `church`, the household's Arch server, as user-level services of the `hub` account. Production is the Tailscale Service `svc:cal`; a dev API is `svc:cal-dev`. Both are tailnet-only, with TLS from Tailscale. No VPS, domain, or reverse proxy [2026-12-15].
+- **Database:** native Postgres, run by `hub` as its own cluster under a user systemd service, with password auth even on localhost (other accounts share the box). No Docker [2026-12-15].
+- **Backups:** a nightly `pg_dump` to an off-box destination, not yet chosen [2026-12-15].
+- **Outlook mirror (Phase 2):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. Read-only.
+- **Clients:** one Expo (React Native) codebase for web (Phase 1), then Android and iOS. Widgets come in Phase 4; whether they work on a free Apple account is untested.
+
+## Where things stand
+
+Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 rows. Steps 0–3 are built. See HANDOFF.md for the current step and next action.

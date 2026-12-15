@@ -4,13 +4,15 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). Building one step at a time, with a check from you after each.
+Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
 
 ## Next time
 
-**Phase 1, Step 3 check: the events API.** I rebuilt the running stack. Your seeded logins are still there.
+**Before the Step 3 check:** Claude sets up Postgres and a dev server on church once you've installed the package (To do, below). Then you re-seed your logins, since the old dev database stayed on the other machine. After that, the walkthrough works from any device on the tailnet.
 
-1. Open http://localhost:8000/docs and click **Authorize** (top right). Put your email in *username* and your password in *password*; leave the client fields blank.
+**Phase 1, Step 3 check: the events API.**
+
+1. Open the dev API's `/docs` page (Claude will put the URL here once it's served on the tailnet) and click **Authorize** (top right). Put your email in *username* and your password in *password*; leave the client fields blank.
 2. **Make a repeating event.** Open `POST /events` → *Try it out*, paste this, and hit Execute. It's made-up data, but it does land in your local dev database:
    ```json
    {"calendar_id": "charlie", "title": "Storytime", "start_time": "2026-11-17T10:00:00-06:00",
@@ -25,10 +27,13 @@ The raw responses won't show tags or colors yet; those arrive in Step 4. Then te
 
 ## To do
 
-- [ ] **Choose a domain** for the calendar (needed by Step 9, deploy).
+- [ ] **Install Postgres on church**, from your own account: `sudo pacman -S postgresql`. Don't enable the system `postgresql.service`; Claude runs its own copy as `hub`.
+- [ ] **Re-seed the dev logins** once Claude says the database is up: `cd ~/apps/cal/backend && uv run python -m app.seed`, as `hub`. It prompts for both emails and passwords.
+- [ ] **Choose where nightly backups go** (needed by Step 9). Somewhere off church; never the GitHub repo, which is public.
 
 ## Done
 
+- Hosting decided: church on the tailnet, not a VPS. Katie is fine running Tailscale on her phone. The domain to-do is dropped (2026-12-15).
 - Phase 1, Step 2 check passed: recurrence test names reviewed and approved (2026-11-15).
 - Added yourself to the `docker` group (2026-11-15). Terminals opened before that need a re-login, or `newgrp docker`.
 - Phase 1, Step 1 check passed: `/health` OK, and the seed created both logins (2026-11-15).
