@@ -40,6 +40,12 @@ Phase 1 of 6, in progress. The backend works (login, events, recurring events wi
 3. `uv run uvicorn app.main:app --port 8000 --reload`. The interactive API docs are at `/api/docs`; every API route is under `/api`.
 4. `uv run pytest`.
 
+**Running the web app:** it's an Expo (React Native Web) app in `app/`, needing Node 22+.
+
+- `cd app && npm install && npm run export` builds it into `app/dist/`, and the API process then serves it at `/`. Rebuild after changes; no restart needed.
+- For live reload while working on it: `EXPO_PUBLIC_API_URL=http://127.0.0.1:8000/api npm run web` (Metro on :8081, which is already in the API's CORS list).
+- `npm run typecheck` before committing.
+
 **Repo layout:**
 
 - `docs/DESIGN.md`: what's true about the design right now, kept short

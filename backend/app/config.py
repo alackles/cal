@@ -22,3 +22,5 @@ CORS_ORIGINS = [
     for o in os.environ.get("CORS_ORIGINS", "http://localhost:8081").split(",")
     if o.strip()
 ]
+# The built web app (`npm run export` in app/), served at / by the API process.
+WEB_DIST = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "app" / "dist"))
