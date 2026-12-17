@@ -8,22 +8,7 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**Before the Step 3 check:** the database is up on church. Re-seed your logins (To do, below), since the old dev database stayed on the other machine. The dev server is running, and Claude has defined its tailnet name. It goes live once you run the one `sudo tailscale serve` line Claude wrote out (in chat, and in HANDOFF.md). After that, the walkthrough works from any device on the tailnet. Church itself can't reach its own Service addresses, so test from your phone or laptop.
-
-**Phase 1, Step 3 check: the events API.**
-
-1. Open `https://cal-dev.<tailnet>.ts.net/docs`, filling in your tailnet's name (the full link is in the hub CLAUDE.md registry). Click **Authorize** (top right). Put your email in *username* and your password in *password*; leave the client fields blank.
-2. **Make a repeating event.** Open `POST /events` → *Try it out*, paste this, and hit Execute. It's made-up data, but it does land in your local dev database:
-   ```json
-   {"calendar_id": "charlie", "title": "Storytime", "start_time": "2026-11-17T10:00:00-06:00",
-    "end_time": "2026-11-17T11:00:00-06:00", "recurrence_rule": "FREQ=WEEKLY;COUNT=5",
-    "attendance_mode": "background"}
-   ```
-3. **See the occurrences.** `GET /events` with start `2026-11-01T00:00:00Z` and end `2026-12-31T00:00:00Z`. Use the Z form; a `+` in a URL turns into a space.
-4. **Edit one.** Copy an occurrence's `event_id` and `original_start` into `PATCH /events/{event_id}/occurrences/{original_start}` with `{"scope": "this", "attendance_mode": "committed"}`. That's "we're going this week." Then try `"scope": "following"` with a new title on a later one, and list again.
-5. **Permissions.** Make an event on `"calendar_id": "acacia"`. Click Authorize → Logout, then log in as Katie. She should see it in the list but get **403** when she edits it. She *can* edit the Charlie events.
-
-The raw responses won't show tags or colors yet; those arrive in Step 4. Then tell Claude how it went, and whether to go on to Step 4 (tags, calendar colors, per-viewer display).
+Nothing needs you right now. Claude did the Step 3 check itself at your request (2026-12-17); see Done. Your next look is when the calendar is visible and usable in a browser, and then you report the human-side issues.
 
 ## To do
 
@@ -31,6 +16,8 @@ The raw responses won't show tags or colors yet; those arrive in Step 4. Then te
 
 ## Done
 
+- Phase 1, Step 3 check: done by Claude instead of you, at your request (2026-12-17). It covered your walkthrough plus edge cases: 43 checks against the live dev API, acting as both of you, and all passed. The findings are in HANDOFF.md.
+- Dev API live on the tailnet as `svc:cal-dev`; you ran the serve line (2026-12-17).
 - Re-seeded both dev logins on church (2026-12-17).
 - Installed Postgres on church (2026-12-17). Claude runs its own copy as `hub`; the system `postgresql.service` stays off.
 - Hosting decided: church on the tailnet, not a VPS. Katie is fine running Tailscale on her phone. The domain to-do is dropped (2026-12-15).
