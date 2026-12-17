@@ -33,6 +33,13 @@ Phase 1 of 6, in progress. The backend works (login, events, recurring events wi
 
 **Stack:** FastAPI + PostgreSQL backend, hosted on a home server and reachable only over our Tailscale network. A small worker that polls Outlook's published `.ics` feed. One Expo (React Native) codebase for iOS, Android, and web.
 
+**Running the backend:** you need [uv](https://docs.astral.sh/uv/) and a Postgres you can reach (we run 18).
+
+1. Copy `.env.example` to `.env`. Set `JWT_SECRET` and `DATABASE_URL`. The database role needs `CREATEDB`, so the tests can create their own `<db>_test` database.
+2. From `backend/`: `uv run alembic upgrade head`, then `uv run python -m app.seed`. It prompts for the two logins.
+3. `uv run uvicorn app.main:app --port 8000 --reload`. The interactive API docs are at `/docs`.
+4. `uv run pytest`.
+
 **Repo layout:**
 
 - `docs/DESIGN.md`: what's true about the design right now, kept short

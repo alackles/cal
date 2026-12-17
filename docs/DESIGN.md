@@ -43,11 +43,11 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly 
   - `app/permissions.py`: who may edit what. Anything else that needs edit rights calls it.
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
+- **Database:** Postgres 18 on church, in the `hub` account's own cluster: one user service (`postgres.service`, its unit tracked in the hub repo) shared by hub apps. cal has its own `cal` role and database. TCP on 127.0.0.1 only, with password auth, because other accounts share the box. No Docker [2026-12-15].
 
 ## Architecture (planned, as amended)
 
 - **Hosting:** everything runs on `church`, the household's Arch server, as user-level services of the `hub` account. Production is the Tailscale Service `svc:cal`; a dev API is `svc:cal-dev`. Both are tailnet-only, with TLS from Tailscale. No VPS, domain, or reverse proxy [2026-12-15].
-- **Database:** native Postgres, run by `hub` as its own cluster under a user systemd service, with password auth even on localhost (other accounts share the box). No Docker [2026-12-15].
 - **Backups:** a nightly `pg_dump` to an off-box destination, not yet chosen [2026-12-15].
 - **Outlook mirror (Phase 2):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. Read-only.
 - **Clients:** one Expo (React Native) codebase for web (Phase 1), then Android and iOS. Widgets come in Phase 4; whether they work on a free Apple account is untested.

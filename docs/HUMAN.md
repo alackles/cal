@@ -8,7 +8,7 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**Before the Step 3 check:** Claude sets up Postgres and a dev server on church once you've installed the package (To do, below). Then you re-seed your logins, since the old dev database stayed on the other machine. After that, the walkthrough works from any device on the tailnet.
+**Before the Step 3 check:** the database is up on church. Re-seed your logins (To do, below), since the old dev database stayed on the other machine. Claude's next step puts a dev server on the tailnet; that needs one `sudo tailscale serve` line from you, which Claude will write out. After that, the walkthrough works from any device on the tailnet.
 
 **Phase 1, Step 3 check: the events API.**
 
@@ -27,12 +27,12 @@ The raw responses won't show tags or colors yet; those arrive in Step 4. Then te
 
 ## To do
 
-- [ ] **Install Postgres on church**, from your own account: `sudo pacman -S postgresql`. Don't enable the system `postgresql.service`; Claude runs its own copy as `hub`.
-- [ ] **Re-seed the dev logins** once Claude says the database is up: `cd ~/apps/cal/backend && uv run python -m app.seed`, as `hub`. It prompts for both emails and passwords.
+- [ ] **Re-seed the dev logins** (ready now): over SSH as `hub`, run `cd ~/apps/cal/backend && uv run python -m app.seed`. It prompts for both emails and passwords.
 - [ ] **Choose where nightly backups go** (needed by Step 9). Somewhere off church; never the GitHub repo, which is public.
 
 ## Done
 
+- Installed Postgres on church (2026-12-17). Claude runs its own copy as `hub`; the system `postgresql.service` stays off.
 - Hosting decided: church on the tailnet, not a VPS. Katie is fine running Tailscale on her phone. The domain to-do is dropped (2026-12-15).
 - Phase 1, Step 2 check passed: recurrence test names reviewed and approved (2026-11-15).
 - Added yourself to the `docker` group (2026-11-15). Terminals opened before that need a re-login, or `newgrp docker`.

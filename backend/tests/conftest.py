@@ -1,14 +1,19 @@
-"""Test setup. DB-backed tests run against Postgres (the dev compose one).
+"""Test setup. DB-backed tests run against the Postgres in DATABASE_URL (from the repo-root .env).
 
 They use a separate `<db>_test` database, created on first run, with tables
 rebuilt each session and emptied before each test. Pure tests (recurrence)
-don't touch any of this, so they run without Docker too.
+don't touch any of this, so they run without a database.
 """
 
 import os
+from pathlib import Path
 
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, make_url, text
 
+# Same repo-root .env that app/config.py reads (real env vars still win), so
+# the base URL below carries the real dev credentials.
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 _base_url = make_url(
     os.environ.get("DATABASE_URL", "postgresql+psycopg://cal:cal@localhost:5432/cal")
 )
