@@ -16,14 +16,14 @@ The 2026-12-15 session also reorganized the docs: DESIGN.md is new, this file is
 
 ## Step 3 check: done by Claude (2026-12-17)
 
-Acacia asked Claude to run the `/docs` walkthrough instead of doing it herself. She'll look once the app is "visible and usable as an actual calendar" and report the human-side issues then. How that changes the per-step checks is waiting on her answer; don't log it as a decision until she's confirmed the reading.
+Acacia asked Claude to run the `/docs` walkthrough instead of doing it herself, and then to build straight through Steps 4–6, with her first look at Step 6 (DECISIONS.md, 2026-12-17).
 
 The check ran 43 calls against `127.0.0.1:8000`, with tokens minted from the app's own secret for users 1 and 2 (never printed). It covered auth, the HUMAN.md walkthrough, permissions, the DST crossing, all-day events, deletes, and validation. All passed, and the test events were deleted afterward. Findings:
 
 - **Known gap, confirmed live.** A scope "this" edit with `all_day: true` on a timed occurrence is accepted. You get an "all-day" occurrence starting at 10:00. Fix it in Step 4.
-- **Open judgment call.** Either user can move a Charlie event onto their own calendar, and the partner then loses edit rights to it (403). Moving the other way (own → Charlie's) shares it. Is "un-sharing" by moving intended? Ask Acacia when it's natural.
+- **Moving between calendars shares and un-shares.** Moving onto Charlie's shares an event; Acacia likes that. Moving off Charlie's takes away the partner's edit rights; she wasn't asked about that direction directly, and it stays as is (DECISIONS.md, 2026-12-17).
 - **Minor.** An unknown `calendar_id` gets 403 "You can't add events to that calendar" rather than 404/422. An unencoded `+` in a query time gives Pydantic's opaque "unexpected extra characters". Clients will encode; not worth fixing unless it bites.
-- **Not checked from here.** Church can't reach its own Service URL, so nobody has loaded `https://cal-dev.<tailnet>.ts.net/docs` from another device yet. The serve status and service-host state both look right.
+- **The tailnet path works.** Acacia loaded `/health` on `svc:cal-dev` from her phone (2026-12-17).
 
 ## Next actions, in order
 
