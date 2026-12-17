@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 from app import recurrence
 from app.auth import CurrentUser
 from app.db import SessionDep
+from app.display import Viewer, display, editable, load_viewer
 from app.models import Event, EventException, EventTag, Source, User
 from app.permissions import can_edit_calendar, can_edit_event
 from app.schemas import (
@@ -108,18 +109,22 @@ def _is_local_midnight(dt: datetime, tz: ZoneInfo) -> bool:
     return dt.astimezone(tz).time() == time(0)
 
 
-def _check_event(ev: Event) -> None:
-    if ev.end_time < ev.start_time:
+def _check_times(start: datetime, end: datetime, all_day: bool, tz_name: str) -> None:
+    if end < start:
         raise _bad("end_time is before start_time")
-    if ev.all_day:
-        tz = ZoneInfo(ev.timezone)
-        if not (_is_local_midnight(ev.start_time, tz) and _is_local_midnight(ev.end_time, tz)):
+    if all_day:
+        tz = ZoneInfo(tz_name)
+        if not (_is_local_midnight(start, tz) and _is_local_midnight(end, tz)):
             raise _bad(
                 "All-day events run from local midnight to local midnight "
                 "(end is exclusive: a one-day event on the 5th ends at 00:00 on the 6th)"
             )
-        if ev.end_time == ev.start_time:
+        if end == start:
             raise _bad("All-day events need at least one day")
+
+
+def _check_event(ev: Event) -> None:
+    _check_times(ev.start_time, ev.end_time, ev.all_day, ev.timezone)
 
 
 # --- loading ----------------------------------------------------------------
@@ -157,7 +162,7 @@ def _occurrence_or_404(ev: Event, original_start: datetime) -> datetime:
     return at
 
 
-def _occurrence_out(ev: Event, occ: recurrence.Occurrence) -> OccurrenceOut:
+def _occurrence_out(ev: Event, occ: recurrence.Occurrence, viewer: Viewer) -> OccurrenceOut:
     return OccurrenceOut(
         event_id=ev.id,
         original_start=occ.original_start,
@@ -177,6 +182,15 @@ def _occurrence_out(ev: Event, occ: recurrence.Occurrence) -> OccurrenceOut:
         salience=occ.salience,
         reminder_minutes=ev.reminder_minutes,
         source=ev.source,
+        display=display(viewer, ev, salience=occ.salience, attendance_mode=occ.attendance_mode),
+    )
+
+
+def _event_out(session: Session, user: User, ev: Event) -> EventOut:
+    """A series as stored, plus the requesting user's own tag and edit rights."""
+    viewer = load_viewer(session, user, [ev.id])
+    return EventOut.model_validate(ev).model_copy(
+        update={"tag_id": viewer.filed.get(ev.id), "editable": editable(viewer, ev)}
     )
 
 
@@ -232,8 +246,9 @@ def list_events(
         ):
             by_event.setdefault(exc.event_id, []).append(exc)
 
+    viewer = load_viewer(session, user, [e.id for e in events])
     out = [
-        _occurrence_out(ev, occ)
+        _occurrence_out(ev, occ, viewer)
         for ev in events
         for occ in recurrence.expand(ev, by_event.get(ev.id, []), start, end)
     ]
@@ -242,12 +257,12 @@ def list_events(
 
 
 @router.get("/events/{event_id}", response_model=EventOut)
-def get_event(event_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Event:
-    return _get(session, event_id)
+def get_event(event_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> EventOut:
+    return _event_out(session, user, _get(session, event_id))
 
 
 @router.post("/events", response_model=EventOut, status_code=status.HTTP_201_CREATED)
-def create_event(body: EventCreate, user: CurrentUser, session: SessionDep) -> Event:
+def create_event(body: EventCreate, user: CurrentUser, session: SessionDep) -> EventOut:
     if not can_edit_calendar(session, user, body.calendar_id):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can't add events to that calendar")
     data = _clean(body.model_dump(), body.timezone)
@@ -255,18 +270,18 @@ def create_event(body: EventCreate, user: CurrentUser, session: SessionDep) -> E
     _check_event(ev)
     session.add(ev)
     session.commit()
-    return ev
+    return _event_out(session, user, ev)
 
 
 @router.patch("/events/{event_id}", response_model=EventOut)
 def update_event(
     event_id: uuid.UUID, body: EventUpdate, user: CurrentUser, session: SessionDep
-) -> Event:
+) -> EventOut:
     """Edit the whole series ("All"). Changing timing drops per-occurrence edits."""
     ev = _get_editable(session, user, event_id)
     _update_series(session, user, ev, body.model_dump(exclude_unset=True))
     session.commit()
-    return ev
+    return _event_out(session, user, ev)
 
 
 @router.delete("/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -299,11 +314,11 @@ def update_occurrence(
     data = body.model_dump(exclude_unset=True)
     scope = data.pop("scope")
     if scope == "this":
-        return _edit_this(session, ev, at, data)
+        return _edit_this(session, user, ev, at, data)
     return _edit_following(session, user, ev, at, data)
 
 
-def _edit_this(session: Session, ev: Event, at: datetime, data: dict) -> OccurrenceOut:
+def _edit_this(session: Session, user: User, ev: Event, at: datetime, data: dict) -> OccurrenceOut:
     if bad := [k for k in SERIES_ONLY if k in data]:
         raise _bad(f"Can't change {', '.join(bad)} for one occurrence; use scope 'following'")
     _clean(data, ev.timezone)
@@ -315,18 +330,23 @@ def _edit_this(session: Session, ev: Event, at: datetime, data: dict) -> Occurre
     if exc is None:
         exc = EventException(event_id=ev.id, original_start=at, is_cancelled=False)
         session.add(exc)
+    elif exc.is_cancelled:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "That occurrence was deleted")
     for key, value in data.items():
         setattr(exc, key, value)
-    if exc.end_time is not None and exc.end_time < (exc.start_time or at):
-        raise _bad("end_time is before start_time")
-    session.commit()
+    session.flush()
 
-    # Expand just around this occurrence to return its effective state.
+    # Expand just around this occurrence to get its effective state, and
+    # validate *that* (an all_day override on a 10:00 occurrence is invalid
+    # even though each field is fine on its own). Raising here leaves the flush
+    # uncommitted, and the request's session rolls it back.
     lo = min(at, exc.start_time or at) - timedelta(days=2)
     hi = max(at, exc.end_time or at) + timedelta(days=2) + (ev.end_time - ev.start_time)
     for occ in recurrence.expand(ev, _exceptions(session, ev.id), lo, hi):
         if occ.original_start == at:
-            return _occurrence_out(ev, occ)
+            _check_times(occ.start, occ.end, occ.all_day, ev.timezone)
+            session.commit()
+            return _occurrence_out(ev, occ, load_viewer(session, user, [ev.id]))
     raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Edited occurrence vanished")
 
 
@@ -341,7 +361,7 @@ def _edit_following(session: Session, user: User, ev: Event, at: datetime, data:
     if first is None:  # first occurrence: "this and following" == "All"
         _update_series(session, user, ev, data)
         session.commit()
-        return SplitOut(event=EventOut.model_validate(ev), split_from=None)
+        return SplitOut(event=_event_out(session, user, ev), split_from=None)
 
     rule_changed = "recurrence_rule" in data and data["recurrence_rule"] != ev.recurrence_rule
     timing_changed = (
@@ -380,7 +400,7 @@ def _edit_following(session: Session, user: User, ev: Event, at: datetime, data:
         )
     )
     session.commit()
-    return SplitOut(event=EventOut.model_validate(new), split_from=ev.id)
+    return SplitOut(event=_event_out(session, user, new), split_from=ev.id)
 
 
 @router.delete(

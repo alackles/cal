@@ -7,12 +7,15 @@ per-viewer rows (tags, colors) can't leak by accident.
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
 from app import config
 from app.models import AttendanceMode, Salience, Source
+
+# A color as #RRGGBB.
+Color = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
 
 # --- auth / me --------------------------------------------------------------
 
@@ -103,6 +106,9 @@ class EventOut(BaseModel):
     source: Source
     created_at: datetime
     updated_at: datetime
+    # Per-viewer, filled in by the route for the requesting user.
+    tag_id: int | None = None  # which of *your* tags this event is in
+    editable: bool = False  # whether *you* can edit it
 
 
 class SplitOut(BaseModel):
@@ -110,6 +116,17 @@ class SplitOut(BaseModel):
 
     event: EventOut  # the series that now holds the edited occurrence onward
     split_from: uuid.UUID | None  # the original series, if it was split
+
+
+class DisplayOut(BaseModel):
+    """How the requesting user should draw one occurrence. Private to them."""
+
+    color: str  # your tag's color if you tagged it, else your color for its calendar
+    tag_id: int | None  # your own tag only, never your partner's
+    treatment: Literal["full", "fyi", "aware", "important"]  # full = yours or Charlie's
+    dashed: bool  # background (a "maybe"), not committed
+    editable: bool
+    source_badge: bool  # mirrored from outside the app (Outlook)
 
 
 class OccurrenceOut(BaseModel):
@@ -133,3 +150,39 @@ class OccurrenceOut(BaseModel):
     salience: Salience
     reminder_minutes: list[int]
     source: Source
+    display: DisplayOut
+
+
+# --- tags and colors (private to each user) ---------------------------------
+
+
+class TagCreate(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    color: Color
+    sort_order: int = 0
+
+
+class TagUpdate(BaseModel):
+    name: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+        | None
+    ) = None
+    color: Color | None = None
+    sort_order: int | None = None
+
+
+class TagOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    color: str
+    sort_order: int
+
+
+class EventTagIn(BaseModel):
+    tag_id: int | None  # null takes the event out of your tags
+
+
+class EventTagOut(BaseModel):
+    event_id: uuid.UUID
+    tag_id: int | None

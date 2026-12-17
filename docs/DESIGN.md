@@ -39,7 +39,8 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly 
 - `backend/`: FastAPI + SQLAlchemy 2.0 (sync) + Alembic, managed with uv.
   - `app/models.py` is the schema. Enums are VARCHAR + CHECK. `event_tags` has a composite FK so the database refuses filing an event under someone else's tag.
   - `app/recurrence.py`: pure recurrence math. Expansion runs in the event's own IANA timezone (default `America/Chicago`), so wall-clock times hold across DST.
-  - `app/routes/`: login (JWT, form post), `/me`, `/calendars`, events CRUD with all three edit scopes.
+  - `app/routes/`: everything under `/api`. Login (JWT, form post), `/me`, `/calendars`, events CRUD with all three edit scopes, tags, and per-viewer calendar colors.
+  - `app/display.py`: the per-viewer `display` block on every occurrence (color, own tag, treatment, dashed, editable, source badge). It reads only the viewer's own rows.
   - `app/permissions.py`: who may edit what. Anything else that needs edit rights calls it.
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.

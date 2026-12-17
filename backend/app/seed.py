@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import hash_password
 from app.db import SessionLocal
+from app.display import DEFAULT_COLORS
 from app.models import Calendar, User, ViewerCalendarColor
 
 # The household, hardcoded on purpose (see CLAUDE.md: two users, forever).
@@ -23,14 +24,6 @@ CALENDARS = [
     ("katie", "Katie", "katie"),
     ("charlie", "Charlie", None),
 ]
-
-# Placeholder warm/muted palette; each viewer can change their own in Settings.
-# Real palette work is Phase 6.
-DEFAULT_COLORS = {
-    "acacia": "#B5735A",  # terracotta
-    "katie": "#6F8F72",  # sage
-    "charlie": "#C9A24D",  # ochre
-}
 
 
 def _prompt_password(name: str) -> str:
