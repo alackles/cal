@@ -45,7 +45,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly 
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
 - `app/`: the Expo app (SDK 58, Expo Router, TypeScript, TanStack Query). Web only so far. The API process serves its static export at `/` (the API is under `/api`).
-  - `src/app/` holds routes, guarded by sign-in state with `Stack.Protected`. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
+  - `src/app/` holds routes, guarded by sign-in state with `Stack.Protected`: login, the week view at `/` (`?week=` picks the week), and `/day/[date]`. Both views are read-only so far and share `components/CalendarGrid.tsx`; `EventBlock.tsx` turns an occurrence's `display` block into a look [2026-12-17]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
 - **Database:** Postgres 18 on church, in the `hub` account's own cluster: one user service (`postgres.service`, its unit tracked in the hub repo) shared by hub apps. cal has its own `cal` role and database. TCP on 127.0.0.1 only, with password auth, because other accounts share the box. No Docker [2026-12-15].
 
 ## Architecture (planned, as amended)
@@ -57,4 +57,4 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly 
 
 ## Where things stand
 
-Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 rows. Steps 0–3 are built. See HANDOFF.md for the current step and next action.
+Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 rows. Steps 0–6 are built. See HANDOFF.md for the current step and next action.

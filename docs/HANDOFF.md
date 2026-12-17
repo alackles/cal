@@ -1,49 +1,65 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-17. The November narrative is in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-17. Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-Phase 1, Steps 0–4 built and checked. Step 4 (tags, colors, display) was checked by Claude: 88 tests, mutation checks, and a live tag-privacy run. The dev stack runs on church:
+Phase 1, Steps 0–6 built and checked by Claude. **Stopped for Acacia's first look at Step 6**: she asked for a straight run through Step 6, then a read-only look in her browser, then heavier feedback at Step 7 (DECISIONS.md, 2026-12-17). Don't start Step 7 until she's looked and given her feedback.
 
-- Postgres is migrated and seeded with both real logins, and all 65 tests pass.
-- The dev API runs as user service `cal-dev`, live on the tailnet as `svc:cal-dev`.
-- The Docker files are gone.
+The dev stack runs on church:
 
-The project moved this month from the machine it was started on to `church`, the household's Arch server, under the `hub` account in `~/apps/cal`. Production is now planned for church too, as a tailnet-only Tailscale Service (DECISIONS.md, 2026-12-15). The hub-level `~/apps/CLAUDE.md` covers the box: no sudo for `hub`, the tailscale operator rules and guard hook, the serve snapshot habit, and the URL registry. Read it before any tailscale or systemd work.
+- **Postgres:** migrated and seeded with both real logins.
+- **Dev API:** runs as user service `cal-dev` (uvicorn with reload), live on the tailnet as `svc:cal-dev`. It serves the web build from `app/dist` at `/`.
+- **Sample events:** the made-up set is in the dev database now, so the views have something to show. Remove it with `uv run python -m app.sample_events remove` from `backend/` before real use. It only deletes its own fixed ids.
 
-The 2026-12-15 session also reorganized the docs: DESIGN.md is new, this file is now rewritten each session, and DECISIONS.md and SPEC.md are no longer loaded automatically.
+The 2026-12 sessions moved the project to `church`, the household's Arch server (`hub` account, `~/apps/cal`). Production is planned there too, as the tailnet-only Service `svc:cal`. The hub-level `~/apps/CLAUDE.md` covers the box: no sudo for `hub`, the tailscale operator rules and guard hook, and the URL registry. Read it before any tailscale or systemd work.
 
-## Step 3 check: done by Claude (2026-12-17)
+## What the Step 3–6 checks found
 
-Acacia asked Claude to run the `/docs` walkthrough instead of doing it herself, and then to build straight through Steps 4–6, with her first look at Step 6 (DECISIONS.md, 2026-12-17).
-
-The check ran 43 calls against `127.0.0.1:8000`, with tokens minted from the app's own secret for users 1 and 2 (never printed). It covered auth, the HUMAN.md walkthrough, permissions, the DST crossing, all-day events, deletes, and validation. All passed, and the test events were deleted afterward. Findings:
-
-- **Known gap, confirmed live, then fixed in Step 4.** A scope "this" edit with `all_day: true` on a timed occurrence used to be accepted.
-- **Moving between calendars shares and un-shares.** Moving onto Charlie's shares an event; Acacia likes that. Moving off Charlie's takes away the partner's edit rights; she wasn't asked about that direction directly, and it stays as is (DECISIONS.md, 2026-12-17).
-- **Minor.** An unknown `calendar_id` gets 403 "You can't add events to that calendar" rather than 404/422. An unencoded `+` in a query time gives Pydantic's opaque "unexpected extra characters". Clients will encode; not worth fixing unless it bites.
-- **The tailnet path works.** Acacia loaded `/health` on `svc:cal-dev` from her phone (2026-12-17).
+- **Step 3** (Claude, at Acacia's request). 43 live API calls, all passing. The all-day override gap was fixed in Step 4.
+  - Moving an event onto Charlie's calendar shares it, which Acacia likes. Moving one off it un-shares it; she wasn't asked about that direction, so it stays as is.
+  - Two oddities aren't worth fixing yet: an unknown `calendar_id` returns 403, and an unencoded `+` gives an opaque 422.
+- **Step 4.** 88 tests, then 91 after Step 5. Mutation checks showed the privacy tests really fail when filtering is removed. A live run confirmed Katie's responses never contain Acacia's tags.
+- **Step 5.** Headless Chromium covered login, a wrong password, reload persistence, a bad token, logout, and dark mode.
+- **Step 6.** Screenshots of both users, light and dark, the day view, and a 390px phone, with no console errors.
+  - Fixed along the way: CalendarScreen was dropping the day view's "Week" link, the first hour label was half clipped, and the phone top bar wrapped badly.
+  - Meta text contrast on tinted fills was below AA. It's now an ink/muted blend, worst case 4.9:1.
+  - The DST math in `lib/dates.ts` (`minutesInto`) was checked under `TZ=America/Chicago` on both transition days.
 
 ## Next actions, in order
 
-1. **Step 5:** the Expo web app skeleton: Expo Router, TypeScript, theme tokens, an API client, login, and a token wrapper. The API process serves the built web app at `/` (the API is under `/api`; DECISIONS.md, 2026-12-17).
-2. **Step 6:** read-only week and day views with every visual treatment, plus made-up sample events. Then stop for Acacia's first look.
+1. **Wait for Acacia's Step 6 feedback.** Fix what she raises and log any decisions; read her phrasing back first if it's ambiguous.
+2. **Step 7:** the event form and edit flows: create, edit, delete, the recurring-edit prompt (This / Following / All), and promoting a background occurrence. Once an event screen exists, clicking a block should open it rather than the day view (Step 6 convention 3).
+3. **Step 8:** the tag manager, calendar colors, and the tag picker.
+4. **Step 9:** deploy as `svc:cal`, as amended on 2026-12-15. It needs a nightly backup, and Acacia hasn't picked the destination yet (HUMAN.md).
+
+## Known rough edges (not fixed; raise them if Acacia does)
+
+- Narrow overlap columns truncate titles in the week view (for example, three events at once on a Saturday). The day view has room.
+- Multi-day all-day events are drawn as one chip per day, not as a spanning bar.
+- The now-line is drawn over event blocks, as most calendars do.
+- The ↻ glyph renders oddly in church's headless Chromium. That's probably font fallback on a server with few fonts; check on a real device.
+
+## How to check the web app (recipe)
+
+- `cd app && npm run typecheck && npm run export`. The dev API serves the new build at once; no restart needed.
+- **Screenshots:** church has Chromium at `/usr/bin/chromium` but no Playwright. Run `npm i playwright-core` in a scratch folder (not the repo), then `chromium.launch({ executablePath: '/usr/bin/chromium' })`.
+- **Signing in as either user** without their passwords: mint tokens with `backend/.venv/bin/python -c 'from app.auth import create_token; ...'`, pass them through env vars, and set `localStorage['cal.token']` in an init script. Never print the tokens.
+- **Throwaway logins** (for flows that need a real password, like the login form): run a second uvicorn on another port against `cal_test`, with users seeded there.
 
 ## Gotchas that are still live
 
 - **Git authorship.** `GIT_AUTHOR_NAME`/`EMAIL` are set to Claude in `~/.claude/settings.json`, which is right for your commits. To commit something Acacia wrote, use `env -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL git commit ...`.
 - **Public repo.** Write tailnet URLs as `<tailnet>.ts.net` in anything committed here.
-- **Toolchain on church.** Python 3.14 and Postgres 18.7, with all 65 tests passing. Node 26 should be fine for Expo; check at Step 5. uv. No Docker.
+- **Frontend style.** Prettier isn't a dependency. The code is single quotes, 120 columns, and `bracketSameLine`. A bare `npx prettier` reformats to its own defaults, so pass those flags, or don't run it.
+- **React Native 0.88 refs.** Use `useRef<ComponentRef<typeof X>>(null)`; the old `useRef<X>` element types don't typecheck.
 - **The database.**
-  - The service is `systemctl --user {status,restart} postgres`, unit at `~/apps/systemd/postgres.service`, data in `~/.local/share/postgres`.
-  - Superuser access: `psql -h "$XDG_RUNTIME_DIR/postgres" -d cal`. That's peer auth as `hub`, so no password needed.
-  - The app connects over TCP as role `cal`, with the password from `cal/.env`. The role has CREATEDB, so the conftest can make `cal_test` itself.
-  - Never print `.env`. It holds the database password and the JWT secret.
-- **The conftest loads `.env`** before reading `DATABASE_URL`, the same way `app/config.py` does. Without that, it fell back to the old `cal:cal` default.
-- **ruff's B008 rule** rejects `= Depends(...)` defaults. Use the `Annotated` aliases instead (`SessionDep`, `CurrentUser`).
-- **Input normalization.** `normalize_rrule` must run on every client-supplied rule, and start/end times are truncated to whole seconds: dateutil drops microseconds, which would break matching occurrences by identity. `_clean()` in `routes/events.py` does both.
-- **The DST trick.** The rrule's DTSTART is the event's start as an aware datetime in its own zone. dateutil then steps in wall-clock time, while comparisons against a UTC `UNTIL` are absolute.
-- **Test fixtures.** `tests/conftest.py` points `DATABASE_URL` at `<db>_test` before importing the app. Each test starts from a `TRUNCATE ... RESTART IDENTITY`, so Acacia is always user 1 and Katie user 2.
-- **Test names are behavior sentences.** Keep writing them that way. Acacia is musing about "tests as decisions" (`~/apps/TODO.md`); mention it if test or decision structure comes up.
-- **Phase 2, Outlook time zones.** Outlook's `.ics` feeds usually give Windows zone names in TZID ("Central Standard Time"), not IANA ones, so the mirror needs a mapping (CLDR's windowsZones). Moved occurrences arrive as separate VEVENTs that share the series UID and carry a RECURRENCE-ID. Those map straight onto `event_exceptions`.
+  - Service: `systemctl --user {status,restart} postgres`.
+  - Superuser access: `psql -h "$XDG_RUNTIME_DIR/postgres" -d cal` (peer auth as `hub`).
+  - The app connects as role `cal` (CREATEDB) with the password from `cal/.env`. Never print `.env`.
+- **The conftest loads `.env`** before reading `DATABASE_URL`, then points the app at `<db>_test`. Each test truncates, so Acacia is always user 1 and Katie user 2.
+- **ruff's B008 rule** rejects `= Depends(...)` defaults. Use the `Annotated` aliases (`SessionDep`, `CurrentUser`).
+- **Input normalization.** `normalize_rrule` must run on every client-supplied rule, and start/end times are truncated to whole seconds. `_clean()` in `routes/events.py` does both.
+- **The DST trick.** The rrule's DTSTART is an aware datetime in the event's own zone, so dateutil steps in wall-clock time. The frontend's `minutesInto` likewise corrects for the offset change on transition days.
+- **Test names are behavior sentences.** Acacia is musing about "tests as decisions" (`~/apps/TODO.md`); mention it if test or decision structure comes up.
+- **Phase 2, Outlook time zones.** Outlook's `.ics` feeds usually give Windows zone names in TZID, so the mirror needs a mapping (CLDR windowsZones). Moved occurrences arrive as separate VEVENTs with a RECURRENCE-ID; those map onto `event_exceptions`.

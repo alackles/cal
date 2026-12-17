@@ -27,7 +27,7 @@ Clients: web (desktop browser), Android, and iOS, with home screen widgets and p
 
 ## Status
 
-Phase 1 of 6, in progress. The backend works (login, events, recurring events with "this one / this and following / all" edits) and is tested. No app to look at yet; the web calendar comes next, after tags and colors.
+Phase 1 of 6, in progress. The backend works (login, events, recurring events with "this one / this and following / all" edits, private tags and colors) and is tested. The web app shows a read-only week and day view; creating and editing events in it comes next.
 
 ## For coders
 
@@ -39,6 +39,7 @@ Phase 1 of 6, in progress. The backend works (login, events, recurring events wi
 2. From `backend/`: `uv run alembic upgrade head`, then `uv run python -m app.seed`. It prompts for the two logins.
 3. `uv run uvicorn app.main:app --port 8000 --reload`. The interactive API docs are at `/api/docs`; every API route is under `/api`.
 4. `uv run pytest`.
+5. Optional: `uv run python -m app.sample_events add` fills the current and next week with made-up events to look at; `remove` takes them out again (it only touches its own).
 
 **Running the web app:** it's an Expo (React Native Web) app in `app/`, needing Node 22+.
 

@@ -8,7 +8,15 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-Nothing needs you right now. Claude did the Step 3 check itself at your request (2026-12-17); see Done. Your next look is when the calendar is visible and usable in a browser, and then you report the human-side issues.
+**Your Step 6 look.** Open `https://cal-dev.<tailnet>.ts.net/` in a browser and log in as yourself. It's read-only: nothing you click changes anything. The current and next week hold made-up sample events, so every look is on screen. Things to look at:
+
+- The week view, and a day (click a day header or an event). On a phone, it opens on the day view.
+- The treatments. Your own events always show in full. Katie's show faded when she marked them fyi, bold with a "!" when important, and dashed and lighter when they're a "maybe". The letter on each block says whose calendar it's on. The legend under the grid sums this up.
+- Your private tags color your view: "Sample: Teaching" is blue for you. Katie has her own ("Sample: Charlie care") that you can't see. Logging in as Katie would show her view, if she's up for it.
+- Keys: ← and → move by a week or a day, `t` jumps to today, and `w` goes from a day back to its week.
+- Light and dark mode follow your system setting.
+
+Anything goes as feedback: looks, density, what's confusing, what you expected to happen when you clicked. Step 7 (making and editing events) comes after.
 
 ## To do
 
@@ -16,6 +24,7 @@ Nothing needs you right now. Claude did the Step 3 check itself at your request 
 
 ## Done
 
+- Phase 1, Steps 4–6 built by Claude straight through, at your request (2026-12-17).
 - Phase 1, Step 3 check: done by Claude instead of you, at your request (2026-12-17). It covered your walkthrough plus edge cases: 43 checks against the live dev API, acting as both of you, and all passed. The findings are in HANDOFF.md.
 - Dev API live on the tailnet as `svc:cal-dev`; you ran the serve line (2026-12-17).
 - Re-seeded both dev logins on church (2026-12-17).

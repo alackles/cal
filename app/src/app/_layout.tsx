@@ -37,6 +37,7 @@ function Routes() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg } }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" options={{ title: 'cal' }} />
+          <Stack.Screen name="day/[date]" options={{ title: 'Day · cal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ title: 'Log in · cal' }} />
