@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
@@ -9,7 +9,15 @@ from app.routes import auth, events
 if not config.JWT_SECRET:
     raise RuntimeError("JWT_SECRET is not set. Copy .env.example to .env and fill it in.")
 
-app = FastAPI(title="cal", description="Family calendar API. Log in with the Authorize button.")
+# Everything lives under /api, so the web app can be served from the same
+# origin at / without its pages and the API ever sharing a path.
+app = FastAPI(
+    title="cal",
+    description="Family calendar API. Log in with the Authorize button.",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+    redoc_url=None,
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -18,12 +26,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth.router)
-app.include_router(events.router)
+api = APIRouter(prefix="/api")
 
 
-@app.get("/health", tags=["health"])
+@api.get("/health", tags=["health"])
 def health(session: SessionDep) -> dict:
     # Touch the database so "ok" means the whole stack is up, not just uvicorn.
     session.execute(text("SELECT 1"))
     return {"status": "ok"}
+
+
+api.include_router(auth.router)
+api.include_router(events.router)
+app.include_router(api)

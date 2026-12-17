@@ -30,13 +30,15 @@ def new_event(client, who, calendar="charlie", start=None, end=None, **kw):
         "end_time": (end or chi(2026, 11, 17, 11)).isoformat(),
         **kw,
     }
-    r = client.post("/events", json=body, headers=who)
+    r = client.post("/api/events", json=body, headers=who)
     assert r.status_code == 201, r.text
     return r.json()
 
 
 def occurrences(client, who, start, end, **params):
-    r = client.get("/events", params={"start": iso(start), "end": iso(end), **params}, headers=who)
+    r = client.get(
+        "/api/events", params={"start": iso(start), "end": iso(end), **params}, headers=who
+    )
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -61,28 +63,28 @@ TUE = [chi(2026, 11, d, 10) for d in (17, 24)] + [chi(2026, 12, d, 10) for d in 
 
 
 def test_wrong_password_is_rejected(client, db):
-    r = client.post("/auth/login", data={"username": "katie@example.com", "password": "nope"})
+    r = client.post("/api/auth/login", data={"username": "katie@example.com", "password": "nope"})
     assert r.status_code == 401
 
 
 def test_email_login_ignores_case(client, db):
     r = client.post(
-        "/auth/login", data={"username": "Katie@Example.com", "password": "correct-horse"}
+        "/api/auth/login", data={"username": "Katie@Example.com", "password": "correct-horse"}
     )
     assert r.status_code == 200
 
 
 def test_requests_without_a_valid_token_are_rejected(client, db):
-    assert client.get("/me").status_code == 401
-    assert client.get("/me", headers={"Authorization": "Bearer junk"}).status_code == 401
+    assert client.get("/api/me").status_code == 401
+    assert client.get("/api/me", headers={"Authorization": "Bearer junk"}).status_code == 401
 
 
 def test_me_returns_the_logged_in_user(client, katie):
-    assert client.get("/me", headers=katie).json()["name"] == "Katie"
+    assert client.get("/api/me", headers=katie).json()["name"] == "Katie"
 
 
 def test_calendars_say_which_ones_you_can_edit(client, katie):
-    cals = {c["id"]: c["editable"] for c in client.get("/calendars", headers=katie).json()}
+    cals = {c["id"]: c["editable"] for c in client.get("/api/calendars", headers=katie).json()}
     assert cals == {"acacia": False, "katie": True, "charlie": True}
 
 
@@ -96,7 +98,7 @@ def test_you_can_add_events_to_your_own_calendar_and_charlies(client, acacia):
 
 def test_you_cannot_add_events_to_your_partners_calendar(client, acacia):
     r = client.post(
-        "/events",
+        "/api/events",
         json={
             "calendar_id": "katie",
             "title": "x",
@@ -110,9 +112,9 @@ def test_you_cannot_add_events_to_your_partners_calendar(client, acacia):
 
 def test_both_of_you_can_edit_and_delete_a_charlie_event_the_other_made(client, acacia, katie):
     ev = new_event(client, acacia, calendar="charlie")
-    r = client.patch(f"/events/{ev['id']}", json={"location": "Clinic B"}, headers=katie)
+    r = client.patch(f"/api/events/{ev['id']}", json={"location": "Clinic B"}, headers=katie)
     assert r.status_code == 200 and r.json()["location"] == "Clinic B"
-    assert client.delete(f"/events/{ev['id']}", headers=katie).status_code == 204
+    assert client.delete(f"/api/events/{ev['id']}", headers=katie).status_code == 204
 
 
 def test_your_partner_sees_your_events_including_titles(client, acacia, katie):
@@ -123,18 +125,19 @@ def test_your_partner_sees_your_events_including_titles(client, acacia, katie):
 
 def test_your_partners_events_are_read_only_to_you(client, acacia, katie):
     ev = new_event(client, acacia, calendar="acacia", recurrence_rule="FREQ=WEEKLY;COUNT=3")
-    occ = f"/events/{ev['id']}/occurrences/{iso(chi(2026, 11, 24, 10))}"
+    occ = f"/api/events/{ev['id']}/occurrences/{iso(chi(2026, 11, 24, 10))}"
     assert (
-        client.patch(f"/events/{ev['id']}", json={"title": "x"}, headers=katie).status_code == 403
+        client.patch(f"/api/events/{ev['id']}", json={"title": "x"}, headers=katie).status_code
+        == 403
     )
-    assert client.delete(f"/events/{ev['id']}", headers=katie).status_code == 403
+    assert client.delete(f"/api/events/{ev['id']}", headers=katie).status_code == 403
     assert client.patch(occ, json={"scope": "this", "title": "x"}, headers=katie).status_code == 403
     assert client.delete(occ, params={"scope": "this"}, headers=katie).status_code == 403
 
 
 def test_you_cannot_move_your_event_onto_your_partners_calendar(client, acacia):
     ev = new_event(client, acacia, calendar="charlie")
-    r = client.patch(f"/events/{ev['id']}", json={"calendar_id": "katie"}, headers=acacia)
+    r = client.patch(f"/api/events/{ev['id']}", json={"calendar_id": "katie"}, headers=acacia)
     assert r.status_code == 403
 
 
@@ -155,7 +158,7 @@ def test_outlook_mirrored_events_cannot_be_edited_by_anyone(client, db, acacia):
     )
     db.add(mirrored)
     db.commit()
-    r = client.patch(f"/events/{mirrored.id}", json={"title": "x"}, headers=acacia)
+    r = client.patch(f"/api/events/{mirrored.id}", json={"title": "x"}, headers=acacia)
     assert r.status_code == 403
 
 
@@ -165,7 +168,7 @@ def test_outlook_mirrored_events_cannot_be_edited_by_anyone(client, db, acacia):
 def test_all_day_events_must_run_local_midnight_to_midnight(client, acacia):
     new_event(client, acacia, start=chi(2026, 11, 20), end=chi(2026, 11, 21), all_day=True)
     r = client.post(
-        "/events",
+        "/api/events",
         json={
             "calendar_id": "charlie",
             "title": "x",
@@ -180,7 +183,7 @@ def test_all_day_events_must_run_local_midnight_to_midnight(client, acacia):
 
 def test_bad_repeat_rules_are_rejected(client, acacia):
     r = client.post(
-        "/events",
+        "/api/events",
         json={
             "calendar_id": "charlie",
             "title": "x",
@@ -219,7 +222,7 @@ def test_listing_can_filter_by_calendar(client, acacia):
 
 
 def test_editing_one_occurrence_changes_only_that_one(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
     r = client.patch(url, json={"scope": "this", "title": "Storytime (puppets!)"}, headers=acacia)
     assert r.status_code == 200 and r.json()["is_exception"]
     titles = [o["title"] for o in occurrences(client, acacia, *NOV)]
@@ -227,7 +230,7 @@ def test_editing_one_occurrence_changes_only_that_one(client, acacia, weekly):
 
 
 def test_editing_the_same_occurrence_twice_keeps_both_changes(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
     client.patch(url, json={"scope": "this", "title": "Puppets"}, headers=acacia)
     r = client.patch(url, json={"scope": "this", "location": "Library annex"}, headers=acacia)
     assert (r.json()["title"], r.json()["location"]) == ("Puppets", "Library annex")
@@ -237,27 +240,27 @@ def test_promoting_one_background_occurrence_via_the_api(client, acacia):
     ev = new_event(
         client, acacia, recurrence_rule="FREQ=WEEKLY;COUNT=3", attendance_mode="background"
     )
-    url = f"/events/{ev['id']}/occurrences/{iso(TUE[1])}"
+    url = f"/api/events/{ev['id']}/occurrences/{iso(TUE[1])}"
     client.patch(url, json={"scope": "this", "attendance_mode": "committed"}, headers=acacia)
     modes = [o["attendance_mode"] for o in occurrences(client, acacia, *NOV)]
     assert modes == ["background", "committed", "background"]
 
 
 def test_series_settings_cant_be_changed_for_one_occurrence(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
     r = client.patch(url, json={"scope": "this", "recurrence_rule": "FREQ=DAILY"}, headers=acacia)
     assert r.status_code == 422
 
 
 def test_editing_a_time_the_series_never_hits_is_a_404(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(chi(2026, 11, 18, 10))}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(chi(2026, 11, 18, 10))}"
     assert (
         client.patch(url, json={"scope": "this", "title": "x"}, headers=acacia).status_code == 404
     )
 
 
 def test_deleting_one_occurrence_hides_only_that_one(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
     assert client.delete(url, params={"scope": "this"}, headers=acacia).status_code == 204
     assert local_starts(occurrences(client, acacia, *NOV)) == [TUE[0]] + TUE[2:]
 
@@ -266,7 +269,7 @@ def test_deleting_one_occurrence_hides_only_that_one(client, acacia, weekly):
 
 
 def test_edit_following_splits_the_series_and_both_halves_show(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[2])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[2])}"
     r = client.patch(
         url, json={"scope": "following", "title": "Storytime (new room)"}, headers=acacia
     )
@@ -277,7 +280,7 @@ def test_edit_following_splits_the_series_and_both_halves_show(client, acacia, w
 
 
 def test_edit_following_can_change_the_time_from_then_on(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[2])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[2])}"
     client.patch(
         url,
         json={
@@ -292,7 +295,7 @@ def test_edit_following_can_change_the_time_from_then_on(client, acacia, weekly)
 
 
 def test_edit_following_at_the_first_occurrence_edits_the_whole_series(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[0])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[0])}"
     r = client.patch(url, json={"scope": "following", "title": "Music time"}, headers=acacia)
     assert r.json()["split_from"] is None and r.json()["event"]["id"] == weekly["id"]
     assert {o["title"] for o in occurrences(client, acacia, *NOV)} == {"Music time"}
@@ -301,14 +304,14 @@ def test_edit_following_at_the_first_occurrence_edits_the_whole_series(client, a
 def test_edit_following_carries_later_one_off_changes_when_timing_is_unchanged(
     client, acacia, weekly
 ):
-    base = f"/events/{weekly['id']}/occurrences/"
+    base = f"/api/events/{weekly['id']}/occurrences/"
     client.delete(base + iso(TUE[4]), params={"scope": "this"}, headers=acacia)
     client.patch(base + iso(TUE[2]), json={"scope": "following", "title": "New"}, headers=acacia)
     assert local_starts(occurrences(client, acacia, *NOV)) == TUE[:4]  # Dec 15 still cancelled
 
 
 def test_edit_following_drops_later_one_off_changes_when_timing_changes(client, acacia, weekly):
-    base = f"/events/{weekly['id']}/occurrences/"
+    base = f"/api/events/{weekly['id']}/occurrences/"
     client.delete(base + iso(TUE[0]), params={"scope": "this"}, headers=acacia)  # before split
     client.delete(base + iso(TUE[4]), params={"scope": "this"}, headers=acacia)  # after split
     client.patch(
@@ -326,32 +329,32 @@ def test_edit_following_drops_later_one_off_changes_when_timing_changes(client, 
 
 
 def test_delete_following_ends_the_series_before_that_occurrence(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[2])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[2])}"
     assert client.delete(url, params={"scope": "following"}, headers=acacia).status_code == 204
     assert local_starts(occurrences(client, acacia, *NOV)) == TUE[:2]
 
 
 def test_delete_following_from_the_first_occurrence_deletes_the_series(client, acacia, weekly):
-    url = f"/events/{weekly['id']}/occurrences/{iso(TUE[0])}"
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[0])}"
     client.delete(url, params={"scope": "following"}, headers=acacia)
-    assert client.get(f"/events/{weekly['id']}", headers=acacia).status_code == 404
+    assert client.get(f"/api/events/{weekly['id']}", headers=acacia).status_code == 404
 
 
 # --- "all" ----------------------------------------------------------------------
 
 
 def test_edit_all_without_timing_change_keeps_one_off_changes(client, db, acacia, weekly):
-    base = f"/events/{weekly['id']}/occurrences/"
+    base = f"/api/events/{weekly['id']}/occurrences/"
     client.delete(base + iso(TUE[1]), params={"scope": "this"}, headers=acacia)
-    client.patch(f"/events/{weekly['id']}", json={"title": "Music"}, headers=acacia)
+    client.patch(f"/api/events/{weekly['id']}", json={"title": "Music"}, headers=acacia)
     assert len(occurrences(client, acacia, *NOV)) == 4
 
 
 def test_edit_all_with_timing_change_drops_one_off_changes(client, db, acacia, weekly):
-    base = f"/events/{weekly['id']}/occurrences/"
+    base = f"/api/events/{weekly['id']}/occurrences/"
     client.delete(base + iso(TUE[1]), params={"scope": "this"}, headers=acacia)
     client.patch(
-        f"/events/{weekly['id']}",
+        f"/api/events/{weekly['id']}",
         json={
             "start_time": chi(2026, 11, 17, 9).isoformat(),
             "end_time": chi(2026, 11, 17, 10).isoformat(),

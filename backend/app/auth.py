@@ -22,7 +22,7 @@ _hasher = PasswordHasher()
 _ALGORITHM = "HS256"
 
 # tokenUrl makes the "Authorize" button on /docs log in with email + password.
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 def hash_password(password: str) -> str:

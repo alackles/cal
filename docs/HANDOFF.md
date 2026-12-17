@@ -27,7 +27,7 @@ The check ran 43 calls against `127.0.0.1:8000`, with tokens minted from the app
 
 ## Next actions, in order
 
-1. **Step 4:** tags, calendar colors, `display.py`, privacy tests (including a split of a series both users tagged). Fold in the all-day validation fix. The plan's Step 4 check ("Acacia tags as herself in `/docs`, then logs in as Katie") is presumably Claude's now too. Confirm with her (see above).
+1. **Step 4:** tags, calendar colors, `display.py`, privacy tests (including a split of a series both users tagged). Fold in the all-day validation fix. The plan's Step 4 check ("Acacia tags as herself in `/docs`, then logs in as Katie") is Claude's now (DECISIONS.md, 2026-12-17).
 
 ## Gotchas that are still live
 

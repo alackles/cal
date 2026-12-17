@@ -37,7 +37,7 @@ Phase 1 of 6, in progress. The backend works (login, events, recurring events wi
 
 1. Copy `.env.example` to `.env`. Set `JWT_SECRET` and `DATABASE_URL`. The database role needs `CREATEDB`, so the tests can create their own `<db>_test` database.
 2. From `backend/`: `uv run alembic upgrade head`, then `uv run python -m app.seed`. It prompts for the two logins.
-3. `uv run uvicorn app.main:app --port 8000 --reload`. The interactive API docs are at `/docs`.
+3. `uv run uvicorn app.main:app --port 8000 --reload`. The interactive API docs are at `/api/docs`; every API route is under `/api`.
 4. `uv run pytest`.
 
 **Repo layout:**

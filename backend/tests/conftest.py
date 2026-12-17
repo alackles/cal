@@ -81,7 +81,7 @@ def client(db):
 
 
 def _login(client, email):
-    r = client.post("/auth/login", data={"username": email, "password": PASSWORD})
+    r = client.post("/api/auth/login", data={"username": email, "password": PASSWORD})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 

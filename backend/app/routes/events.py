@@ -1,5 +1,7 @@
 """Events: listing occurrences in a range, and editing series/occurrences.
 
+Paths below are relative to /api.
+
 Edit scopes:
 - PATCH /events/{id} ......................... "All" (the whole series)
 - PATCH /events/{id}/occurrences/{start} ..... scope "this" or "following"
@@ -148,7 +150,7 @@ def _exceptions(session: Session, event_id: uuid.UUID) -> list[EventException]:
 
 def _occurrence_or_404(ev: Event, original_start: datetime) -> datetime:
     if not ev.recurrence_rule:
-        raise _bad("Not a recurring event; edit it with PATCH /events/{id}")
+        raise _bad("Not a recurring event; edit it with PATCH /api/events/{id}")
     at = original_start.astimezone(UTC)
     if not recurrence.is_occurrence(ev, at):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No occurrence at that time")
