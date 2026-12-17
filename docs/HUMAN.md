@@ -8,11 +8,11 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**Before the Step 3 check:** the database is up on church. Re-seed your logins (To do, below), since the old dev database stayed on the other machine. Claude's next step puts a dev server on the tailnet; that needs one `sudo tailscale serve` line from you, which Claude will write out. After that, the walkthrough works from any device on the tailnet.
+**Before the Step 3 check:** the database is up on church. Re-seed your logins (To do, below), since the old dev database stayed on the other machine. The dev server is running, and Claude has defined its tailnet name. It goes live once you run the one `sudo tailscale serve` line Claude wrote out (in chat, and in HANDOFF.md). After that, the walkthrough works from any device on the tailnet. Church itself can't reach its own Service addresses, so test from your phone or laptop.
 
 **Phase 1, Step 3 check: the events API.**
 
-1. Open the dev API's `/docs` page (Claude will put the URL here once it's served on the tailnet) and click **Authorize** (top right). Put your email in *username* and your password in *password*; leave the client fields blank.
+1. Open `https://cal-dev.<tailnet>.ts.net/docs`, filling in your tailnet's name (the full link is in the hub CLAUDE.md registry). Click **Authorize** (top right). Put your email in *username* and your password in *password*; leave the client fields blank.
 2. **Make a repeating event.** Open `POST /events` → *Try it out*, paste this, and hit Execute. It's made-up data, but it does land in your local dev database:
    ```json
    {"calendar_id": "charlie", "title": "Storytime", "start_time": "2026-11-17T10:00:00-06:00",
@@ -27,11 +27,11 @@ The raw responses won't show tags or colors yet; those arrive in Step 4. Then te
 
 ## To do
 
-- [ ] **Re-seed the dev logins** (ready now): over SSH as `hub`, run `cd ~/apps/cal/backend && uv run python -m app.seed`. It prompts for both emails and passwords.
 - [ ] **Choose where nightly backups go** (needed by Step 9). Somewhere off church; never the GitHub repo, which is public.
 
 ## Done
 
+- Re-seeded both dev logins on church (2026-12-17).
 - Installed Postgres on church (2026-12-17). Claude runs its own copy as `hub`; the system `postgresql.service` stays off.
 - Hosting decided: church on the tailnet, not a VPS. Katie is fine running Tailscale on her phone. The domain to-do is dropped (2026-12-15).
 - Phase 1, Step 2 check passed: recurrence test names reviewed and approved (2026-11-15).

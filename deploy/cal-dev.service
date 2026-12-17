@@ -1,0 +1,20 @@
+# Dev API for cal: uvicorn with live reload, on localhost only. Tailscale
+# publishes it on the tailnet as svc:cal-dev. Installed with:
+#   systemctl --user link /home/hub/apps/cal/deploy/cal-dev.service
+#   systemctl --user enable --now cal-dev
+# After changing dependencies, run `uv sync` in backend/ and restart.
+[Unit]
+Description=cal dev API (FastAPI, live reload)
+After=postgres.service
+Wants=postgres.service
+
+[Service]
+WorkingDirectory=%h/apps/cal/backend
+# Settings and secrets come from cal/.env, which app/config.py loads.
+ExecStartPre=%h/apps/cal/backend/.venv/bin/alembic upgrade head
+ExecStart=%h/apps/cal/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

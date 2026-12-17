@@ -6,7 +6,7 @@
 
 Phase 1, Steps 0–3 built. The Step 3 check (Acacia walks the events API in `/docs`) **never happened**. It gets redone here once the dev API is on the tailnet.
 
-The database is up on church (2026-12-17). The `cal` database is migrated, all 65 tests pass, and the Docker files are gone. It isn't seeded yet: that's Acacia's job (below).
+The database is up on church (2026-12-17): migrated and seeded, with all 65 tests passing. The Docker files are gone. The dev API runs as a user service; publishing it on the tailnet waits on one sudo line from Acacia.
 
 The project moved this month from the machine it was started on to `church`, the household's Arch server, under the `hub` account in `~/apps/cal`. Production is now planned for church too, as a tailnet-only Tailscale Service (DECISIONS.md, 2026-12-15). The hub-level `~/apps/CLAUDE.md` covers the box: no sudo for `hub`, the tailscale operator rules and guard hook, the serve snapshot habit, and the URL registry. Read it before any tailscale or systemd work.
 
@@ -14,14 +14,13 @@ The 2026-12-15 session also reorganized the docs: DESIGN.md is new, this file is
 
 ## Next actions, in order
 
-1. **Dev API as a user service, served as `svc:cal-dev`.**
-   - Run uvicorn on 127.0.0.1:8000 from a `systemctl --user` unit, with `alembic upgrade head` before start. Keep the unit in `cal/deploy/` and `systemctl --user link` it, like `tv/` and `town/` do. Order it `After=postgres.service`.
-   - Define the Service through the Tailscale API. `~/.env` has the key; see the hub CLAUDE.md for how to pass it safely.
-   - **The serve line needs Acacia's sudo.** Since 2026-12-17 the hub CLAUDE.md records that `hub` can't add even a proxy entry while path entries exist. So snapshot `tailscale serve status --json`, then write out `sudo tailscale serve --service=svc:cal-dev --https=443 http://127.0.0.1:8000` for her.
-   - Add a row to the hub registry, and put the URL in HUMAN.md's walkthrough.
-2. **Seeding is Acacia's job, and she can do it now.** `cd ~/apps/cal/backend && uv run python -m app.seed` prompts for both logins' emails and passwords, so she runs it herself over SSH as `hub`. The old dev database stayed on the other machine; nothing in it needs migrating (made-up data).
-3. **The Step 3 walkthrough**, at the `svc:cal-dev` URL. The instructions are in HUMAN.md; update the URL there once the service exists.
-4. **Step 4:** tags, calendar colors, `display.py`, privacy tests. Fold in the fix for the one-occurrence validation gap (gotchas below).
+1. **Dev API: running, waiting on one sudo line.**
+   - The user service `cal-dev` (unit `deploy/cal-dev.service`, linked) runs uvicorn on 127.0.0.1:8000 with `--reload --reload-dir app`. `alembic upgrade head` runs before each start. `/health` and `/docs` answer locally.
+   - `svc:cal-dev` was defined through the API on 2026-12-17 (`tcp:443`, `tag:hub-app`, so it should be auto-approved). The serve snapshot is in `~/apps/.tailscale/serve-status-2026-12-17-1453.json`.
+   - Acacia still needs to run `sudo tailscale serve --service=svc:cal-dev --https=443 http://127.0.0.1:8000`. Check with `tailscale serve status`, then update the hub registry note. Church can't fetch its own Service URL, so she tests it from another device.
+   - Seeding is done (2 users, 3 calendars, 6 color rows).
+2. **The Step 3 walkthrough**, at `https://cal-dev.<tailnet>.ts.net/docs`. The instructions are in HUMAN.md.
+3. **Step 4:** tags, calendar colors, `display.py`, privacy tests. Fold in the fix for the one-occurrence validation gap (gotchas below).
 
 ## Gotchas that are still live
 
