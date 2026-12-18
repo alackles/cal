@@ -27,7 +27,7 @@ Clients: web (desktop browser), Android, and iOS, with home screen widgets and p
 
 ## Status
 
-Phase 1 of 6, in progress. The backend works (login, events, recurring events with "this one / this and following / all" edits, private tags and colors) and is tested. The web app shows a read-only week and day view; creating and editing events in it comes next.
+Phase 1 of 6, in progress. The backend works (login, events, recurring events with "this one / this and following / all" edits, private tags and colors) and is tested. The web app shows a read-only week, day, and list view; creating and editing events in it comes next.
 
 ## For coders
 

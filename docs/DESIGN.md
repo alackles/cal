@@ -39,13 +39,14 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly 
 - `backend/`: FastAPI + SQLAlchemy 2.0 (sync) + Alembic, managed with uv.
   - `app/models.py` is the schema. Enums are VARCHAR + CHECK. `event_tags` has a composite FK so the database refuses filing an event under someone else's tag.
   - `app/recurrence.py`: pure recurrence math. Expansion runs in the event's own IANA timezone (default `America/Chicago`), so wall-clock times hold across DST.
-  - `app/routes/`: everything under `/api`. Login (JWT, form post), `/me`, `/calendars`, events CRUD with all three edit scopes, tags, and per-viewer calendar colors.
+  - `app/routes/`: everything under `/api`. Login (JWT, form post), `/me` (and `PATCH /me` for your own preferences), `/calendars`, events CRUD with all three edit scopes, tags, and per-viewer calendar colors.
   - `app/display.py`: the per-viewer `display` block on every occurrence (color, own tag, treatment, dashed, editable, source badge). It reads only the viewer's own rows.
   - `app/permissions.py`: who may edit what. Anything else that needs edit rights calls it.
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
 - `app/`: the Expo app (SDK 58, Expo Router, TypeScript, TanStack Query). Web only so far. The API process serves its static export at `/` (the API is under `/api`).
-  - `src/app/` holds routes, guarded by sign-in state with `Stack.Protected`: login, the week view at `/` (`?week=` picks the week), and `/day/[date]`. Both views are read-only so far and share `components/CalendarGrid.tsx`; `EventBlock.tsx` turns an occurrence's `display` block into a look [2026-12-17]. Calendar toggles above the grid hide calendars per device (`lib/hidden.ts`); a "?" guide explains the treatments [2026-12-18]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
+  - `src/app/` holds routes, guarded by sign-in state with `Stack.Protected`: login, the week view at `/` (`?week=` picks the week), and `/day/[date]`. Both views are read-only so far and share `components/CalendarGrid.tsx`; `EventBlock.tsx` turns an occurrence's `display` block into a look [2026-12-17]. Calendar toggles hide calendars per device (`lib/hidden.ts`); a "?" guide explains the treatments. A list view (`/list`, the next 7 days) is the phone default; `lib/agenda.ts` shapes it as plain data so widgets can reuse it [2026-12-18].
+  - Times follow each account's own clock (12h or 24h, `users.clock`), through `useFmt()` [2026-12-18]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
 - **Database:** Postgres 18 on church, in the `hub` account's own cluster: one user service (`postgres.service`, its unit tracked in the hub repo) shared by hub apps. cal has its own `cal` role and database. TCP on 127.0.0.1 only, with password auth, because other accounts share the box. No Docker [2026-12-15].
 
 ## Architecture (planned, as amended)

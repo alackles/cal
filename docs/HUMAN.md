@@ -10,7 +10,12 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 **Step 7, when you say go:** making and editing events (create, edit, delete, the This / Following / All prompt for repeating events, and promoting a "maybe" to a plan). You said you'd give heavier feedback there.
 
-Meanwhile, the Step 6 additions you asked for are live at `https://cal-dev.<tailnet>.ts.net/`: the Me / partner / Charlie buttons above the grid, and the "?" guide (also on the `?` key) where the key used to be.
+Meanwhile, these are live at `https://cal-dev.<tailnet>.ts.net/`:
+
+- The Me / Katie / Charlie buttons above the calendar.
+- The "?" guide (also the `?` key) where the key used to be. On a phone, Log out is in there now.
+- The **list view**: a phone opens on it. Day · Week · List at the top switches views (keys `d`, `w`, `l`), and the device remembers whether you last picked Week or List.
+- **24-hour times** on your account. Katie's stays 12-hour. Step 8 adds a switch for it.
 
 ## To do
 
@@ -18,6 +23,7 @@ Meanwhile, the Step 6 additions you asked for are live at `https://cal-dev.<tail
 
 ## Done
 
+- Asked for a list view (phones open on it) and a per-account 12h/24h clock, now built (2026-12-18).
 - Phase 1, Step 6 look: "looks really good at a current pass"; asked for calendar toggles and a hidden key, now built (2026-12-18).
 - Phase 1, Steps 4–6 built by Claude straight through, at your request (2026-12-17).
 - Phase 1, Step 3 check: done by Claude instead of you, at your request (2026-12-17). It covered your walkthrough plus edge cases: 43 checks against the live dev API, acting as both of you, and all passed. The findings are in HANDOFF.md.

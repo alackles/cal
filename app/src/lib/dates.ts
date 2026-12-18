@@ -54,15 +54,14 @@ export function minutesInto(day: Date, t: Date): number {
   return (t.getTime() - day.getTime()) / 60000 + day.getTimezoneOffset() - t.getTimezoneOffset();
 }
 
-const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-const hourFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric' });
+const hour12Fmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', hour12: true });
 const weekdayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
 const longDayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 const monthFmt = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+const monthDayFmt = new Intl.DateTimeFormat(undefined, { month: 'long', day: 'numeric' });
 
+/** Labels that don't depend on the reader's clock. For times, use `useFmt()`. */
 export const fmt = {
-  time: (d: Date) => timeFmt.format(d),
-  hour: (h: number) => hourFmt.format(new Date(2000, 0, 1, h)),
   weekday: (d: Date) => weekdayFmt.format(d),
   longDay: (d: Date) => longDayFmt.format(d),
   /** "December 2026", or "December 2026 – January 2027" across a month boundary. */
@@ -71,5 +70,38 @@ export const fmt = {
     const y = monthFmt.format(b);
     return x === y ? x : `${x} – ${y}`;
   },
-  range: (a: Date, b: Date) => `${timeFmt.format(a)} – ${timeFmt.format(b)}`,
+  /** "December 21 – 27", both days inclusive. */
+  dayRange: (a: Date, b: Date) =>
+    typeof monthDayFmt.formatRange === 'function'
+      ? monthDayFmt.formatRange(a, b)
+      : `${monthDayFmt.format(a)} – ${monthDayFmt.format(b)}`,
 };
+
+/** How a user reads times (an account setting): 2:00 PM or 14:00. */
+export type Clock = '12h' | '24h';
+
+/** Time labels for one clock. Components get these through `useFmt()`. */
+export function clockFmt(clock: Clock) {
+  const time = new Intl.DateTimeFormat(
+    undefined,
+    clock === '24h'
+      ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+      : { hour: 'numeric', minute: '2-digit', hour12: true },
+  );
+  return {
+    time: (d: Date) => time.format(d),
+    /** Grid labels: "2 PM" or "14:00". */
+    hour: (h: number) => (clock === '24h' ? `${pad(h)}:00` : hour12Fmt.format(new Date(2000, 0, 1, h))),
+    range: (a: Date, b: Date) => `${time.format(a)} – ${time.format(b)}`,
+  };
+}
+
+/** Elapsed time, short: "45m", "1h", "1h 30m", "2d 3h". Empty for zero. */
+export function duration(a: Date, b: Date): string {
+  const mins = Math.round((b.getTime() - a.getTime()) / 60000);
+  if (mins <= 0) return '';
+  const d = Math.floor(mins / 1440);
+  const h = Math.floor((mins % 1440) / 60);
+  const m = mins % 60;
+  return [d && `${d}d`, h && `${h}h`, m && `${m}m`].filter(Boolean).join(' ');
+}

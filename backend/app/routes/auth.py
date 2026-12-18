@@ -8,7 +8,7 @@ from app.auth import CurrentUser, create_token, verify_password
 from app.db import SessionDep
 from app.models import Calendar, User
 from app.permissions import can_edit_calendar
-from app.schemas import CalendarOut, MeOut, Token
+from app.schemas import CalendarOut, MeOut, MeUpdate, Token
 
 router = APIRouter()
 
@@ -28,6 +28,17 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], session: Sessio
 
 @router.get("/me", response_model=MeOut, tags=["auth"])
 def me(user: CurrentUser) -> User:
+    return user
+
+
+@router.patch("/me", response_model=MeOut, tags=["auth"])
+def update_me(data: MeUpdate, user: CurrentUser, session: SessionDep) -> User:
+    """Change your own preferences. There's no way to change anyone else's."""
+    for field, value in data.model_dump(exclude_unset=True).items():
+        if value is not None:
+            setattr(user, field, value)
+    session.commit()
+    session.refresh(user)
     return user
 
 

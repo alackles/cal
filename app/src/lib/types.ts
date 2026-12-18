@@ -2,7 +2,7 @@
 
 export type CalendarId = 'acacia' | 'katie' | 'charlie';
 
-export type Me = { id: number; name: string; email: string };
+export type Me = { id: number; name: string; email: string; clock: '12h' | '24h' };
 
 export type Calendar = {
   id: CalendarId;

@@ -6,7 +6,8 @@
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { fmt, sameDay } from '@/lib/dates';
+import { sameDay } from '@/lib/dates';
+import { useFmt } from '@/lib/useFmt';
 import { placeTimed, splitDay } from '@/lib/layout';
 import type { Calendar, CalendarId, Occurrence } from '@/lib/types';
 import { space, type } from '@/theme/tokens';
@@ -28,6 +29,7 @@ type Props = {
 
 export function CalendarGrid({ days, occurrences, calendars, colors, variant, onOpenDay }: Props) {
   const p = usePalette();
+  const fmt = useFmt();
   const hour = variant === 'day' ? 60 : 48;
   const now = useNow();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -55,7 +57,11 @@ export function CalendarGrid({ days, occurrences, calendars, colors, variant, on
       heightPx={heightPx}
       calendarName={names[occ.calendar_id] ?? occ.calendar_id}
       calendarColor={colors[occ.calendar_id] ?? occ.display.color}
-      onPress={variant === 'week' ? () => onOpenDay?.(new Date(Math.max(Date.parse(occ.start), perDay[0].day.getTime()))) : undefined}
+      onPress={
+        variant === 'week'
+          ? () => onOpenDay?.(new Date(Math.max(Date.parse(occ.start), perDay[0].day.getTime())))
+          : undefined
+      }
       style={v === 'allDay' ? styles.allDayBlock : undefined}
     />
   );
@@ -133,7 +139,10 @@ export function CalendarGrid({ days, occurrences, calendars, colors, variant, on
               {sameDay(day, now) && (
                 <View
                   accessibilityLabel={`now, ${fmt.time(now)}`}
-                  style={[styles.nowLine, { top: ((now.getHours() * 60 + now.getMinutes()) / 60) * hour, backgroundColor: p.accent }]}
+                  style={[
+                    styles.nowLine,
+                    { top: ((now.getHours() * 60 + now.getMinutes()) / 60) * hour, backgroundColor: p.accent },
+                  ]}
                 />
               )}
             </View>
@@ -160,7 +169,14 @@ const styles = StyleSheet.create({
   headerRow: { borderBottomWidth: 1, paddingVertical: space(2) },
   dayHeader: { flex: 1, alignItems: 'center', gap: 2, minHeight: 44, justifyContent: 'center' },
   weekday: { fontSize: type.small, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
-  dateDot: { minWidth: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  dateDot: {
+    minWidth: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
   dateNum: { fontSize: 17, fontWeight: '600' },
   allDayRow: { borderBottomWidth: 1, paddingVertical: 3 },
   gutterCell: { justifyContent: 'center', alignItems: 'flex-end', paddingRight: space(2) },

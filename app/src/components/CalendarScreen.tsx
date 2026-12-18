@@ -1,26 +1,33 @@
-/** Shared shell for the week and day screens: data, states, layout. */
+/** Shared shell for the week, day, and list screens: data, states, layout. */
+import { router } from 'expo-router';
 import { type ComponentProps, useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { addDays } from '@/lib/dates';
+import { addDays, ymd } from '@/lib/dates';
 import { isShown, useHiddenCalendars } from '@/lib/hidden';
 import { useCalendarColors, useCalendars, useOccurrences } from '@/lib/queries';
 import { space } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
 
+import { AgendaList } from './AgendaList';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarToggles } from './CalendarToggles';
 import { Guide } from './Guide';
 import { TopBar } from './TopBar';
+import { ViewSwitch } from './ViewSwitch';
 
 type Props = {
   days: Date[];
-  variant: 'week' | 'day';
-  bar: ComponentProps<typeof TopBar>;
-  onOpenDay?: (day: Date) => void;
+  variant: 'week' | 'day' | 'list';
+  /** The day to keep in view when switching views. */
+  anchor: Date;
+  bar: Omit<ComponentProps<typeof TopBar>, 'extra'>;
 };
 
-export function CalendarScreen({ days, variant, bar, onOpenDay }: Props) {
+/** Week and list open a day when you tap one; the day view has nowhere further to go yet. */
+const openDay = (d: Date) => router.push(`/day/${ymd(d)}`);
+
+export function CalendarScreen({ days, variant, anchor, bar }: Props) {
   const p = usePalette();
   const events = useOccurrences(days[0], addDays(days[days.length - 1], 1));
   const calendars = useCalendars();
@@ -37,7 +44,7 @@ export function CalendarScreen({ days, variant, bar, onOpenDay }: Props) {
         extra={
           <>
             {events.isFetching && ready ? <ActivityIndicator size="small" color={p.inkMuted} /> : null}
-            {bar.extra}
+            <ViewSwitch current={variant} anchor={anchor} />
           </>
         }
       />
@@ -59,6 +66,14 @@ export function CalendarScreen({ days, variant, bar, onOpenDay }: Props) {
         <View style={styles.center}>
           <ActivityIndicator color={p.accent} />
         </View>
+      ) : variant === 'list' ? (
+        <AgendaList
+          days={days}
+          occurrences={shown}
+          calendars={calendars.data}
+          colors={colors.data}
+          onOpenDay={openDay}
+        />
       ) : (
         <CalendarGrid
           days={days}
@@ -66,7 +81,7 @@ export function CalendarScreen({ days, variant, bar, onOpenDay }: Props) {
           occurrences={shown}
           calendars={calendars.data}
           colors={colors.data}
-          onOpenDay={onOpenDay}
+          onOpenDay={variant === 'week' ? openDay : undefined}
         />
       )}
     </View>

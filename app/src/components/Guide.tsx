@@ -5,6 +5,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { useAuth } from '@/lib/auth';
 import { useKeys } from '@/lib/useKeys';
 import { radius, space, type } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
@@ -12,6 +13,7 @@ import { usePalette } from '@/theme/useTheme';
 export function Guide() {
   const p = usePalette();
   const [open, setOpen] = useState(false);
+  const auth = useAuth();
   const { width } = useWindowDimensions();
   const hasKeys = Platform.OS === 'web' && width >= 640; // phones: no keyboard
   useKeys({ '?': () => setOpen(true) });
@@ -93,26 +95,38 @@ export function Guide() {
 
               <Text style={[styles.section, { color: p.inkMuted }]}>Hiding calendars</Text>
               <Text style={[styles.text, { color: p.ink }]}>
-                Tap Me, your wife, or Charlie above the calendar to hide those events. Important ones stay, so
-                nothing that matters disappears. This device remembers your choice.
+                Tap Me, your wife, or Charlie above the calendar to hide those events. Important ones stay, so nothing
+                that matters disappears. This device remembers your choice.
               </Text>
 
               {hasKeys && (
                 <>
                   <Text style={[styles.section, { color: p.inkMuted }]}>Keys</Text>
                   <Text style={[styles.text, { color: p.ink }]}>
-                    {glyph('← →')} back and forward · {glyph('t')} today · {glyph('w')} from a day to its week ·{' '}
-                    {glyph('?')} this guide · {glyph('Esc')} close it
+                    {glyph('← →')} back and forward · {glyph('t')} today · {glyph('d')} {glyph('w')} {glyph('l')} day,
+                    week, list · {glyph('?')} this guide · {glyph('Esc')} close it
                   </Text>
                 </>
               )}
             </ScrollView>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setOpen(false)}
-              style={({ pressed }) => [styles.close, { backgroundColor: p.accent, opacity: pressed ? 0.8 : 1 }]}>
-              <Text style={[styles.closeText, { color: p.onAccent }]}>Got it</Text>
-            </Pressable>
+            <View style={styles.footer}>
+              {auth.status === 'signedIn' ? (
+                <Text style={[styles.text, { color: p.inkMuted }]}>
+                  {auth.me.name} ·{' '}
+                  <Text accessibilityRole="button" onPress={auth.logout} style={{ color: p.accent, fontWeight: '600' }}>
+                    Log out
+                  </Text>
+                </Text>
+              ) : (
+                <View />
+              )}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setOpen(false)}
+                style={({ pressed }) => [styles.close, { backgroundColor: p.accent, opacity: pressed ? 0.8 : 1 }]}>
+                <Text style={[styles.closeText, { color: p.onAccent }]}>Got it</Text>
+              </Pressable>
+            </View>
           </Pressable>
         </Pressable>
       </Modal>
@@ -121,6 +135,14 @@ export function Guide() {
 }
 
 const styles = StyleSheet.create({
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space(3),
+    padding: space(4),
+    paddingTop: space(2),
+  },
   qBtn: {
     width: 40,
     height: 40,
@@ -159,8 +181,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space(4),
     borderRadius: radius.md,
     justifyContent: 'center',
-    margin: space(4),
-    marginTop: space(2),
   },
   closeText: { fontSize: type.body, fontWeight: '700' },
 });

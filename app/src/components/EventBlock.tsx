@@ -15,7 +15,7 @@
  */
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
-import { fmt } from '@/lib/dates';
+import { useFmt } from '@/lib/useFmt';
 import type { Occurrence } from '@/lib/types';
 import { mix } from '@/theme/color';
 import { radius, space } from '@/theme/tokens';
@@ -38,6 +38,7 @@ type Props = {
 
 export function EventBlock({ occ, calendarName, calendarColor, variant, heightPx, onPress, style }: Props) {
   const p = usePalette();
+  const fmt = useFmt();
   const tint = useIsDark() ? TINT.dark : TINT.light;
   const d = occ.display;
   const fyi = d.treatment === 'fyi';
@@ -104,7 +105,12 @@ export function EventBlock({ occ, calendarName, calendarColor, variant, heightPx
         </View>
         {(showTime || (roomy && (d.dashed || d.source_badge))) && (
           <Text numberOfLines={1} style={[styles.meta, { color: meta }]}>
-            {[showTime && fmt.range(start, end), occ.recurring && showTime && '↻', d.dashed && 'maybe', d.source_badge && 'Outlook']
+            {[
+              showTime && fmt.range(start, end),
+              occ.recurring && showTime && '↻',
+              d.dashed && 'maybe',
+              d.source_badge && 'Outlook',
+            ]
               .filter(Boolean)
               .join('  ·  ')}
           </Text>

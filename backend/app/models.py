@@ -43,6 +43,13 @@ class AttendanceMode(enum.StrEnum):
     background = "background"
 
 
+class Clock(enum.StrEnum):
+    """How this user reads times: 2:00 PM or 14:00. A per-account preference."""
+
+    h12 = "12h"
+    h24 = "24h"
+
+
 class Source(enum.StrEnum):
     app = "app"
     outlook = "outlook"  # read-only mirror from the published .ics feed (Phase 2)
@@ -75,6 +82,9 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(64), unique=True)
     email: Mapped[str] = mapped_column(String(255), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    clock: Mapped[Clock] = mapped_column(
+        _str_enum(Clock, "clock"), default=Clock.h12, server_default="12h"
+    )
 
 
 class Calendar(Base):

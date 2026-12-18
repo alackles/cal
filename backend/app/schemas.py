@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
 from app import config
-from app.models import AttendanceMode, Salience, Source
+from app.models import AttendanceMode, Clock, Salience, Source
 
 # A color as #RRGGBB.
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
@@ -30,6 +30,14 @@ class MeOut(BaseModel):
     id: int
     name: str
     email: str
+    clock: Clock
+
+
+class MeUpdate(BaseModel):
+    """Your own account preferences. Only fields you send change."""
+
+    model_config = ConfigDict(extra="forbid")
+    clock: Clock | None = None
 
 
 class CalendarOut(BaseModel):

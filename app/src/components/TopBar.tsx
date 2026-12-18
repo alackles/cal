@@ -49,9 +49,10 @@ export function TopBar({ title, onPrev, onNext, onToday, prevLabel, nextLabel, e
         </View>
         <View style={styles.right}>
           {extra}
-          {auth.status === 'signedIn' && (
+          {/* On a phone there's no room; Log out lives in the "?" guide there. */}
+          {auth.status === 'signedIn' && !narrow && (
             <>
-              {!narrow && <Text style={[styles.who, { color: p.inkMuted }]}>{auth.me.name}</Text>}
+              <Text style={[styles.who, { color: p.inkMuted }]}>{auth.me.name}</Text>
               <Pressable accessibilityRole="button" onPress={auth.logout} style={styles.logout}>
                 <Text style={[styles.who, { color: p.accent }]}>Log out</Text>
               </Pressable>

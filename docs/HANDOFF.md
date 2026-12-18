@@ -4,7 +4,14 @@
 
 ## Where things stand
 
-Phase 1, Steps 0–6 built. Acacia looked at Step 6 on 2026-12-18 ("looks really good at a current pass") and asked for two additions, now built and checked: per-calendar toggles that keep important events, and the legend moved behind a "?" guide (DECISIONS.md, 2026-12-18). **Next is Step 7, but wait for her go-ahead.** She expects to give heavier feedback there.
+Phase 1, Steps 0–6 built. Acacia looked at Step 6 on 2026-12-18 ("looks really good at a current pass") and asked for additions, all now built and checked (DECISIONS.md, 2026-12-18):
+
+- per-calendar toggles that keep important events
+- the legend moved behind a "?" guide, in which the interface says "your wife"
+- a list view, which is the phone default, with a Day · Week · List switch
+- a 12h/24h clock per account
+
+**Next is Step 7, but wait for her go-ahead.** She expects to give heavier feedback there.
 
 The dev stack runs on church:
 
@@ -21,6 +28,7 @@ The 2026-12 sessions moved the project to `church`, the household's Arch server 
   - Two oddities aren't worth fixing yet: an unknown `calendar_id` returns 403, and an unencoded `+` gives an opaque 422.
 - **Step 4.** 88 tests, then 91 after Step 5. Mutation checks showed the privacy tests really fail when filtering is removed. A live run confirmed Katie's responses never contain Acacia's tags.
 - **Step 5.** Headless Chromium covered login, a wrong password, reload persistence, a bad token, logout, and dark mode.
+- **Step 6 follow-up (list view and clock).** `list.js` ran 24 headless checks: a phone opens on the list and a computer on the week, the choice is remembered, ‹ › and t work, hiding applies to the list, the d/w/l keys work, Acacia sees 24h and Katie 12h in both the list and the grid, and on phones Log out is in the guide. Three backend tests cover `PATCH /api/me` (94 total). Every new text pair clears AA (lowest 5.3:1).
 - **Step 6 follow-up (toggles and guide).** `toggles.js` ran 21 headless checks as both users, including dark mode and a phone: hiding keeps important events, the choice survives a reload, the guide opens with `?` and the button and closes with Esc and "Got it", and the arrow keys are inert while it's open. No console errors.
 - **Step 6.** Screenshots of both users, light and dark, the day view, and a 390px phone, with no console errors.
   - Fixed along the way: CalendarScreen was dropping the day view's "Week" link, the first hour label was half clipped, and the phone top bar wrapped badly.
@@ -31,8 +39,8 @@ The 2026-12 sessions moved the project to `church`, the household's Arch server 
 
 1. **Wait for Acacia's go-ahead on Step 7.**
 2. **Step 7:** the event form and edit flows: create, edit, delete, the recurring-edit prompt (This / Following / All), and promoting a background occurrence. Once an event screen exists, clicking a block should open it rather than the day view (Step 6 convention 3).
-3. **Step 8:** the tag manager, calendar colors, and the tag picker.
-4. **Step 9:** deploy as `svc:cal`, as amended on 2026-12-15. It needs a nightly backup, and Acacia hasn't picked the destination yet (HUMAN.md).
+3. **Step 8:** the tag manager, calendar colors, the tag picker, and the 12h/24h switch (the API is already there: `PATCH /api/me`). A settings screen is also the natural home for Log out on phones, which is in the "?" guide for now.
+4. **Step 9:** deploy as `svc:cal`, as amended on 2026-12-15. It needs a nightly backup, and Acacia hasn't picked the destination yet (HUMAN.md). The production database is seeded fresh, so set Acacia's clock to 24h there too, unless Step 8's settings screen is done and she can do it herself.
 
 ## Known rough edges (not fixed; raise them if Acacia does)
 
