@@ -1,5 +1,9 @@
 /**
- * The event form, for new events and edits alike. It only edits a FormState
+ * The event form, for new events and edits alike. Laid out like a standard
+ * form: grouped rows, label on the left, control on the right, so a start or
+ * an end fits one line on a phone (DECISIONS.md, 2026-12-18).
+ *
+ * It only edits a FormState
  * (lib/eventForm.ts); the screen decides what saving means (create, or which
  * edit scope).
  *
@@ -16,8 +20,7 @@ import type { Calendar, CalendarId } from '@/lib/types';
 import { radius, space, type } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
 
-import { Button } from './Button';
-import { DateTimeField } from './DateTimeField';
+import { DateTimeField, SelectField } from './FormFields';
 import { Segmented } from './Segmented';
 import { TzNotice } from './TzNotice';
 
@@ -31,8 +34,6 @@ type Props = {
   error: string | null;
   onSave: (f: FormState) => void;
   onCancel: () => void;
-  /** Extra content under the buttons. */
-  footer?: ReactNode;
   /** Ignore the form's keys (a dialog is open over it). */
   paused?: boolean;
 };
@@ -42,13 +43,10 @@ const SALIENCE_HELP = {
   aware: 'Shown normally to your wife.',
   important: 'Bold with “!” for your wife, and never hidden, even when its calendar is.',
 };
-const ATTENDANCE_HELP = {
-  committed: 'You’re going.',
-  background: 'An option, like storytime you might go to. Drawn dashed; doesn’t block the time.',
-};
+const MAYBE_HELP = 'An option, like storytime you might go to. Drawn dashed; doesn’t block the time.';
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-export function EventForm({ heading, initial, calendars, colors, saving, error, onSave, onCancel, footer, paused }: Props) {
+export function EventForm({ heading, initial, calendars, colors, saving, error, onSave, onCancel, paused }: Props) {
   const p = usePalette();
   const auth = useAuth();
   const myId = auth.status === 'signedIn' ? auth.me.id : null;
@@ -95,267 +93,286 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
   const num = (s: string, lo: number, hi: number) => Math.min(hi, Math.max(lo, parseInt(s.replace(/\D/g, ''), 10) || lo));
 
   const label = (c: Calendar) => (c.owner_user_id === myId ? `Me (${c.name})` : c.name);
+  const sep = { borderColor: p.line };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-      <View style={styles.head}>
+    <View style={[styles.page, { backgroundColor: p.bg }]}>
+      {/* The header stays put while the form scrolls. */}
+      <View style={[styles.head, { borderColor: p.line, backgroundColor: p.bg }]}>
         <Pressable accessibilityRole="button" onPress={onCancel} style={styles.headBtn}>
           <Text style={[styles.headLink, { color: p.accent }]}>Cancel</Text>
         </Pressable>
         <Text accessibilityRole="header" style={[styles.heading, { color: p.ink }]}>
           {heading}
         </Text>
-        <Pressable accessibilityRole="button" onPress={save} disabled={saving} style={styles.headBtn}>
+        <Pressable accessibilityRole="button" onPress={save} disabled={saving} style={[styles.headBtn, styles.headRight]}>
           <Text style={[styles.headLink, { color: p.accent, fontWeight: '700' }]}>{saving ? 'Saving…' : 'Save'}</Text>
         </Pressable>
       </View>
 
-      <TzNotice compact />
-
-      <TextInput
-        value={f.title}
-        onChangeText={(title) => set({ title })}
-        placeholder="Title"
-        placeholderTextColor={p.inkMuted}
-        accessibilityLabel="Title"
-        autoFocus={!initial.title}
-        onSubmitEditing={save}
-        style={[styles.title, { color: p.ink, borderColor: tried && !f.title.trim() ? p.danger : p.line }]}
-      />
-
-      <Field label="Calendar">
-        <Segmented
-          label="Calendar"
-          value={f.calendar_id}
-          onChange={(calendar_id) => set({ calendar_id })}
-          options={[...calendars]
-            .sort((a, b) => Number(b.owner_user_id === myId) - Number(a.owner_user_id === myId)) // yours first
-            .map((c) => ({ value: c.id, label: label(c), dot: colors[c.id] }))}
-        />
-      </Field>
-
-      <Field label="When">
-        <Pressable
-          accessibilityRole="checkbox"
-          aria-checked={f.all_day}
-          onPress={() => set({ all_day: !f.all_day })}
-          style={styles.check}>
-          <View style={[styles.box, { borderColor: p.ink, backgroundColor: f.all_day ? p.ink : 'transparent' }]}>
-            {f.all_day && <Text style={{ color: p.surface, fontWeight: '800', fontSize: 13 }}>✓</Text>}
-          </View>
-          <Text style={[styles.text, { color: p.ink }]}>All day</Text>
-        </Pressable>
-        <View style={styles.whenRow}>
-          <Text style={[styles.whenLabel, { color: p.inkMuted }]}>Starts</Text>
-          <DateTimeField
-            kind="date"
-            label="Start date"
-            value={f.startDate}
-            onChange={(d) => setF((o) => moveStart(o, d, o.startTime))}
-          />
-          {!f.all_day && (
-            <DateTimeField
-              kind="time"
-              label="Start time"
-              value={f.startTime}
-              onChange={(t) => setF((o) => moveStart(o, o.startDate, t))}
-            />
-          )}
-        </View>
-        <View style={styles.whenRow}>
-          <Text style={[styles.whenLabel, { color: p.inkMuted }]}>Ends</Text>
-          <DateTimeField
-            kind="date"
-            label={f.all_day ? 'Last day' : 'End date'}
-            value={f.endDate}
-            min={f.startDate}
-            onChange={(endDate) => set({ endDate })}
-          />
-          {!f.all_day && (
-            <DateTimeField kind="time" label="End time" value={f.endTime} onChange={(endTime) => set({ endTime })} />
-          )}
-        </View>
-      </Field>
-
-      <Field label="Repeat">
-        <Segmented
-          label="Repeat"
-          value={r.kind === 'rule' ? r.freq : r.kind === 'custom' ? null : 'none'}
-          onChange={setFreq}
-          options={[
-            { value: 'none', label: 'Doesn’t repeat' },
-            { value: 'DAILY', label: 'Daily' },
-            { value: 'WEEKLY', label: 'Weekly' },
-            { value: 'MONTHLY', label: 'Monthly' },
-            { value: 'YEARLY', label: 'Yearly' },
-          ]}
-        />
-        {r.kind === 'custom' && (
-          <Text style={[styles.help, { color: p.inkMuted }]}>
-            Repeats in a pattern this app can’t edit yet ({toRule(r)}). It stays as it is unless you pick another
-            option.
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <TzNotice compact />
+        {(tried && wrong) || error ? (
+          <Text accessibilityRole="alert" style={[styles.text, { color: p.danger }]}>
+            {(tried && wrong) || error}
           </Text>
-        )}
-        {r.kind === 'rule' && (
-          <View style={styles.repeatBox}>
-            <View style={styles.inline}>
-              <Text style={[styles.text, { color: p.ink }]}>Every</Text>
-              <TextInput
-                value={String(r.interval)}
-                onChangeText={(s) => set({ repeat: { ...r, interval: num(s, 1, 99) } })}
-                inputMode="numeric"
-                accessibilityLabel="Repeat every how many"
-                style={[styles.small, { color: p.ink, borderColor: p.line }]}
-              />
-              <Text style={[styles.text, { color: p.ink }]}>{unit(r.freq, r.interval)}</Text>
-            </View>
-            {r.freq === 'WEEKLY' && (
-              <View style={styles.inline} accessibilityLabel="On these days">
-                {WEEKDAYS.map((d, i) => {
-                  const on = r.days.includes(d);
-                  return (
-                    <Pressable
-                      key={d}
-                      accessibilityRole="checkbox"
-                      aria-checked={on}
-                      accessibilityLabel={new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(
-                        new Date(2026, 10, 15 + i),
-                      )}
-                      onPress={() => toggleDay(d)}
-                      style={[
-                        styles.dayChip,
-                        on ? { backgroundColor: p.ink, borderColor: p.ink } : { borderColor: p.line },
-                      ]}>
-                      <Text style={[styles.text, { color: on ? p.surface : p.ink, fontWeight: '700' }]}>
-                        {DAY_LETTERS[i]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
-            <View style={styles.inline}>
-              <Text style={[styles.text, { color: p.ink }]}>Ends</Text>
-              <Segmented
-                label="Repeat ends"
-                value={r.ends}
-                onChange={(ends) => set({ repeat: { ...r, ends } })}
-                options={[
-                  { value: 'never', label: 'Never' },
-                  { value: 'on', label: 'On a date' },
-                  { value: 'after', label: 'After' },
-                ]}
-              />
-            </View>
-            {r.ends === 'on' && (
-              <View style={styles.inline}>
-                <Text style={[styles.text, { color: p.ink }]}>Last time on or before</Text>
-                <DateTimeField
-                  kind="date"
-                  label="Repeat until"
-                  value={r.until}
-                  min={f.startDate}
-                  onChange={(until) => set({ repeat: { ...r, until } })}
-                />
-              </View>
-            )}
-            {r.ends === 'after' && (
-              <View style={styles.inline}>
-                <TextInput
-                  value={String(r.count)}
-                  onChangeText={(s) => set({ repeat: { ...r, count: num(s, 1, 999) } })}
-                  inputMode="numeric"
-                  accessibilityLabel="How many times in all"
-                  style={[styles.small, { color: p.ink, borderColor: p.line }]}
-                />
-                <Text style={[styles.text, { color: p.ink }]}>times in all</Text>
-              </View>
-            )}
-          </View>
-        )}
-      </Field>
+        ) : null}
 
-      <Field label="For your wife">
-        <Segmented
-          label="How much your wife needs to notice it"
-          value={f.salience}
-          onChange={(salience) => set({ salience })}
-          options={[
-            { value: 'fyi', label: 'FYI' },
-            { value: 'aware', label: 'Aware' },
-            { value: 'important', label: 'Important' },
-          ]}
-        />
-        <Text style={[styles.help, { color: p.inkMuted }]}>{SALIENCE_HELP[f.salience]}</Text>
-      </Field>
-
-      <Field label="Plan or maybe">
-        <Segmented
-          label="Plan or maybe"
-          value={f.attendance}
-          onChange={(attendance) => set({ attendance })}
-          options={[
-            { value: 'committed', label: 'Plan' },
-            { value: 'background', label: 'Maybe' },
-          ]}
-        />
-        <Text style={[styles.help, { color: p.inkMuted }]}>{ATTENDANCE_HELP[f.attendance]}</Text>
-      </Field>
-
-      <Field label="Where">
         <TextInput
-          value={f.location}
-          onChangeText={(location) => set({ location })}
-          placeholder="Location"
+          value={f.title}
+          onChangeText={(title) => set({ title })}
+          placeholder="Title"
           placeholderTextColor={p.inkMuted}
-          accessibilityLabel="Location"
-          style={[styles.input, { color: p.ink, borderColor: p.line }]}
+          accessibilityLabel="Title"
+          autoFocus={!initial.title}
+          onSubmitEditing={save}
+          style={[styles.title, { color: p.ink, borderColor: tried && !f.title.trim() ? p.danger : p.line }]}
         />
-      </Field>
 
-      <Field label="Notes">
-        <TextInput
-          value={f.description}
-          onChangeText={(description) => set({ description })}
-          multiline
-          numberOfLines={4}
-          accessibilityLabel="Notes"
-          style={[styles.input, styles.notes, { color: p.ink, borderColor: p.line }]}
-        />
-      </Field>
+        <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
+          <Row label="Calendar">
+            <Segmented
+              label="Calendar"
+              value={f.calendar_id}
+              onChange={(calendar_id) => set({ calendar_id })}
+              options={[...calendars]
+                .sort((a, b) => Number(b.owner_user_id === myId) - Number(a.owner_user_id === myId)) // yours first
+                .map((c) => ({ value: c.id, label: label(c), dot: colors[c.id] }))}
+            />
+          </Row>
+          <Row label="All day" sep={sep}>
+            <Toggle label="All day" on={f.all_day} onChange={(all_day) => set({ all_day })} />
+          </Row>
+          <Row label="Starts" sep={sep} nowrap>
+            <DateTimeField
+              kind="date"
+              label="Start date"
+              value={f.startDate}
+              onChange={(d) => setF((o) => moveStart(o, d, o.startTime))}
+            />
+            {!f.all_day && (
+              <DateTimeField
+                kind="time"
+                label="Start time"
+                value={f.startTime}
+                onChange={(t) => setF((o) => moveStart(o, o.startDate, t))}
+              />
+            )}
+          </Row>
+          <Row label="Ends" sep={sep} nowrap>
+            <DateTimeField
+              kind="date"
+              label={f.all_day ? 'Last day' : 'End date'}
+              value={f.endDate}
+              min={f.startDate}
+              onChange={(endDate) => set({ endDate })}
+            />
+            {!f.all_day && (
+              <DateTimeField kind="time" label="End time" value={f.endTime} onChange={(endTime) => set({ endTime })} />
+            )}
+          </Row>
+          <Row label="Repeat" sep={sep}>
+            <SelectField<'none' | Freq | 'custom'>
+              label="Repeat"
+              value={r.kind === 'rule' ? r.freq : r.kind}
+              onChange={(v) => v !== 'custom' && setFreq(v)}
+              options={[
+                { value: 'none', label: 'Doesn’t repeat' },
+                { value: 'DAILY', label: 'Daily' },
+                { value: 'WEEKLY', label: 'Weekly' },
+                { value: 'MONTHLY', label: 'Monthly' },
+                { value: 'YEARLY', label: 'Yearly' },
+                ...(r.kind === 'custom' ? [{ value: 'custom' as const, label: 'Custom', disabled: true }] : []),
+              ]}
+            />
+          </Row>
+          {r.kind === 'custom' && (
+            <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>
+              A pattern this app can’t edit yet ({toRule(r)}). It stays as it is unless you pick another option.
+            </Text>
+          )}
+          {r.kind === 'rule' && (
+            <>
+              <Row label="Every" sep={sep}>
+                <TextInput
+                  value={String(r.interval)}
+                  onChangeText={(s) => set({ repeat: { ...r, interval: num(s, 1, 99) } })}
+                  inputMode="numeric"
+                  accessibilityLabel="Repeat every how many"
+                  style={[styles.small, { color: p.ink, borderColor: p.line, backgroundColor: p.bg }]}
+                />
+                <Text style={[styles.text, { color: p.ink }]}>{unit(r.freq, r.interval)}</Text>
+              </Row>
+              {r.freq === 'WEEKLY' && (
+                <View style={[styles.days, sep]} accessibilityLabel="On these days">
+                  {WEEKDAYS.map((d, i) => {
+                    const on = r.days.includes(d);
+                    return (
+                      <Pressable
+                        key={d}
+                        accessibilityRole="checkbox"
+                        aria-checked={on}
+                        accessibilityLabel={new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(
+                          new Date(2026, 10, 15 + i),
+                        )}
+                        onPress={() => toggleDay(d)}
+                        style={[
+                          styles.dayChip,
+                          on ? { backgroundColor: p.ink, borderColor: p.ink } : { borderColor: p.line },
+                        ]}>
+                        <Text style={[styles.dayText, { color: on ? p.surface : p.ink }]}>{DAY_LETTERS[i]}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+              <Row label="Stops" sep={sep} nowrap>
+                <SelectField
+                  label="Repeat ends"
+                  value={r.ends}
+                  onChange={(ends) => set({ repeat: { ...r, ends } })}
+                  options={[
+                    { value: 'never', label: 'Never' },
+                    { value: 'on', label: 'On' },
+                    { value: 'after', label: 'After' },
+                  ]}
+                />
+                {r.ends === 'on' && (
+                  <DateTimeField
+                    kind="date"
+                    label="Repeat until"
+                    value={r.until}
+                    min={f.startDate}
+                    onChange={(until) => set({ repeat: { ...r, until } })}
+                  />
+                )}
+                {r.ends === 'after' && (
+                  <>
+                    <TextInput
+                      value={String(r.count)}
+                      onChangeText={(s) => set({ repeat: { ...r, count: num(s, 1, 999) } })}
+                      inputMode="numeric"
+                      accessibilityLabel="How many times in all"
+                      style={[styles.small, { color: p.ink, borderColor: p.line, backgroundColor: p.bg }]}
+                    />
+                    <Text style={[styles.text, { color: p.ink }]}>times</Text>
+                  </>
+                )}
+              </Row>
+            </>
+          )}
+        </View>
 
-      {(tried && wrong) || error ? (
-        <Text accessibilityRole="alert" style={[styles.text, { color: p.danger }]}>
-          {(tried && wrong) || error}
-        </Text>
-      ) : null}
+        <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
+          <Row label="For your wife" stacked>
+            <Segmented
+              label="How much your wife needs to notice it"
+              value={f.salience}
+              onChange={(salience) => set({ salience })}
+              options={[
+                { value: 'fyi', label: 'FYI' },
+                { value: 'aware', label: 'Aware' },
+                { value: 'important', label: 'Important' },
+              ]}
+            />
+          </Row>
+          <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>{SALIENCE_HELP[f.salience]}</Text>
+          <Row label="Going?" sep={sep}>
+            <Segmented
+              label="Plan or maybe"
+              value={f.attendance}
+              onChange={(attendance) => set({ attendance })}
+              options={[
+                { value: 'committed', label: 'Plan' },
+                { value: 'background', label: 'Maybe' },
+              ]}
+            />
+          </Row>
+          {f.attendance === 'background' && (
+            <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>{MAYBE_HELP}</Text>
+          )}
+        </View>
 
-      <View style={styles.buttons}>
-        <Button label={saving ? 'Saving…' : 'Save'} onPress={save} disabled={saving} />
-        <Button label="Cancel" kind="quiet" onPress={onCancel} />
-      </View>
-      {footer}
-    </ScrollView>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  const p = usePalette();
-  return (
-    <View style={styles.field}>
-      <Text style={[styles.fieldLabel, { color: p.inkMuted }]}>{label}</Text>
-      {children}
+        <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
+          <TextInput
+            value={f.location}
+            onChangeText={(location) => set({ location })}
+            placeholder="Location"
+            placeholderTextColor={p.inkMuted}
+            accessibilityLabel="Location"
+            style={[styles.plain, { color: p.ink }]}
+          />
+          <TextInput
+            value={f.description}
+            onChangeText={(description) => set({ description })}
+            placeholder="Notes"
+            placeholderTextColor={p.inkMuted}
+            multiline
+            numberOfLines={4}
+            accessibilityLabel="Notes"
+            style={[styles.plain, styles.notes, sep, { color: p.ink }]}
+          />
+        </View>
+      </ScrollView>
     </View>
   );
 }
 
+/** One form row: a label on the left, its controls on the right. */
+type RowProps = {
+  label: string;
+  children: ReactNode;
+  sep?: { borderColor: string };
+  /** Keep the controls on one line (they shrink instead). */
+  nowrap?: boolean;
+  /** Label above the controls, for a long label. */
+  stacked?: boolean;
+};
+
+function Row({ label, children, sep, nowrap, stacked }: RowProps) {
+  const p = usePalette();
+  return (
+    <View style={[styles.row, stacked && styles.rowStacked, sep && [styles.rowSep, sep]]}>
+      <Text style={[styles.rowLabel, { color: p.ink }]}>{label}</Text>
+      <View style={[styles.rowBody, nowrap && styles.nowrap, stacked && styles.bodyStacked]}>{children}</View>
+    </View>
+  );
+}
+
+/** An on/off switch. */
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+  const p = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      aria-checked={on}
+      accessibilityLabel={label}
+      onPress={() => onChange(!on)}
+      style={[styles.track, { backgroundColor: on ? p.accent : p.line }]}>
+      <View style={[styles.knob, { backgroundColor: p.surface, alignSelf: on ? 'flex-end' : 'flex-start' }]} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  page: { flex: 1 },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space(3),
+    paddingHorizontal: space(4),
+    paddingVertical: space(1),
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+  },
+  headBtn: { minHeight: 44, minWidth: 64, justifyContent: 'center' },
+  headRight: { alignItems: 'flex-end' },
+  headLink: { fontSize: type.body + 2, fontWeight: '600' },
+  heading: { fontSize: type.title + 2, fontWeight: '700', flex: 1, textAlign: 'center' },
   scroll: { flex: 1 },
-  body: { width: '100%', maxWidth: 600, alignSelf: 'center', padding: space(4), gap: space(4), paddingBottom: space(10) },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(3) },
-  headBtn: { minHeight: 44, minWidth: 60, justifyContent: 'center' },
-  headLink: { fontSize: type.body + 1, fontWeight: '600' },
-  heading: { fontSize: type.heading, fontWeight: '700', flex: 1, textAlign: 'center' },
+  body: { width: '100%', maxWidth: 600, alignSelf: 'center', padding: space(3), gap: space(4), paddingBottom: space(10) },
   title: {
     fontSize: 22,
     fontWeight: '600',
@@ -363,40 +380,50 @@ const styles = StyleSheet.create({
     paddingVertical: space(2),
     outlineStyle: 'none' as never,
   },
-  field: { gap: space(2) },
-  fieldLabel: { fontSize: type.small, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
-  text: { fontSize: type.body },
+  group: { borderWidth: 1, borderRadius: radius.lg, overflow: 'hidden' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space(2),
+    minHeight: 52,
+    paddingHorizontal: space(2.5),
+    paddingVertical: space(1.5),
+  },
+  rowSep: { borderTopWidth: StyleSheet.hairlineWidth },
+  rowStacked: { flexDirection: 'column', alignItems: 'stretch' },
+  bodyStacked: { justifyContent: 'flex-start' },
+  nowrap: { flexWrap: 'nowrap' },
+  rowLabel: { fontSize: type.body + 1, minWidth: 44 },
+  rowBody: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    flexWrap: 'wrap',
+    gap: space(2),
+  },
+  inset: { paddingHorizontal: space(2.5), paddingBottom: space(2.5), marginTop: -space(1) },
+  text: { fontSize: type.body + 1 },
   help: { fontSize: type.small + 1, lineHeight: 18 },
-  check: { flexDirection: 'row', alignItems: 'center', gap: space(2), minHeight: 40, alignSelf: 'flex-start' },
-  box: { width: 22, height: 22, borderWidth: 1.5, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  whenRow: { flexDirection: 'row', alignItems: 'center', gap: space(2), flexWrap: 'wrap' },
-  whenLabel: { width: 48, fontSize: type.body },
-  repeatBox: { gap: space(3), paddingLeft: space(1) },
-  inline: { flexDirection: 'row', alignItems: 'center', gap: space(2), flexWrap: 'wrap' },
+  track: { width: 50, height: 30, borderRadius: 15, padding: 3, justifyContent: 'center' },
+  knob: { width: 24, height: 24, borderRadius: 12 },
   small: {
-    width: 56,
+    width: 52,
     minHeight: 40,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderRadius: radius.md,
     textAlign: 'center',
     fontSize: 16,
   },
-  dayChip: {
-    width: 40,
-    height: 40,
-    borderWidth: 1.5,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  input: {
-    minHeight: 44,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
+  days: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingHorizontal: space(3),
     paddingVertical: space(2),
-    fontSize: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  notes: { minHeight: 96, textAlignVertical: 'top' },
-  buttons: { flexDirection: 'row', gap: space(3) },
+  dayChip: { width: 38, height: 38, borderWidth: 1, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  dayText: { fontSize: type.body, fontWeight: '700' },
+  plain: { minHeight: 48, paddingHorizontal: space(3), paddingVertical: space(3), fontSize: 16, outlineStyle: 'none' as never },
+  notes: { minHeight: 96, textAlignVertical: 'top', borderTopWidth: StyleSheet.hairlineWidth },
 });
