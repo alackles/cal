@@ -254,21 +254,149 @@ def test_splitting_a_series_keeps_both_peoples_tags_on_both_halves(client, acaci
 # --- display rules ------------------------------------------------------------
 
 
-def test_your_own_and_charlies_events_are_drawn_in_full_whatever_their_salience(client, acacia):
-    new_event(client, acacia, calendar="acacia", title="Mine", salience="fyi")
-    new_event(client, acacia, calendar="charlie", title="Charlie's", salience="fyi")
+def test_your_own_events_are_drawn_in_full_whatever_their_salience(client, acacia):
+    new_event(client, acacia, calendar="acacia", title="FYI", salience="fyi")
+    new_event(client, acacia, calendar="acacia", title="Important", salience="important")
     assert {o["display"]["treatment"] for o in occurrences(client, acacia, *NOV)} == {"full"}
 
 
 def test_your_partners_events_are_drawn_by_their_salience(client, acacia, katie):
-    for tier in ("fyi", "aware", "important"):
+    for tier in ("fyi", "important"):
         new_event(client, acacia, calendar="acacia", title=tier, salience=tier)
     seen = by_title(occurrences(client, katie, *NOV))
     assert {t: o["display"]["treatment"] for t, o in seen.items()} == {
         "fyi": "fyi",
-        "aware": "aware",
         "important": "important",
     }
+
+
+def test_salience_aware_no_longer_exists(client, acacia):
+    r = client.post(
+        "/api/events",
+        json={
+            "calendar_id": "acacia",
+            "title": "Old level",
+            "start_time": chi(2026, 11, 17, 10).isoformat(),
+            "end_time": chi(2026, 11, 17, 11).isoformat(),
+            "salience": "aware",
+        },
+        headers=acacia,
+    )
+    assert r.status_code == 422
+
+
+def test_a_new_event_is_fyi_unless_you_say_otherwise(client, acacia, katie):
+    ev = new_event(client, acacia, calendar="acacia")
+    assert ev["salience"] == "fyi"
+    assert occurrences(client, katie, *NOV)[0]["display"]["treatment"] == "fyi"
+
+
+# --- who's taking Charlie -----------------------------------------------------
+
+
+def test_a_new_charlie_event_is_undecided_and_shows_as_undecided_to_both(client, acacia, katie):
+    ev = new_event(client, acacia, calendar="charlie")
+    assert ev["takers"] == []
+    for who in (acacia, katie):
+        assert occurrences(client, who, *NOV)[0]["display"]["treatment"] == "undecided"
+
+
+@pytest.mark.parametrize(
+    "takers, acacia_sees, katie_sees",
+    [
+        ([1], "full", "fyi"),
+        ([2], "fyi", "full"),
+        ([1, 2], "full", "full"),
+        ([], "undecided", "undecided"),
+    ],
+    ids=["acacia-taking-her", "katie-taking-her", "both", "nobody-yet"],
+)
+def test_charlies_events_look_full_to_whoever_is_taking_her_and_faded_to_the_other(
+    client, acacia, katie, takers, acacia_sees, katie_sees
+):
+    new_event(client, katie, calendar="charlie", takers=takers, salience="important")
+    assert occurrences(client, acacia, *NOV)[0]["display"]["treatment"] == acacia_sees
+    assert occurrences(client, katie, *NOV)[0]["display"]["treatment"] == katie_sees
+
+
+def test_takers_must_be_people_in_the_household(client, acacia):
+    r = client.post(
+        "/api/events",
+        json={
+            "calendar_id": "charlie",
+            "title": "Swim",
+            "start_time": chi(2026, 11, 17, 10).isoformat(),
+            "end_time": chi(2026, 11, 17, 11).isoformat(),
+            "takers": [1, 99],
+        },
+        headers=acacia,
+    )
+    assert r.status_code == 422
+
+
+def test_takers_are_stored_without_repeats_in_id_order(client, acacia):
+    assert new_event(client, acacia, calendar="charlie", takers=[2, 1, 2])["takers"] == [1, 2]
+
+
+def test_who_is_taking_charlie_can_differ_for_one_occurrence(client, acacia, katie):
+    """Alternating weeks of swim lessons."""
+    ev = new_event(client, acacia, takers=[1], recurrence_rule="FREQ=WEEKLY;COUNT=3")
+    r = client.patch(
+        f"/api/events/{ev['id']}/occurrences/{iso(chi(2026, 11, 24, 10))}",
+        json={"scope": "this", "takers": [2]},
+        headers=acacia,
+    )
+    assert r.status_code == 200, r.text
+    occs = occurrences(client, acacia, *NOV)
+    assert [o["takers"] for o in occs] == [[1], [2], [1]]
+    assert [o["display"]["treatment"] for o in occs] == ["full", "fyi", "full"]
+    assert [o["display"]["treatment"] for o in occurrences(client, katie, *NOV)] == [
+        "fyi",
+        "full",
+        "fyi",
+    ]
+
+
+def test_one_occurrence_can_be_set_back_to_nobody_taking_her(client, acacia):
+    ev = new_event(client, acacia, takers=[1, 2], recurrence_rule="FREQ=WEEKLY;COUNT=2")
+    client.patch(
+        f"/api/events/{ev['id']}/occurrences/{iso(chi(2026, 11, 24, 10))}",
+        json={"scope": "this", "takers": []},
+        headers=acacia,
+    )
+    assert [o["display"]["treatment"] for o in occurrences(client, acacia, *NOV)] == [
+        "full",
+        "undecided",
+    ]
+
+
+def test_this_and_following_carries_who_is_taking_her_into_the_new_series(client, acacia):
+    ev = new_event(client, acacia, takers=[2], recurrence_rule="FREQ=WEEKLY;COUNT=3")
+    r = client.patch(
+        f"/api/events/{ev['id']}/occurrences/{iso(chi(2026, 11, 24, 10))}",
+        json={"scope": "following", "title": "Swim (new pool)"},
+        headers=acacia,
+    )
+    assert r.status_code == 200, r.text
+    assert [o["takers"] for o in occurrences(client, acacia, *NOV)] == [[2], [2], [2]]
+
+
+def test_who_is_taking_her_is_dropped_when_an_event_leaves_charlies_calendar(client, acacia):
+    ev = new_event(client, acacia, takers=[1], recurrence_rule="FREQ=WEEKLY;COUNT=2")
+    client.patch(
+        f"/api/events/{ev['id']}/occurrences/{iso(chi(2026, 11, 24, 10))}",
+        json={"scope": "this", "takers": [2]},
+        headers=acacia,
+    )
+    moved = client.patch(f"/api/events/{ev['id']}", json={"calendar_id": "acacia"}, headers=acacia)
+    assert moved.json()["takers"] == []
+    back = client.patch(f"/api/events/{ev['id']}", json={"calendar_id": "charlie"}, headers=acacia)
+    assert back.json()["takers"] == []
+    assert [o["takers"] for o in occurrences(client, acacia, *NOV)] == [[], []]
+
+
+def test_takers_are_ignored_on_your_own_calendar(client, acacia):
+    assert new_event(client, acacia, calendar="acacia", takers=[2])["takers"] == []
 
 
 def test_one_occurrence_can_matter_more_to_your_partner_than_the_rest(client, acacia, katie):

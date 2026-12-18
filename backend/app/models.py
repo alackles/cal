@@ -33,8 +33,11 @@ class Base(DeclarativeBase):
 
 
 class Salience(enum.StrEnum):
+    """How much your partner needs to notice one of your events (two levels,
+    DECISIONS.md 2026-12-18). Charlie's events ignore it: who's taking her
+    (`takers`) decides how they look."""
+
     fyi = "fyi"
-    aware = "aware"
     important = "important"
 
 
@@ -123,8 +126,10 @@ class Event(TimestampMixin, Base):
         _str_enum(AttendanceMode, "attendance_mode"), default=AttendanceMode.committed
     )
     salience: Mapped[Salience] = mapped_column(
-        _str_enum(Salience, "salience"), default=Salience.aware
+        _str_enum(Salience, "salience"), default=Salience.fyi
     )
+    # Charlie's events only: ids of the users taking her. Empty = undecided.
+    takers: Mapped[list[int]] = mapped_column(ARRAY(Integer), default=list, server_default="{}")
     reminder_minutes: Mapped[list[int]] = mapped_column(ARRAY(Integer), default=list)
     source: Mapped[Source] = mapped_column(_str_enum(Source, "source"), default=Source.app)
     # Stable ID from the external feed (the .ics UID), so tags survive re-polls.
@@ -157,6 +162,7 @@ class EventException(Base):
         _str_enum(AttendanceMode, "exc_attendance_mode")
     )
     salience: Mapped[Salience | None] = mapped_column(_str_enum(Salience, "exc_salience"))
+    takers: Mapped[list[int] | None] = mapped_column(ARRAY(Integer))  # [] = nobody, this time
 
 
 class Tag(Base):

@@ -61,7 +61,10 @@ class EventCreate(BaseModel):
     timezone: str = Field(default_factory=lambda: config.DEFAULT_TIMEZONE)
     recurrence_rule: str | None = None
     attendance_mode: AttendanceMode = AttendanceMode.committed
-    salience: Salience = Salience.aware
+    salience: Salience = Salience.fyi
+    # Charlie's events: who's taking her (user ids). Empty = undecided.
+    # Ignored, and stored empty, on any other calendar.
+    takers: list[int] = Field(default_factory=list)
     reminder_minutes: list[int] = Field(default_factory=list)
 
 
@@ -79,6 +82,7 @@ class EventUpdate(BaseModel):
     recurrence_rule: str | None = None
     attendance_mode: AttendanceMode | None = None
     salience: Salience | None = None
+    takers: list[int] | None = None
     reminder_minutes: list[int] | None = None
 
 
@@ -110,6 +114,7 @@ class EventOut(BaseModel):
     recurrence_rule: str | None
     attendance_mode: AttendanceMode
     salience: Salience
+    takers: list[int]
     reminder_minutes: list[int]
     source: Source
     created_at: datetime
@@ -131,7 +136,10 @@ class DisplayOut(BaseModel):
 
     color: str  # your tag's color if you tagged it, else your color for its calendar
     tag_id: int | None  # your own tag only, never your partner's
-    treatment: Literal["full", "fyi", "aware", "important"]  # full = yours or Charlie's
+    # full: yours, or Charlie's when you're taking her. fyi / important: your
+    # partner's by salience; fyi also for Charlie's when only your partner is
+    # taking her. undecided: Charlie's with nobody taking her yet.
+    treatment: Literal["full", "fyi", "important", "undecided"]
     dashed: bool  # background (a "maybe"), not committed
     editable: bool
     source_badge: bool  # mirrored from outside the app (Outlook)
@@ -156,6 +164,7 @@ class OccurrenceOut(BaseModel):
     is_exception: bool
     attendance_mode: AttendanceMode
     salience: Salience
+    takers: list[int]
     reminder_minutes: list[int]
     source: Source
     display: DisplayOut

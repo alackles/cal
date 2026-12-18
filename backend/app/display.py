@@ -72,9 +72,20 @@ def load_viewer(session: Session, user: User, event_ids: list[uuid.UUID] | None 
     return Viewer(user.id, owners, colors, tag_colors, filed)
 
 
-def treatment(viewer: Viewer, calendar_id: str, salience: Salience | str) -> str:
-    """'full' on your own calendar and Charlie's; the salience tier on your partner's."""
-    if owner_allows(viewer.owners.get(calendar_id, -1), viewer.user_id):
+def treatment(viewer: Viewer, calendar_id: str, salience: Salience | str, takers: list[int]) -> str:
+    """How an occurrence looks to this viewer (DECISIONS.md, 2026-12-18).
+
+    Your own calendar: always 'full'. Your partner's: its salience, 'fyi' or
+    'important'. Charlie's (the shared calendar) ignores salience and goes by
+    who's taking her: 'full' if you are (alone or both), 'fyi' if only your
+    partner is, 'undecided' if nobody is yet.
+    """
+    owner = viewer.owners.get(calendar_id, -1)
+    if owner is None:  # shared: Charlie's
+        if viewer.user_id in takers:
+            return "full"
+        return "fyi" if takers else "undecided"
+    if owner_allows(owner, viewer.user_id):
         return "full"
     return str(salience)
 
@@ -91,18 +102,19 @@ def display(
     *,
     salience: Salience | str,
     attendance_mode: AttendanceMode | str,
+    takers: list[int],
 ) -> DisplayOut:
     """The display block for one occurrence.
 
-    `salience` and `attendance_mode` are the occurrence's own (an exception can
-    override them), not necessarily the series'.
+    `salience`, `attendance_mode`, and `takers` are the occurrence's own (an
+    exception can override them), not necessarily the series'.
     """
     tag_id = viewer.filed.get(event.id)
     color = viewer.tag_colors.get(tag_id) if tag_id is not None else None
     return DisplayOut(
         color=color or viewer.colors.get(event.calendar_id, FALLBACK_COLOR),
         tag_id=tag_id,
-        treatment=treatment(viewer, event.calendar_id, salience),
+        treatment=treatment(viewer, event.calendar_id, salience, takers),
         dashed=str(attendance_mode) == AttendanceMode.background,
         editable=editable(viewer, event),
         source_badge=event.source != Source.app,

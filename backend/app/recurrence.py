@@ -43,6 +43,7 @@ class EventLike(Protocol):
     recurrence_rule: str | None
     attendance_mode: str
     salience: str
+    takers: list[int]
 
 
 class ExceptionLike(Protocol):
@@ -56,9 +57,18 @@ class ExceptionLike(Protocol):
     all_day: bool | None
     attendance_mode: str | None
     salience: str | None
+    takers: list[int] | None
 
 
-OVERRIDE_FIELDS = ("title", "description", "location", "all_day", "attendance_mode", "salience")
+OVERRIDE_FIELDS = (
+    "title",
+    "description",
+    "location",
+    "all_day",
+    "attendance_mode",
+    "salience",
+    "takers",  # an empty list overrides too: "nobody, this time"
+)
 
 
 @dataclass
@@ -73,6 +83,7 @@ class Occurrence:
     location: str | None
     attendance_mode: str
     salience: str
+    takers: list[int]
     recurring: bool
     is_exception: bool = False  # True if any override applied
 
@@ -202,6 +213,7 @@ def _base(event: EventLike, original_start: datetime, start: datetime, end: date
         location=event.location,
         attendance_mode=event.attendance_mode,
         salience=event.salience,
+        takers=list(event.takers or []),
         recurring=bool(event.recurrence_rule),
     )
 

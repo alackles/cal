@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import AwareDatetime
-from sqlalchemy import delete, insert, literal, or_, select
+from sqlalchemy import delete, insert, literal, or_, select, update
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session
 
@@ -27,7 +27,7 @@ from app import recurrence
 from app.auth import CurrentUser
 from app.db import SessionDep
 from app.display import Viewer, display, editable, load_viewer
-from app.models import Event, EventException, EventTag, Source, User
+from app.models import Calendar, Event, EventException, EventTag, Source, User
 from app.permissions import can_edit_calendar, can_edit_event
 from app.schemas import (
     EventCreate,
@@ -52,6 +52,7 @@ NON_NULL = (
     "timezone",
     "attendance_mode",
     "salience",
+    "takers",
     "reminder_minutes",
 )
 SERIES_ONLY = ("calendar_id", "timezone", "recurrence_rule", "reminder_minutes")
@@ -66,6 +67,7 @@ INHERITED = (
     "timezone",
     "attendance_mode",
     "salience",
+    "takers",
     "reminder_minutes",
 )
 MAX_WINDOW = timedelta(days=400)
@@ -78,11 +80,16 @@ def _bad(msg: str) -> HTTPException:
 # --- validation -------------------------------------------------------------
 
 
-def _clean(data: dict[str, Any], tz_fallback: str) -> dict[str, Any]:
+def _clean(session: Session, data: dict[str, Any], tz_fallback: str) -> dict[str, Any]:
     """Validate and normalize a dict of field changes (in place)."""
     for key in NON_NULL:
         if key in data and data[key] is None:
             raise _bad(f"{key} can't be null")
+    if "takers" in data:
+        users = set(session.scalars(select(User.id)))
+        if unknown := set(data["takers"]) - users:
+            raise _bad(f"takers must be users of this calendar; unknown: {sorted(unknown)}")
+        data["takers"] = sorted(set(data["takers"]))
     if "timezone" in data:
         try:
             ZoneInfo(data["timezone"])
@@ -125,6 +132,25 @@ def _check_times(start: datetime, end: datetime, all_day: bool, tz_name: str) ->
 
 def _check_event(ev: Event) -> None:
     _check_times(ev.start_time, ev.end_time, ev.all_day, ev.timezone)
+
+
+def _is_shared(session: Session, calendar_id: str) -> bool:
+    """Charlie's calendar: the one with no owner."""
+    cal = session.get(Calendar, calendar_id)
+    return cal is not None and cal.owner_user_id is None
+
+
+def _drop_takers_off_charlie(session: Session, ev: Event) -> None:
+    """Who's taking Charlie only means something on her calendar. Elsewhere it's
+    stored empty, along with any per-occurrence overrides, so moving an event
+    back onto her calendar starts from undecided rather than stale names."""
+    if _is_shared(session, ev.calendar_id):
+        return
+    ev.takers = []
+    if ev.id is not None:
+        session.execute(
+            update(EventException).where(EventException.event_id == ev.id).values(takers=None)
+        )
 
 
 # --- loading ----------------------------------------------------------------
@@ -197,9 +223,16 @@ def _occurrence_out(ev: Event, occ: recurrence.Occurrence, viewer: Viewer) -> Oc
         is_exception=occ.is_exception,
         attendance_mode=occ.attendance_mode,
         salience=occ.salience,
+        takers=occ.takers,
         reminder_minutes=ev.reminder_minutes,
         source=ev.source,
-        display=display(viewer, ev, salience=occ.salience, attendance_mode=occ.attendance_mode),
+        display=display(
+            viewer,
+            ev,
+            salience=occ.salience,
+            attendance_mode=occ.attendance_mode,
+            takers=occ.takers,
+        ),
     )
 
 
@@ -219,11 +252,12 @@ def _update_series(session: Session, user: User, ev: Event, data: dict[str, Any]
     if "calendar_id" in data and data["calendar_id"] != ev.calendar_id:
         if not can_edit_calendar(session, user, data["calendar_id"] or ""):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Can't move it to that calendar")
-    _clean(data, ev.timezone)
+    _clean(session, data, ev.timezone)
     timing_changed = any(k in data and data[k] != getattr(ev, k) for k in TIMING)
     for key, value in data.items():
         setattr(ev, key, value)
     _check_event(ev)
+    _drop_takers_off_charlie(session, ev)
     if timing_changed:
         session.execute(delete(EventException).where(EventException.event_id == ev.id))
     return ev
@@ -282,9 +316,10 @@ def get_event(event_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> Ev
 def create_event(body: EventCreate, user: CurrentUser, session: SessionDep) -> EventOut:
     if not can_edit_calendar(session, user, body.calendar_id):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can't add events to that calendar")
-    data = _clean(body.model_dump(), body.timezone)
+    data = _clean(session, body.model_dump(), body.timezone)
     ev = Event(**data, created_by=user.id, source=Source.app)
     _check_event(ev)
+    _drop_takers_off_charlie(session, ev)
     session.add(ev)
     session.commit()
     return _event_out(session, user, ev)
@@ -351,7 +386,9 @@ def update_occurrence(
 def _edit_this(session: Session, user: User, ev: Event, at: datetime, data: dict) -> OccurrenceOut:
     if bad := [k for k in SERIES_ONLY if k in data]:
         raise _bad(f"Can't change {', '.join(bad)} for one occurrence; use scope 'following'")
-    _clean(data, ev.timezone)
+    _clean(session, data, ev.timezone)
+    if not _is_shared(session, ev.calendar_id):
+        data.pop("takers", None)
     exc = session.scalar(
         select(EventException).where(
             EventException.event_id == ev.id, EventException.original_start == at
@@ -382,7 +419,7 @@ def _edit_following(session: Session, user: User, ev: Event, at: datetime, data:
     if "calendar_id" in data and data["calendar_id"] != ev.calendar_id:
         if not can_edit_calendar(session, user, data["calendar_id"] or ""):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Can't move it to that calendar")
-    _clean(data, data.get("timezone") or ev.timezone)
+    _clean(session, data, data.get("timezone") or ev.timezone)
     exceptions = _exceptions(session, ev.id)
 
     first = recurrence.plan_split(ev, exceptions, at, timing_changed=False)
@@ -418,6 +455,8 @@ def _edit_following(session: Session, user: User, ev: Event, at: datetime, data:
         exc.event_id = new.id
     for exc in plan.drop:
         session.delete(exc)
+    session.flush()
+    _drop_takers_off_charlie(session, new)
     # Private tags follow the series into its second half, for every viewer.
     session.execute(
         insert(EventTag).from_select(

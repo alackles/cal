@@ -163,7 +163,7 @@ def add(session: Session, today: date) -> int:
             timezone="America/Chicago",
             recurrence_rule=recurrence.normalize_rrule(rule, "America/Chicago") if rule else None,
             attendance_mode=x.pop("attendance_mode", "committed"),
-            salience=x.pop("salience", "aware"),
+            salience=x.pop("salience", "fyi"),
             reminder_minutes=[],
             source=source,
             external_uid=f"sample-{key}@cal" if source != "app" else None,

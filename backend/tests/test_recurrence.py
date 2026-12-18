@@ -46,7 +46,8 @@ def event(start, end, rule=None, **kw):
         timezone="America/Chicago",
         recurrence_rule=normalize_rrule(rule, "America/Chicago") if rule else None,
         attendance_mode="committed",
-        salience="aware",
+        salience="fyi",
+        takers=[],
     )
     fields.update(kw)
     return EventRow(**fields)
@@ -308,3 +309,9 @@ def test_delete_this_and_following_caps_the_series():
     ev = event(**DAILY_10)
     assert "COUNT=5" in cap_before(ev, NOV_2)
     assert cap_before(ev, ev.start_time) is None  # from the first one = delete it all
+
+
+def test_an_empty_takers_override_means_nobody_this_time_not_same_as_the_series():
+    ev = event(chi(2026, 11, 17, 10), chi(2026, 11, 17, 11), "FREQ=WEEKLY;COUNT=2", takers=[1])
+    occs = expand(ev, [exc(chi(2026, 11, 24, 10), takers=[])], chi(2026, 11, 1), chi(2026, 12, 1))
+    assert [o.takers for o in occs] == [[1], []]
