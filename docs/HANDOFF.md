@@ -30,6 +30,11 @@ The dev stack runs on church:
   - *Pronouns:* Claude wrote "him" for Charlie. Charlie is Charlotte, **she/her**. Fixed in the docs and a test, and noted in CLAUDE.md, DESIGN.md, and memory.
   - *Location autocomplete from a map search:* **later**, "not immediately needed". Ideas: first suggest places already used in your own events (free, private, and most family places repeat); then a free OpenStreetMap geocoder such as Photon. Nominatim's usage policy forbids search-as-you-type. No paid APIs (DESIGN.md, Principles).
 
+- **2026-12-18, after the salience / taking-Charlie build.** "This looks great! Adding events feels generally very smooth." She added a Charlie event and a few recurring events of her own, so **the dev database now has real events**.
+  - *Time selector:* "currently one you type into; I usually prefer the wheel selector version." Changes the agreed "browser's own pickers" call (2026-12-18, Step 7 interface calls (3)), so it's a question for her. Open.
+  - *Settings:* no settings button on the calendar, "no way to log out, change your colors, etc. … it would be good to have at this point." That's Step 8's settings screen. (On phones, Log out currently sits inside the "?" guide, where she didn't find it.) Open: whether Step 7 is done and Step 8 starts.
+  - *A "family", "town", or "general" calendar* for events not assigned to one of us: family visiting, holidays, and possibly a hook into `town/`. "Distinct than just 'a third person' … it's like a meta layer." She wants to think it through in more detail. Conflicts with the DESIGN non-goal "user-defined calendars beyond the three", so it'd be her call and a DECISIONS row. Open, in discussion.
+
 ## What Step 7 built
 
 - **Backend:** `GET /api/events/{id}/occurrences/{start}` returns one occurrence wherever an edit moved it, or 404. The lookup (`_find_occurrence`) is shared with the "this" edit path. 97 tests.
