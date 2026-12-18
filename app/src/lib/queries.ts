@@ -2,14 +2,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { api } from './api';
-import type { Calendar, CalendarId, Occurrence } from './types';
+import type { Calendar, CalendarId, EventOut, Occurrence } from './types';
+import { anchorAllDay } from './zones';
 
 export function useOccurrences(start: Date, end: Date) {
   const s = start.toISOString();
   const e = end.toISOString();
   return useQuery({
     queryKey: ['events', s, e],
-    queryFn: () => api<Occurrence[]>('/events', { query: { start: s, end: e } }),
+    queryFn: async () => (await api<Occurrence[]>('/events', { query: { start: s, end: e } })).map(anchorAllDay),
     placeholderData: keepPreviousData, // keep the old week on screen while the next loads
   });
 }
@@ -25,3 +26,20 @@ export function useCalendarColors() {
     queryFn: () => api<Record<CalendarId, string>>('/me/calendar-colors'),
   });
 }
+
+/** One occurrence, for the event screen. `at` is its original_start. */
+export function useOccurrence(id: string, at: string) {
+  return useQuery({
+    queryKey: ['occurrence', id, at],
+    queryFn: async () => anchorAllDay(await api<Occurrence>(`/events/${id}/occurrences/${utc(at)}`)),
+    retry: false,
+  });
+}
+
+/** The series an occurrence belongs to (its rule, its first start, your edit rights). */
+export function useEvent(id: string) {
+  return useQuery({ queryKey: ['event', id], queryFn: () => api<EventOut>(`/events/${id}`), retry: false });
+}
+
+/** Times in URL paths go as UTC with a Z: a "+" offset would decode to a space. */
+export const utc = (iso: string) => new Date(iso).toISOString().replace('.000Z', 'Z');

@@ -47,3 +47,24 @@ export type Occurrence = {
 };
 
 export type Tag = { id: number; name: string; color: string; sort_order: number };
+
+/** A series (or one-off event) as stored: GET /api/events/{id}. */
+export type EventOut = {
+  id: string;
+  calendar_id: CalendarId;
+  created_by: number;
+  title: string;
+  description: string | null;
+  location: string | null;
+  start_time: string;
+  end_time: string;
+  all_day: boolean;
+  timezone: string;
+  recurrence_rule: string | null;
+  attendance_mode: 'committed' | 'background';
+  salience: Salience;
+  reminder_minutes: number[];
+  source: 'app' | 'outlook';
+  tag_id: number | null;
+  editable: boolean;
+};

@@ -26,9 +26,12 @@ type Props = {
   colors: Record<CalendarId, string>;
   variant: 'week' | 'day';
   onOpenDay?: (day: Date) => void;
+  onOpenEvent: (occ: Occurrence) => void;
+  /** A click on empty space: a new event at that time, or all day (minutes = null). */
+  onNew: (day: Date, minutes: number | null) => void;
 };
 
-export function CalendarGrid({ days, occurrences, calendars, colors, variant, onOpenDay }: Props) {
+export function CalendarGrid({ days, occurrences, calendars, colors, variant, onOpenDay, onOpenEvent, onNew }: Props) {
   const p = usePalette();
   const fmt = useFmt();
   const hour = variant === 'day' ? 60 : 48;
@@ -44,7 +47,6 @@ export function CalendarGrid({ days, occurrences, calendars, colors, variant, on
       }),
     [days, occurrences],
   );
-  const maxAllDay = Math.max(0, ...perDay.map((d) => d.allDay.length));
 
   useEffect(() => {
     // A little above the hour, so its label isn't cut in half.
@@ -58,11 +60,7 @@ export function CalendarGrid({ days, occurrences, calendars, colors, variant, on
       heightPx={heightPx}
       calendarName={names[occ.calendar_id] ?? occ.calendar_id}
       calendarColor={colors[occ.calendar_id] ?? occ.display.color}
-      onPress={
-        variant === 'week'
-          ? () => onOpenDay?.(new Date(Math.max(Date.parse(occ.start), perDay[0].day.getTime())))
-          : undefined
-      }
+      onPress={() => onOpenEvent(occ)}
       style={v === 'allDay' ? styles.allDayBlock : undefined}
     />
   );
@@ -91,16 +89,21 @@ export function CalendarGrid({ days, occurrences, calendars, colors, variant, on
       </View>
 
       {/* All-day row */}
-      <View style={[styles.row, styles.allDayRow, { borderColor: p.line, minHeight: maxAllDay ? undefined : 10 }]}>
+      <View style={[styles.row, styles.allDayRow, { borderColor: p.line }]}>
         <View style={[styles.gutterCell, { width: GUTTER }]}>
-          {maxAllDay > 0 && <Text style={[styles.gutterText, { color: p.inkMuted }]}>all day</Text>}
+          <Text style={[styles.gutterText, { color: p.inkMuted }]}>all day</Text>
         </View>
         {perDay.map(({ day, allDay }) => (
-          <View key={day.getTime()} style={styles.allDayCell}>
+          <Pressable
+            key={day.getTime()}
+            style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.allDayCell, hovered && { backgroundColor: p.bg }]}
+            onPress={() => onNew(day, null)}
+            tabIndex={-1}
+            accessibilityLabel={`New all-day event on ${fmt.longDay(day)}`}>
             {allDay.map((o) => (
               <View key={`${o.event_id}/${o.original_start}`}>{block(o, 'allDay')}</View>
             ))}
-          </View>
+          </Pressable>
         ))}
       </View>
 
@@ -118,6 +121,20 @@ export function CalendarGrid({ days, occurrences, calendars, colors, variant, on
             <View key={day.getTime()} style={[styles.dayCol, { borderColor: p.line }]}>
               {Array.from({ length: 24 }, (_, h) => (
                 <View key={h} style={[styles.hourLine, { top: h * hour, borderColor: p.line }]} />
+              ))}
+              {/* Empty half hours: click one to start an event there. Not tab stops; + New is the keyboard way. */}
+              {Array.from({ length: 48 }, (_, i) => (
+                <Pressable
+                  key={`slot${i}`}
+                  tabIndex={-1}
+                  accessible={false}
+                  onPress={() => onNew(day, i * 30)}
+                  style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [
+                    styles.slot,
+                    { top: (i * hour) / 2, height: hour / 2 },
+                    hovered && { backgroundColor: p.bg },
+                  ]}
+                />
               ))}
               {placed.map((pl) => {
                 const top = (pl.top / 60) * hour;
@@ -172,11 +189,12 @@ const styles = StyleSheet.create({
   allDayRow: { borderBottomWidth: 1, paddingVertical: 3 },
   gutterCell: { justifyContent: 'center', alignItems: 'flex-end', paddingRight: space(2) },
   gutterText: { fontSize: 11 },
-  allDayCell: { flex: 1, gap: 2, paddingHorizontal: 1.5 },
+  allDayCell: { flex: 1, gap: 2, paddingHorizontal: 1.5, minHeight: 24 },
   allDayBlock: { minHeight: 22 },
   scroll: { flex: 1 },
   hourLabel: { position: 'absolute', right: space(2), fontSize: 11 },
   dayCol: { flex: 1, borderLeftWidth: 1, position: 'relative' },
+  slot: { position: 'absolute', left: 0, right: 0 },
   hourLine: { position: 'absolute', left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth },
   nowLine: { position: 'absolute', left: 0, right: 0, height: 2, zIndex: 5 },
 });

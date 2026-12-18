@@ -22,9 +22,10 @@ type Props = {
   calendars: Calendar[];
   colors: Record<CalendarId, string>;
   onOpenDay: (day: Date) => void;
+  onOpenEvent: (occ: Occurrence) => void;
 };
 
-export function AgendaList({ days, occurrences, calendars, colors, onOpenDay }: Props) {
+export function AgendaList({ days, occurrences, calendars, colors, onOpenDay, onOpenEvent }: Props) {
   const p = usePalette();
   const fmt = useFmt();
   const names = Object.fromEntries(calendars.map((c) => [c.id, c.name]));
@@ -45,7 +46,7 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay }: 
     return [fmt.time(s), duration(s, e)];
   };
 
-  const row = (it: AgendaItem, day: Date) => {
+  const row = (it: AgendaItem) => {
     const { occ } = it;
     const d = occ.display;
     const important = d.treatment === 'important';
@@ -74,7 +75,7 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay }: 
         key={`${occ.event_id}/${occ.original_start}`}
         accessibilityRole="button"
         accessibilityLabel={label}
-        onPress={() => onOpenDay(day)}
+        onPress={() => onOpenEvent(occ)}
         style={({ pressed }) => [styles.row, { borderColor: p.line, opacity: pressed ? 0.7 : 1 }]}>
         <View
           style={[
@@ -126,7 +127,7 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay }: 
                 <Text style={[styles.dayText, { color: isToday ? p.accent : p.inkMuted }]}>{heading(day)}</Text>
               </Pressable>
               {items.length ? (
-                items.map((it) => row(it, day))
+                items.map((it) => row(it))
               ) : (
                 <Text style={[styles.empty, { color: p.inkMuted }]}>
                   {ended ? 'Nothing more today' : 'Nothing planned'}

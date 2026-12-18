@@ -3,17 +3,21 @@ import { router } from 'expo-router';
 import { type ComponentProps, useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { addDays, ymd } from '@/lib/dates';
+import { addDays, sameDay, ymd } from '@/lib/dates';
 import { isShown, useHiddenCalendars } from '@/lib/hidden';
 import { useCalendarColors, useCalendars, useOccurrences } from '@/lib/queries';
+import type { Occurrence } from '@/lib/types';
+import { useKeys } from '@/lib/useKeys';
 import { space } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
 
 import { AgendaList } from './AgendaList';
+import { Button } from './Button';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarToggles } from './CalendarToggles';
 import { Guide } from './Guide';
 import { TopBar } from './TopBar';
+import { TzNotice } from './TzNotice';
 import { ViewSwitch } from './ViewSwitch';
 
 type Props = {
@@ -24,8 +28,15 @@ type Props = {
   bar: Omit<ComponentProps<typeof TopBar>, 'extra'>;
 };
 
-/** Week and list open a day when you tap one; the day view has nowhere further to go yet. */
+/** Week and list open a day when you tap its header; any view opens an event when you tap it. */
 const openDay = (d: Date) => router.push(`/day/${ymd(d)}`);
+const openEvent = (o: Occurrence) => router.push(`/event/${o.event_id}?at=${encodeURIComponent(o.original_start)}`);
+
+/** A new event on `day`: at `minutes` past midnight, or all day if null. */
+const newAt = (day: Date, minutes: number | null) => {
+  const q = minutes === null ? 'allDay=1' : `time=${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  router.push(`/event/new?date=${ymd(day)}&${q}`);
+};
 
 export function CalendarScreen({ days, variant, anchor, bar }: Props) {
   const p = usePalette();
@@ -36,6 +47,12 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
   const ready = events.data && calendars.data && colors.data;
   const [hidden, toggle] = useHiddenCalendars();
   const shown = useMemo(() => events.data?.filter((o) => isShown(o, hidden)), [events.data, hidden]);
+
+  // + New starts on today if it's on screen, else the first day shown; the time defaults to the next hour.
+  const newDay = days.find((d) => sameDay(d, new Date())) ?? days[0];
+  const create = () => router.push(sameDay(newDay, new Date()) ? '/event/new' : `/event/new?date=${ymd(newDay)}`);
+  const keys = useMemo(() => ({ n: create }), [newDay]);
+  useKeys(keys);
 
   return (
     <View style={[styles.page, { backgroundColor: p.bg }]}>
@@ -48,13 +65,17 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
           </>
         }
       />
+      <TzNotice />
       <View style={styles.controls}>
         {calendars.data && colors.data ? (
           <CalendarToggles calendars={calendars.data} colors={colors.data} hidden={hidden} onToggle={toggle} />
         ) : (
           <View />
         )}
-        <Guide />
+        <View style={styles.controlsRight}>
+          <Button label="+ New" onPress={create} accessibilityLabel="New event" />
+          <Guide />
+        </View>
       </View>
       {error ? (
         <View style={styles.center}>
@@ -73,6 +94,7 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
           calendars={calendars.data}
           colors={colors.data}
           onOpenDay={openDay}
+          onOpenEvent={openEvent}
         />
       ) : (
         <CalendarGrid
@@ -82,6 +104,8 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
           calendars={calendars.data}
           colors={colors.data}
           onOpenDay={variant === 'week' ? openDay : undefined}
+          onOpenEvent={openEvent}
+          onNew={newAt}
         />
       )}
     </View>
@@ -97,5 +121,6 @@ const styles = StyleSheet.create({
     gap: space(3),
     paddingBottom: space(3),
   },
+  controlsRight: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
