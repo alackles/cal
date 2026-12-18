@@ -63,17 +63,17 @@ export function Guide() {
               {row(
                 { borderLeftWidth: 4, borderColor: p.ink, backgroundColor: p.line },
                 'Plain.',
-                'Your own events, Charlie’s, and your partner’s ordinary ones. Your own never fade or go bold, whatever importance you gave them; that’s for your partner’s view.',
+                'Your own events, Charlie’s, and your wife’s ordinary ones. Your own never fade or go bold, whatever importance you gave them; that’s for your wife’s view.',
               )}
               {row(
                 { borderLeftWidth: 2, borderColor: p.inkMuted, backgroundColor: p.line, opacity: 0.5 },
                 'Faded.',
-                'Your partner marked it FYI: good to know, nothing for you to do.',
+                'Your wife marked it FYI: good to know, nothing for you to do.',
               )}
               {row(
                 { borderWidth: 2, borderLeftWidth: 6, borderColor: p.ink },
                 'Bold, with “!”.',
-                'Your partner marked it important: this one affects you.',
+                'Your wife marked it important: this one affects you.',
               )}
               {row(
                 { borderWidth: 1.5, borderStyle: 'dashed', borderColor: p.ink },
@@ -86,14 +86,14 @@ export function Guide() {
               {row(
                 null,
                 'Color',
-                'is yours to choose: each calendar has a color, and your own tags recolor the events you file in them. Your partner never sees your colors or tags.',
+                'is yours to choose: each calendar has a color, and your own tags recolor the events you file in them. Your wife never sees your colors or tags.',
               )}
               {row(null, 'Outlook', 'means it comes from Acacia’s work calendar and can only be changed there.')}
               {row(null, '↻', 'repeats.')}
 
               <Text style={[styles.section, { color: p.inkMuted }]}>Hiding calendars</Text>
               <Text style={[styles.text, { color: p.ink }]}>
-                Tap Me, your partner, or Charlie above the calendar to hide those events. Important ones stay, so
+                Tap Me, your wife, or Charlie above the calendar to hide those events. Important ones stay, so
                 nothing that matters disappears. This device remembers your choice.
               </Text>
 
