@@ -1,10 +1,10 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-17. Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18. Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-Phase 1, Steps 0–6 built and checked by Claude. **Stopped for Acacia's first look at Step 6**: she asked for a straight run through Step 6, then a read-only look in her browser, then heavier feedback at Step 7 (DECISIONS.md, 2026-12-17). Don't start Step 7 until she's looked and given her feedback.
+Phase 1, Steps 0–6 built. Acacia looked at Step 6 on 2026-12-18 ("looks really good at a current pass") and asked for two additions, now built and checked: per-calendar toggles that keep important events, and the legend moved behind a "?" guide (DECISIONS.md, 2026-12-18). **Next is Step 7, but wait for her go-ahead.** She expects to give heavier feedback there.
 
 The dev stack runs on church:
 
@@ -21,6 +21,7 @@ The 2026-12 sessions moved the project to `church`, the household's Arch server 
   - Two oddities aren't worth fixing yet: an unknown `calendar_id` returns 403, and an unencoded `+` gives an opaque 422.
 - **Step 4.** 88 tests, then 91 after Step 5. Mutation checks showed the privacy tests really fail when filtering is removed. A live run confirmed Katie's responses never contain Acacia's tags.
 - **Step 5.** Headless Chromium covered login, a wrong password, reload persistence, a bad token, logout, and dark mode.
+- **Step 6 follow-up (toggles and guide).** `toggles.js` ran 21 headless checks as both users, including dark mode and a phone: hiding keeps important events, the choice survives a reload, the guide opens with `?` and the button and closes with Esc and "Got it", and the arrow keys are inert while it's open. No console errors.
 - **Step 6.** Screenshots of both users, light and dark, the day view, and a 390px phone, with no console errors.
   - Fixed along the way: CalendarScreen was dropping the day view's "Week" link, the first hour label was half clipped, and the phone top bar wrapped badly.
   - Meta text contrast on tinted fills was below AA. It's now an ink/muted blend, worst case 4.9:1.
@@ -28,7 +29,7 @@ The 2026-12 sessions moved the project to `church`, the household's Arch server 
 
 ## Next actions, in order
 
-1. **Wait for Acacia's Step 6 feedback.** Fix what she raises and log any decisions; read her phrasing back first if it's ambiguous.
+1. **Wait for Acacia's go-ahead on Step 7.**
 2. **Step 7:** the event form and edit flows: create, edit, delete, the recurring-edit prompt (This / Following / All), and promoting a background occurrence. Once an event screen exists, clicking a block should open it rather than the day view (Step 6 convention 3).
 3. **Step 8:** the tag manager, calendar colors, and the tag picker.
 4. **Step 9:** deploy as `svc:cal`, as amended on 2026-12-15. It needs a nightly backup, and Acacia hasn't picked the destination yet (HUMAN.md).
@@ -38,7 +39,7 @@ The 2026-12 sessions moved the project to `church`, the household's Arch server 
 - Narrow overlap columns truncate titles in the week view (for example, three events at once on a Saturday). The day view has room.
 - Multi-day all-day events are drawn as one chip per day, not as a spanning bar.
 - The now-line is drawn over event blocks, as most calendars do.
-- The ↻ glyph renders oddly in church's headless Chromium. That's probably font fallback on a server with few fonts; check on a real device.
+- The ↻ glyph renders oddly in church's headless Chromium (missing fonts). It looks fine on Acacia's machine.
 
 ## How to check the web app (recipe)
 
@@ -52,6 +53,7 @@ The 2026-12 sessions moved the project to `church`, the household's Arch server 
 - **Git authorship.** `GIT_AUTHOR_NAME`/`EMAIL` are set to Claude in `~/.claude/settings.json`, which is right for your commits. To commit something Acacia wrote, use `env -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL git commit ...`.
 - **Public repo.** Write tailnet URLs as `<tailnet>.ts.net` in anything committed here.
 - **Frontend style.** Prettier isn't a dependency. The code is single quotes, 120 columns, and `bracketSameLine`. A bare `npx prettier` reformats to its own defaults, so pass those flags, or don't run it.
+- **Accessibility props on web.** react-native-web reads `aria-*` props (`aria-checked`, etc.) and ignores `accessibilityState`. Use the `aria-*` form.
 - **React Native 0.88 refs.** Use `useRef<ComponentRef<typeof X>>(null)`; the old `useRef<X>` element types don't typecheck.
 - **The database.**
   - Service: `systemctl --user {status,restart} postgres`.

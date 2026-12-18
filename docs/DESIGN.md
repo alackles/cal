@@ -8,7 +8,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly 
 
 ## Core concepts (the reason the app exists)
 
-- **Salience** (`fyi` / `aware` / `important`, default `aware`): how much the *partner* needs to notice an event. It only affects the partner's view; your own events always show in full. `fyi` dims an event but never hides its title [2026-11-14].
+- **Salience** (`fyi` / `aware` / `important`, default `aware`): how much the *partner* needs to notice an event. It changes how events *look* only in the partner's view; your own always show in full. `fyi` dims an event but never hides its title [2026-11-14]. `important` events also never get filtered out: they stay when you hide their calendar, even your own [2026-12-18].
 - **Attendance mode** (`committed` / `background`): background events are options ("storytime exists"). They're drawn dashed and lighter, and don't block time or remind. One occurrence can be promoted to committed without touching the series.
 - **Three calendars:** Acacia's, Katie's, and Charlie's. Charlie's is fully shared. Your partner's events are read-only to you [2026-11-14].
 - **Facts are shared; presentation is private.** Event fields are the same for both users. Tags and calendar colors are per-viewer and invisible to the partner [2026-11-14].
@@ -45,7 +45,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly 
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
 - `app/`: the Expo app (SDK 58, Expo Router, TypeScript, TanStack Query). Web only so far. The API process serves its static export at `/` (the API is under `/api`).
-  - `src/app/` holds routes, guarded by sign-in state with `Stack.Protected`: login, the week view at `/` (`?week=` picks the week), and `/day/[date]`. Both views are read-only so far and share `components/CalendarGrid.tsx`; `EventBlock.tsx` turns an occurrence's `display` block into a look [2026-12-17]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
+  - `src/app/` holds routes, guarded by sign-in state with `Stack.Protected`: login, the week view at `/` (`?week=` picks the week), and `/day/[date]`. Both views are read-only so far and share `components/CalendarGrid.tsx`; `EventBlock.tsx` turns an occurrence's `display` block into a look [2026-12-17]. Calendar toggles above the grid hide calendars per device (`lib/hidden.ts`); a "?" guide explains the treatments [2026-12-18]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
 - **Database:** Postgres 18 on church, in the `hub` account's own cluster: one user service (`postgres.service`, its unit tracked in the hub repo) shared by hub apps. cal has its own `cal` role and database. TCP on 127.0.0.1 only, with password auth, because other accounts share the box. No Docker [2026-12-15].
 
 ## Architecture (planned, as amended)

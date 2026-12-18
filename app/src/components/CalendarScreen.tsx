@@ -1,14 +1,16 @@
 /** Shared shell for the week and day screens: data, states, layout. */
-import { type ComponentProps } from 'react';
+import { type ComponentProps, useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { addDays } from '@/lib/dates';
+import { isShown, useHiddenCalendars } from '@/lib/hidden';
 import { useCalendarColors, useCalendars, useOccurrences } from '@/lib/queries';
 import { space } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
 
 import { CalendarGrid } from './CalendarGrid';
-import { Legend } from './Legend';
+import { CalendarToggles } from './CalendarToggles';
+import { Guide } from './Guide';
 import { TopBar } from './TopBar';
 
 type Props = {
@@ -25,6 +27,8 @@ export function CalendarScreen({ days, variant, bar, onOpenDay }: Props) {
   const colors = useCalendarColors();
   const error = events.error ?? calendars.error ?? colors.error;
   const ready = events.data && calendars.data && colors.data;
+  const [hidden, toggle] = useHiddenCalendars();
+  const shown = useMemo(() => events.data?.filter((o) => isShown(o, hidden)), [events.data, hidden]);
 
   return (
     <View style={[styles.page, { backgroundColor: p.bg }]}>
@@ -37,13 +41,21 @@ export function CalendarScreen({ days, variant, bar, onOpenDay }: Props) {
           </>
         }
       />
+      <View style={styles.controls}>
+        {calendars.data && colors.data ? (
+          <CalendarToggles calendars={calendars.data} colors={colors.data} hidden={hidden} onToggle={toggle} />
+        ) : (
+          <View />
+        )}
+        <Guide />
+      </View>
       {error ? (
         <View style={styles.center}>
           <Text accessibilityRole="alert" style={{ color: p.danger }}>
             Couldn't load the calendar: {error.message}
           </Text>
         </View>
-      ) : !ready ? (
+      ) : !ready || !shown ? (
         <View style={styles.center}>
           <ActivityIndicator color={p.accent} />
         </View>
@@ -51,18 +63,24 @@ export function CalendarScreen({ days, variant, bar, onOpenDay }: Props) {
         <CalendarGrid
           days={days}
           variant={variant}
-          occurrences={events.data}
+          occurrences={shown}
           calendars={calendars.data}
           colors={colors.data}
           onOpenDay={onOpenDay}
         />
       )}
-      <Legend />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, padding: space(4), maxWidth: 1400, width: '100%', alignSelf: 'center' },
+  controls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space(3),
+    paddingBottom: space(3),
+  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
