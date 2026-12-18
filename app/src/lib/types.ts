@@ -11,8 +11,13 @@ export type Calendar = {
   editable: boolean;
 };
 
-export type Salience = 'fyi' | 'aware' | 'important';
-export type Treatment = 'full' | Salience;
+export type Salience = 'fyi' | 'important';
+/**
+ * full: yours, or Charlie's when you're taking her. fyi / important: your wife's,
+ * by salience; fyi also for Charlie's when only your wife is taking her.
+ * undecided: Charlie's with nobody taking her yet.
+ */
+export type Treatment = 'full' | Salience | 'undecided';
 
 /** How *you* should draw an occurrence. Private to you. */
 export type Display = {
@@ -41,6 +46,8 @@ export type Occurrence = {
   is_exception: boolean;
   attendance_mode: 'committed' | 'background';
   salience: Salience;
+  /** Charlie's events: user ids of whoever's taking her. Empty = undecided. */
+  takers: number[];
   reminder_minutes: number[];
   source: 'app' | 'outlook';
   display: Display;
@@ -63,6 +70,7 @@ export type EventOut = {
   recurrence_rule: string | null;
   attendance_mode: 'committed' | 'background';
   salience: Salience;
+  takers: number[];
   reminder_minutes: number[];
   source: 'app' | 'outlook';
   tag_id: number | null;

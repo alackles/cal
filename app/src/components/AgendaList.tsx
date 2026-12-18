@@ -3,11 +3,13 @@
  * of Outlook's agenda widget. A dot in the event's color, the calendar's
  * initial, the title, a second line of details, and the time and length on
  * the right. Treatments carry over from the grid: important is bold with "!",
- * fyi is muted, a "maybe" gets a hollow dot.
+ * fyi is muted, a "maybe" gets a hollow dot, and a Charlie event nobody's
+ * taking her to yet gets a "?".
  */
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { agenda, type AgendaItem } from '@/lib/agenda';
+import { takersCue } from '@/lib/household';
 import { addDays, duration, sameDay } from '@/lib/dates';
 import type { Calendar, CalendarId, Occurrence } from '@/lib/types';
 import { useFmt } from '@/lib/useFmt';
@@ -15,6 +17,8 @@ import { useNow } from '@/lib/useNow';
 import { mix } from '@/theme/color';
 import { radius, space, type } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
+
+import { Undecided } from './EventBlock';
 
 type Props = {
   days: Date[];
@@ -51,6 +55,7 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay, on
     const d = occ.display;
     const important = d.treatment === 'important';
     const fyi = d.treatment === 'fyi';
+    const undecided = d.treatment === 'undecided';
     const calColor = colors[occ.calendar_id] ?? d.color;
     const calName = names[occ.calendar_id] ?? occ.calendar_id;
     const [top, bottom] = when(it);
@@ -63,7 +68,7 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay, on
       top,
       bottom,
       important && 'important',
-      fyi && 'FYI',
+      occ.calendar_id === 'charlie' ? takersCue(d.treatment) : fyi && 'FYI',
       d.dashed && 'maybe',
       occ.location,
       d.source_badge && 'from Outlook',
@@ -88,6 +93,7 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay, on
             <View style={[styles.badge, { backgroundColor: mix(calColor, p.surface, 0.45) }]}>
               <Text style={[styles.badgeText, { color: p.ink }]}>{calName[0]}</Text>
             </View>
+            {undecided && <Undecided size={18} />}
             <Text
               numberOfLines={2}
               style={[

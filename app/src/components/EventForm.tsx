@@ -14,7 +14,9 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 
 import { useAuth } from '@/lib/auth';
 import { parseYMD } from '@/lib/dates';
-import { moveStart, problem, type FormState } from '@/lib/eventForm';
+import { moveStart, onCharlies, problem, toggleTaker, type FormState } from '@/lib/eventForm';
+import { wifeOf } from '@/lib/household';
+import { useCalendars } from '@/lib/queries';
 import { startRepeat, toRule, unit, WEEKDAYS, type Freq, type Weekday } from '@/lib/repeat';
 import type { Calendar, CalendarId } from '@/lib/types';
 import { radius, space, type } from '@/theme/tokens';
@@ -39,10 +41,17 @@ type Props = {
 };
 
 const SALIENCE_HELP = {
-  fyi: 'Faded in your wife’s view: good to know, nothing for her to do.',
-  aware: 'Shown normally to your wife.',
+  fyi: 'Faded in your wife’s view: good to know, nothing for her to do. Hidden when your calendar is.',
   important: 'Bold with “!” for your wife, and never hidden, even when its calendar is.',
 };
+
+/** Help under "Taking Charlie", by who's checked. */
+function takersHelp(me: boolean, her: boolean, wife: string): string {
+  if (me && her) return 'Both of you: shown in full to both.';
+  if (me) return `You’re taking her: shown in full to you, faded to ${wife}.`;
+  if (her) return `${wife}’s taking her: shown in full to ${wife}, faded to you.`;
+  return 'Nobody yet: shown to both of you with a “?” until someone is.';
+}
 const MAYBE_HELP = 'An option, like storytime you might go to. Drawn dashed; doesn’t block the time.';
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -50,6 +59,7 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
   const p = usePalette();
   const auth = useAuth();
   const myId = auth.status === 'signedIn' ? auth.me.id : null;
+  const wife = wifeOf(useCalendars().data, myId);
   const [f, setF] = useState(initial);
   const [tried, setTried] = useState(false);
   const set = (patch: Partial<FormState>) => setF((old) => ({ ...old, ...patch }));
@@ -264,19 +274,45 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
         </View>
 
         <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
-          <Row label="For your wife" stacked>
-            <Segmented
-              label="How much your wife needs to notice it"
-              value={f.salience}
-              onChange={(salience) => set({ salience })}
-              options={[
-                { value: 'fyi', label: 'FYI' },
-                { value: 'aware', label: 'Aware' },
-                { value: 'important', label: 'Important' },
-              ]}
-            />
-          </Row>
-          <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>{SALIENCE_HELP[f.salience]}</Text>
+          {onCharlies(f) ? (
+            <>
+              {/* Charlie's events say who's taking her instead of a salience (DECISIONS.md, 2026-12-18). */}
+              <Row label="Taking Charlie">
+                {myId !== null && (
+                  <Check label="Me" on={f.takers.includes(myId)} onPress={() => setF((o) => toggleTaker(o, myId))} />
+                )}
+                {wife && (
+                  <Check
+                    label={wife.name}
+                    on={f.takers.includes(wife.id)}
+                    onPress={() => setF((o) => toggleTaker(o, wife.id))}
+                  />
+                )}
+              </Row>
+              <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>
+                {takersHelp(
+                  myId !== null && f.takers.includes(myId),
+                  !!wife && f.takers.includes(wife.id),
+                  wife?.name ?? 'your wife',
+                )}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Row label="For your wife">
+                <Segmented
+                  label="How much your wife needs to notice it"
+                  value={f.salience}
+                  onChange={(salience) => set({ salience })}
+                  options={[
+                    { value: 'fyi', label: 'FYI' },
+                    { value: 'important', label: 'Important' },
+                  ]}
+                />
+              </Row>
+              <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>{SALIENCE_HELP[f.salience]}</Text>
+            </>
+          )}
           <Row label="Going?" sep={sep}>
             <Segmented
               label="Plan or maybe"
@@ -336,6 +372,24 @@ function Row({ label, children, sep, nowrap, stacked }: RowProps) {
       <Text style={[styles.rowLabel, { color: p.ink }]}>{label}</Text>
       <View style={[styles.rowBody, nowrap && styles.nowrap, stacked && styles.bodyStacked]}>{children}</View>
     </View>
+  );
+}
+
+/** A labelled checkbox, drawn as a pill with a box. */
+function Check({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const p = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      aria-checked={on}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[styles.check, { borderColor: on ? p.ink : p.line }]}>
+      <View style={[styles.box, on ? { backgroundColor: p.ink, borderColor: p.ink } : { borderColor: p.inkMuted }]}>
+        {on && <Text style={[styles.tick, { color: p.surface }]}>✓</Text>}
+      </View>
+      <Text style={[styles.text, { color: p.ink }]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -405,6 +459,17 @@ const styles = StyleSheet.create({
   inset: { paddingHorizontal: space(2.5), paddingBottom: space(2.5), marginTop: -space(1) },
   text: { fontSize: type.body + 1 },
   help: { fontSize: type.small + 1, lineHeight: 18 },
+  check: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space(1.5),
+    minHeight: 40,
+    paddingHorizontal: space(2.5),
+    borderWidth: 1,
+    borderRadius: 20,
+  },
+  box: { width: 20, height: 20, borderWidth: 1.5, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  tick: { fontSize: 14, fontWeight: '700', lineHeight: 16 },
   track: { width: 50, height: 30, borderRadius: 15, padding: 3, justifyContent: 'center' },
   knob: { width: 24, height: 24, borderRadius: 12 },
   small: {

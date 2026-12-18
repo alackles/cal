@@ -12,6 +12,7 @@ import { Button } from '@/components/Button';
 import { ChoiceDialog, type Choice } from '@/components/ChoiceDialog';
 import { useAuth } from '@/lib/auth';
 import { addDays, sameDay } from '@/lib/dates';
+import { takingCharlie, wifeOf } from '@/lib/household';
 import { back, useBackToCalendar, useEventMutation, type Request } from '@/lib/eventActions';
 import { useCalendarColors, useCalendars, useEvent, useOccurrence, utc } from '@/lib/queries';
 import { describeRepeat, parseRule } from '@/lib/repeat';
@@ -95,9 +96,10 @@ export default function EventDetails() {
       ? `${fmt.longDay(s)} · ${fmt.range(s, e)}`
       : `${fmt.longDay(s)}, ${fmt.time(s)} – ${fmt.longDay(e)}, ${fmt.time(e)}`;
 
+  // Charlie's events say who's taking her; everyone else's, how much it matters to the other of you.
   const salience =
-    o.salience === 'aware'
-      ? null
+    cal?.owner_user_id === null
+      ? takingCharlie(o.takers, myId, wifeOf(calendars.data, myId))
       : yours
         ? `Your wife sees it as ${o.salience === 'fyi' ? 'FYI (faded)' : 'important'}.`
         : `${cal?.name ?? 'Your wife'} marked it ${o.salience === 'fyi' ? 'FYI' : 'important'}.`;

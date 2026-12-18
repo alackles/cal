@@ -10,6 +10,8 @@ import { useKeys } from '@/lib/useKeys';
 import { radius, space, type } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
 
+import { Undecided } from './EventBlock';
+
 export function Guide() {
   const p = usePalette();
   const [open, setOpen] = useState(false);
@@ -30,9 +32,9 @@ export function Guide() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [open]);
 
-  const row = (swatch: object | null, title: string, body: ReactNode) => (
+  const row = (swatch: object | null, title: string, body: ReactNode, icon?: ReactNode) => (
     <View style={styles.item}>
-      <View style={styles.swatchCell}>{swatch && <View style={[styles.swatch, swatch]} />}</View>
+      <View style={styles.swatchCell}>{icon ?? (swatch && <View style={[styles.swatch, swatch]} />)}</View>
       <Text style={[styles.text, { color: p.ink }]}>
         <Text style={styles.strong}>{title}</Text> {body}
       </Text>
@@ -65,17 +67,23 @@ export function Guide() {
               {row(
                 { borderLeftWidth: 4, borderColor: p.ink, backgroundColor: p.line },
                 'Plain.',
-                'Your own events, Charlie’s, and your wife’s ordinary ones. Your own never fade or go bold, whatever importance you gave them; that’s for your wife’s view.',
+                'Your own events, and Charlie’s when you’re taking her. Your own never fade or go bold, whatever you marked them; that’s for your wife’s view.',
               )}
               {row(
                 { borderLeftWidth: 2, borderColor: p.inkMuted, backgroundColor: p.line, opacity: 0.5 },
                 'Faded.',
-                'Your wife marked it FYI: good to know, nothing for you to do.',
+                'Your wife marked it FYI: good to know, nothing for you to do. Charlie’s events fade too when only your wife is taking her.',
               )}
               {row(
                 { borderWidth: 2, borderLeftWidth: 6, borderColor: p.ink },
                 'Bold, with “!”.',
                 'Your wife marked it important: this one affects you.',
+              )}
+              {row(
+                null,
+                '“?”',
+                'on one of Charlie’s events: nobody’s taking her yet. It shows in full to both of you until someone is.',
+                <Undecided size={18} />,
               )}
               {row(
                 { borderWidth: 1.5, borderStyle: 'dashed', borderColor: p.ink },
@@ -95,8 +103,9 @@ export function Guide() {
 
               <Text style={[styles.section, { color: p.inkMuted }]}>Hiding calendars</Text>
               <Text style={[styles.text, { color: p.ink }]}>
-                Tap Me, your wife, or Charlie above the calendar to hide those events. Important ones stay, so nothing
-                that matters disappears. This device remembers your choice.
+                Tap Me, your wife, or Charlie above the calendar to hide those events. FYI ones hide; important ones
+                stay, so nothing that matters disappears. Hiding Charlie hides only the events your wife is taking her
+                to: the ones you’re taking her to, and the ones nobody is yet, stay. This device remembers your choice.
               </Text>
 
               {hasKeys && (

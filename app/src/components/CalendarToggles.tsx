@@ -37,7 +37,7 @@ export function CalendarToggles({ calendars, colors, hidden, onToggle }: Props) 
             key={c.id}
             accessibilityRole="checkbox"
             aria-checked={on}
-            accessibilityLabel={`${label}${c.owner_user_id === myId ? ` (${c.name})` : ''}: ${on ? 'shown' : 'hidden, except important events'}`}
+            accessibilityLabel={`${label}${c.owner_user_id === myId ? ` (${c.name})` : ''}: ${on ? 'shown' : c.owner_user_id === null ? 'hidden, except when you’re taking her or nobody is yet' : 'hidden, except important events'}`}
             onPress={() => onToggle(c.id)}
             style={({ pressed }) => [
               styles.chip,

@@ -21,7 +21,10 @@ export type FormState = {
   endDate: YMD;
   endTime: string;
   repeat: Repeat;
+  /** Used off Charlie's calendar. Kept while the calendar is switched, so switching back loses nothing. */
   salience: Salience;
+  /** Used on Charlie's calendar: who's taking her (user ids). Empty = undecided. */
+  takers: number[];
   attendance: Attendance;
   location: string;
   description: string;
@@ -49,7 +52,8 @@ export function blankForm(start: Date, allDay: boolean, calendar: CalendarId): F
     endDate: allDay ? ymd(start) : ymd(end),
     endTime: hhmm(end),
     repeat: NO_REPEAT,
-    salience: 'aware',
+    salience: 'fyi',
+    takers: [],
     attendance: 'committed',
     location: '',
     description: '',
@@ -72,6 +76,7 @@ export function formFrom(occ: Occurrence, series: EventOut): FormState {
     endTime: occ.all_day ? '10:00' : hhmm(e),
     repeat: parseRule(series.recurrence_rule, new Date(series.start_time), series.timezone),
     salience: occ.salience,
+    takers: [...occ.takers].sort((a, b) => a - b),
     attendance: occ.attendance_mode,
     location: occ.location ?? '',
     description: occ.description ?? '',
@@ -143,8 +148,19 @@ export function createBody(f: FormState): Body {
     timezone: HOME_ZONE,
     recurrence_rule: toRule(f.repeat),
     attendance_mode: f.attendance,
-    salience: f.salience,
+    // Each calendar sends only the setting it shows (see `changes`).
+    ...(onCharlies(f) ? { takers: sortedTakers(f.takers) } : { salience: f.salience }),
   };
+}
+
+export const onCharlies = (f: FormState) => f.calendar_id === 'charlie';
+const sortedTakers = (t: number[]) => [...new Set(t)].sort((a, b) => a - b);
+const sameTakers = (a: number[], b: number[]) => sortedTakers(a).join() === sortedTakers(b).join();
+
+/** Check or uncheck one person in "Taking Charlie". */
+export function toggleTaker(f: FormState, id: number): FormState {
+  const takers = f.takers.includes(id) ? f.takers.filter((t) => t !== id) : [...f.takers, id];
+  return { ...f, takers: sortedTakers(takers) };
 }
 
 /** Which parts of an edit changed, for choosing scopes and building bodies. */
@@ -158,7 +174,10 @@ export function changes(before: FormState, after: FormState) {
   if (before.title.trim() !== after.title.trim()) fields.title = after.title.trim();
   if (before.description.trim() !== after.description.trim()) fields.description = orNull(after.description);
   if (before.location.trim() !== after.location.trim()) fields.location = orNull(after.location);
-  if (before.salience !== after.salience) fields.salience = after.salience;
+  // Each calendar sends only the setting it shows: salience off Charlie's, who's taking her on it.
+  if (!onCharlies(after) && before.salience !== after.salience) fields.salience = after.salience;
+  if (onCharlies(after) && (!onCharlies(before) || !sameTakers(before.takers, after.takers)))
+    fields.takers = sortedTakers(after.takers);
   if (before.attendance !== after.attendance) fields.attendance_mode = after.attendance;
   const calendar = before.calendar_id !== after.calendar_id;
   const repeat = !sameRepeat(before.repeat, after.repeat);

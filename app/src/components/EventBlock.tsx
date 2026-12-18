@@ -7,6 +7,9 @@
  * - fyi (partner's): fainter tint, thin bar, muted title, no time. The title
  *   always shows (DECISIONS.md, 2026-11-14).
  * - important (partner's): bold border in the color, thick bar, bold title, "!".
+ * - undecided (Charlie's, nobody taking her yet): the full look plus a "?"
+ *   badge. Not dashed: dashed means "maybe". Charlie's events otherwise look
+ *   full if you're taking her and fyi if only your wife is (DECISIONS.md, 2026-12-18).
  * - background (dashed): dashed border, faintest tint, no bar, and the word
  *   "maybe", so the cue isn't only visual.
  * - The calendar's letter (A/K/C) in your color for that calendar, so whose
@@ -15,6 +18,7 @@
  */
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
+import { takersCue } from '@/lib/household';
 import { useFmt } from '@/lib/useFmt';
 import type { Occurrence } from '@/lib/types';
 import { mix } from '@/theme/color';
@@ -43,6 +47,8 @@ export function EventBlock({ occ, calendarName, calendarColor, variant, heightPx
   const d = occ.display;
   const fyi = d.treatment === 'fyi';
   const important = d.treatment === 'important';
+  const undecided = d.treatment === 'undecided';
+  const charlies = occ.calendar_id === 'charlie';
   const start = new Date(occ.start);
   const end = new Date(occ.end);
 
@@ -67,7 +73,7 @@ export function EventBlock({ occ, calendarName, calendarColor, variant, heightPx
     when,
     d.dashed && 'maybe',
     important && 'important',
-    fyi && 'just so you know',
+    charlies ? takersCue(d.treatment) : fyi && 'just so you know',
     d.source_badge && 'from Outlook',
     occ.recurring && 'repeats',
   ]
@@ -93,6 +99,7 @@ export function EventBlock({ occ, calendarName, calendarColor, variant, heightPx
             <Text style={[styles.badgeText, { color: p.ink }]}>{calendarName[0]}</Text>
           </View>
           {important && <Text style={[styles.bang, { color: p.ink }]}>!</Text>}
+          {undecided && <Undecided />}
           <Text
             numberOfLines={titleLines}
             style={[
@@ -130,7 +137,23 @@ export function EventBlock({ occ, calendarName, calendarColor, variant, heightPx
   );
 }
 
+/** The "?" on a Charlie event nobody's taking her to yet. Shared with the list. */
+export function Undecided({ size = 15 }: { size?: number }) {
+  const p = usePalette();
+  return (
+    <View
+      style={[
+        styles.ask,
+        { width: size, height: size, borderRadius: size / 2, borderColor: p.ink, backgroundColor: p.surface },
+      ]}>
+      <Text style={[styles.askText, { color: p.ink, fontSize: size - 5, lineHeight: size - 3 }]}>?</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  ask: { borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  askText: { fontWeight: '800' },
   block: { flexDirection: 'row', borderRadius: radius.sm, overflow: 'hidden' },
   bar: { alignSelf: 'stretch' },
   body: { flex: 1, paddingHorizontal: space(1.5), paddingVertical: 3, gap: 1 },

@@ -3,8 +3,9 @@
  * Not synced to the server: it's a view setting, and a phone and a laptop can
  * reasonably want different ones.
  *
- * A hidden calendar still shows its important events: "important" means it
- * never gets filtered out of anyone's view.
+ * A hidden calendar still shows what matters to you (DECISIONS.md, 2026-12-18):
+ * on your own calendar and your wife's, its important events; on Charlie's,
+ * the events you're taking her to and the ones nobody is taking her to yet.
  */
 import { useCallback, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
@@ -52,5 +53,8 @@ export function useHiddenCalendars(): [ReadonlySet<CalendarId>, (id: CalendarId)
 
 /** Whether an occurrence is drawn, given the hidden calendars. */
 export function isShown(occ: Occurrence, hidden: ReadonlySet<CalendarId>): boolean {
-  return occ.salience === 'important' || !hidden.has(occ.calendar_id);
+  if (!hidden.has(occ.calendar_id)) return true;
+  // Charlie's events have no salience of their own; who's taking her decides.
+  if (occ.calendar_id === 'charlie') return occ.display.treatment !== 'fyi';
+  return occ.salience === 'important';
 }
