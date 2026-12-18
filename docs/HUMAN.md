@@ -8,6 +8,8 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
+**Coming next (fresh session):** FYI / Important replaces the three salience levels, with FYI as the default, and Charlie's events get "Taking Charlie: Me / Katie" checkboxes (neither = undecided, shown with a "?"). Until that lands, events you enter use the old buttons; they'll carry over (Aware becomes FYI).
+
 **Step 7 is ready: enter your real calendar** at `https://cal-dev.<tailnet>.ts.net/`. The made-up events are gone, so it starts empty.
 
 - **Making events:**
@@ -32,6 +34,8 @@ Your events are copied every night at about 3:30 AM to a folder on church, kept 
 
 ## Done
 
+- Decided two-level salience and "who's taking Charlie" (2026-12-18). The plan is in `docs/plans/`.
+- Form reworked after your first try: one line each for start and end, and repeat as a dropdown (2026-12-18).
 - Started Step 7 (2026-12-18): agreed to enter real events in dev, with production taking over that database at Step 9, and chose the form's details (details view first, + New and click-to-create, no drag, the browser's own pickers, "every N" repeats, no "second Tuesday", Chicago with a notice when the device is elsewhere).
 - Asked for upcoming-only today and a theme button, now built (2026-12-18).
 - Asked for a list view (phones open on it) and a per-account 12h/24h clock, now built (2026-12-18).

@@ -8,7 +8,8 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 
 ## Core concepts (the reason the app exists)
 
-- **Salience** (`fyi` / `aware` / `important`, default `aware`): how much the *partner* needs to notice an event. It changes how events *look* only in the partner's view; your own always show in full. `fyi` dims an event but never hides its title [2026-11-14]. `important` events also never get filtered out: they stay when you hide their calendar, even your own [2026-12-18].
+- **Salience** (`fyi` / `important`, default `fyi`): how much the *partner* needs to notice an event. It changes how events *look* only in the partner's view, where FYI is faded and Important is bold with "!"; your own always show in full. Titles always show [2026-11-14]. Hiding a calendar hides only its FYI events [2026-12-18]. *Decided 2026-12-18 and not built yet: the code still has a middle level, `aware` (the default). Build plan: `docs/plans/2026-12-18-salience-and-taking-charlie.md`.*
+- **Who's taking Charlie** (decided 2026-12-18, not built yet): Charlie's events record which of you is taking her (you, your wife, both, or undecided), and that replaces salience there. Yours look full, your wife's alone look faded, and undecided ones are full to both with a "?". It can differ for one occurrence.
 - **Attendance mode** (`committed` / `background`): background events are options ("storytime exists"). They're drawn dashed and lighter, and don't block time or remind. One occurrence can be promoted to committed without touching the series.
 - **Three calendars:** Acacia's, Katie's, and Charlie's. Charlie's is fully shared. Your partner's events are read-only to you [2026-11-14].
 - **Facts are shared; presentation is private.** Event fields are the same for both users. Tags and calendar colors are per-viewer and invisible to the partner [2026-11-14].

@@ -1,6 +1,6 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18. Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (end of the Step 7 build session). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
@@ -26,12 +26,14 @@ The dev stack runs on church:
   - *Liked:* simple and easy to figure out; Plan / Maybe; Charlie as a calendar choice on the form.
   - *Form layout:* "start & end should probably each be on a single line on a phone; in general, less 'endless scroll & buttons' feel and more 'filling out a standardized form' feel." **Done** (her request; DECISIONS row): grouped rows with the label on the left, a fixed header with Cancel / Save (the bottom buttons are gone), All day as a switch, and start and end each on one line down to 360px wide.
   - *Repeat as a dropdown:* **Done.** The browser's own `<select>` (`components/FormFields.tsx`), and the repeat's end is a second one: "Stops: Never / On / After".
-  - *Salience:* she wants a binary FYI (faded) / Important (not faded). She thinks "Aware" only made sense for Charlie's calendar, where the real question is **which parent (or both) is taking Charlie**. **Open; a design conversation is in progress, nothing built yet.** Claude proposed that on Charlie's events the assignment replaces salience: whoever's taking her sees it full, the other sees it faded. It asked her what "Important" should look like, the default, per-occurrence assignment, an "unclaimed" state, and how to migrate existing `aware` rows.
+  - *Salience, and who's taking Charlie (Charlotte, she/her):* she wants a binary FYI (faded) / Important, and on Charlie's events, which parent is taking her. **Decided and approved; not built yet.** The full rules and the build list are in `docs/plans/2026-12-18-salience-and-taking-charlie.md`, with two DECISIONS rows of 2026-12-18. **This is the next thing to build.**
+  - *Pronouns:* Claude wrote "him" for Charlie. Charlie is Charlotte, **she/her**. Fixed in the docs and a test, and noted in CLAUDE.md, DESIGN.md, and memory.
   - *Location autocomplete from a map search:* **later**, "not immediately needed". Ideas: first suggest places already used in your own events (free, private, and most family places repeat); then a free OpenStreetMap geocoder such as Photon. Nominatim's usage policy forbids search-as-you-type. No paid APIs (DESIGN.md, Principles).
 
 ## What Step 7 built
 
 - **Backend:** `GET /api/events/{id}/occurrences/{start}` returns one occurrence wherever an edit moved it, or 404. The lookup (`_find_occurrence`) is shared with the "this" edit path. 97 tests.
+- **Form layout** (after her first try): grouped rows with the label on the left, a fixed Cancel/Save header, and dropdowns (`components/FormFields.tsx`: the browser's own date, time, and select controls). Start and end each fit one line down to 360px.
 - **Screens:**
   - `event/[id]/index.tsx`: details, with Edit, Delete, and Make this one a plan / Back to maybe.
   - `event/[id]/edit.tsx`: the edit form, plus the scope prompt.
@@ -44,15 +46,26 @@ The dev stack runs on church:
 - **Checks** (all passing on the final build):
   - `create.js`, 21 checks: defaults, validation, repeat storage, clicking a slot or the all-day row, keys.
   - `edit.js`, 28 checks: every scope for edit and delete, disabled scopes, promote and back, Katie read-only and her 12h clock, deep links.
-  - `tz.js`, 13 checks: the Pacific notice, all-day dates in Pacific, a phone in dark mode.
+  - `tz.js`, 16 checks: the Pacific notice, all-day dates in Pacific, a phone in dark mode, and start and end on one line at 390px and 360px.
   - No console errors.
 
 ## Next actions, in order
 
-1. **Respond to Acacia's Step 7 reports** as above. Log each one in the feedback list.
-2. **When she says Step 7 is done**, record the check in HUMAN.md and DECISIONS.md, then Step 8 once she gives the go-ahead.
-3. **Step 8:** the tag manager, calendar colors, the tag picker (on the form and the details view), and the 12h/24h switch (`PATCH /api/me` exists). A settings screen is also the natural home for Log out on phones, which is in the "?" guide for now.
-4. **Step 9:** deploy as `svc:cal`. Production **takes over the dev database** (don't seed it fresh). Development gets a new empty database, and `cal-backup` should then dump the production one. Off-box backups still need Acacia's choice of destination (HUMAN.md).
+1. **Build the salience and taking-Charlie change.** Acacia approved it on 2026-12-18 and asked for it to be built in a fresh session. Follow `docs/plans/2026-12-18-salience-and-taking-charlie.md`. It's one step:
+   - the migration, models, display, and tests
+   - the form, the blocks, the list, the details view, and the guide
+   - the check scripts
+
+   The dev database holds real data from here on, so the schema changes go through an Alembic migration. Take a manual `deploy/backup.sh` run first. When done, tell her what to try (HUMAN.md) and log it in the feedback list above.
+2. **Keep responding to her Step 7 reports** (rules at the top). Log each in the feedback list.
+3. **When she says Step 7 is done,** record the check in HUMAN.md and DECISIONS.md, then Step 8 once she gives the go-ahead.
+4. **Step 8:** the tag manager, calendar colors, the tag picker (on the form and the details view), and the 12h/24h switch (`PATCH /api/me` exists). A settings screen is also the natural home for Log out on phones.
+5. **Step 9:** deploy as `svc:cal`. Production **takes over the dev database** (don't seed it fresh). Development gets a new empty database, and `cal-backup` should then dump the production one. Off-box backups still need Acacia's choice of destination.
+
+## Later (raised by Acacia, not scheduled)
+
+- **Location autocomplete** for "Where". Start with places already used in your own events; after that, a free OpenStreetMap search such as Photon. Not Nominatim (its usage policy forbids search-as-you-type), and nothing paid.
+- **Form time pickers show AM/PM on her phone** even though she uses 24h. That's Firefox following the phone's language, not its clock setting. Agreed behavior (follow the device), so left alone; if it bothers her, a typed time field or our own picker would fix it.
 
 ## Known rough edges (not fixed; raise them if Acacia does)
 
