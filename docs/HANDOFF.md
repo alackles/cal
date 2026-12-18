@@ -10,8 +10,10 @@ Phase 1, Steps 0–6 built. Acacia looked at Step 6 on 2026-12-18 ("looks really
 - the legend moved behind a "?" guide, in which the interface says "your wife"
 - a list view, which is the phone default, with a Day · Week · List switch
 - a 12h/24h clock per account
+- the list leaves out today's events once they've ended
+- a theme button at the top right (Match device → Light → Dark)
 
-**Next is Step 7, but wait for her go-ahead.** She expects to give heavier feedback there.
+**Next is Step 7, but wait for her go-ahead.** She plans to start it in a fresh session and expects to give heavier feedback there. Read `docs/plans/2026-11-14-phase-1-backend-and-web.md` (Web app section, Step 7) and the 2026-12-17/18 DECISIONS rows before planning it.
 
 The dev stack runs on church:
 
@@ -28,6 +30,7 @@ The 2026-12 sessions moved the project to `church`, the household's Arch server 
   - Two oddities aren't worth fixing yet: an unknown `calendar_id` returns 403, and an unencoded `+` gives an opaque 422.
 - **Step 4.** 88 tests, then 91 after Step 5. Mutation checks showed the privacy tests really fail when filtering is removed. A live run confirmed Katie's responses never contain Acacia's tags.
 - **Step 5.** Headless Chromium covered login, a wrong password, reload persistence, a bad token, logout, and dark mode.
+- **Step 6 follow-up (upcoming-only and theme).** `upcoming.js` pins the browser clock (`ctx.clock.install`, `timezoneId: 'America/Chicago'`). At 13:30 the ended class is gone, the in-progress dentist and the all-day event stay, and other days are complete. At 23:00 today says "Nothing more today" once Charlie's all-day event is hidden. The theme cycles, survives a reload, and drives the page's `color-scheme`. The "match device" icon is drawn with views, because ◐ rendered badly.
 - **Step 6 follow-up (list view and clock).** `list.js` ran 24 headless checks: a phone opens on the list and a computer on the week, the choice is remembered, ‹ › and t work, hiding applies to the list, the d/w/l keys work, Acacia sees 24h and Katie 12h in both the list and the grid, and on phones Log out is in the guide. Three backend tests cover `PATCH /api/me` (94 total). Every new text pair clears AA (lowest 5.3:1).
 - **Step 6 follow-up (toggles and guide).** `toggles.js` ran 21 headless checks as both users, including dark mode and a phone: hiding keeps important events, the choice survives a reload, the guide opens with `?` and the button and closes with Esc and "Got it", and the arrow keys are inert while it's open. No console errors.
 - **Step 6.** Screenshots of both users, light and dark, the day view, and a 390px phone, with no console errors.
@@ -50,6 +53,8 @@ The 2026-12 sessions moved the project to `church`, the household's Arch server 
 - The ↻ glyph renders oddly in church's headless Chromium (missing fonts). It looks fine on Acacia's machine.
 
 ## How to check the web app (recipe)
+
+- The scripts from these checks lived in the session scratchpad, which doesn't survive. Rewrite them as needed; the patterns are below.
 
 - `cd app && npm run typecheck && npm run export`. The dev API serves the new build at once; no restart needed.
 - **Screenshots:** church has Chromium at `/usr/bin/chromium` but no Playwright. Run `npm i playwright-core` in a scratch folder (not the repo), then `chromium.launch({ executablePath: '/usr/bin/chromium' })`.

@@ -5,6 +5,8 @@ import { useAuth } from '@/lib/auth';
 import { radius, space, type } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
 
+import { ThemeButton } from './ThemeButton';
+
 type Props = {
   title: string;
   onPrev: () => void;
@@ -39,7 +41,12 @@ export function TopBar({ title, onPrev, onNext, onToday, prevLabel, nextLabel, e
   );
   return (
     <View>
-      {narrow && heading}
+      {narrow && (
+        <View style={styles.titleRow}>
+          {heading}
+          <ThemeButton />
+        </View>
+      )}
       <View style={styles.bar}>
         <View style={styles.left}>
           {navBtn('‹', prevLabel, onPrev)}
@@ -58,6 +65,7 @@ export function TopBar({ title, onPrev, onNext, onToday, prevLabel, nextLabel, e
               </Pressable>
             </>
           )}
+          {!narrow && <ThemeButton />}
         </View>
       </View>
     </View>
@@ -86,7 +94,8 @@ const styles = StyleSheet.create({
   },
   btnText: { fontSize: type.body, fontWeight: '600' },
   title: { fontSize: type.heading, fontWeight: '700', marginLeft: space(2), flexShrink: 1 },
-  titleNarrow: { marginLeft: 0, marginBottom: space(3) },
+  titleNarrow: { marginLeft: 0, flex: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginBottom: space(3) },
   who: { fontSize: type.body },
   logout: { minHeight: 40, justifyContent: 'center' },
 });

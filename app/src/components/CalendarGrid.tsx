@@ -3,11 +3,12 @@
  * 24-hour grid with events placed by time. The week view passes 7 days; the
  * day view passes 1.
  */
-import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useMemo, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { sameDay } from '@/lib/dates';
 import { useFmt } from '@/lib/useFmt';
+import { useNow } from '@/lib/useNow';
 import { placeTimed, splitDay } from '@/lib/layout';
 import type { Calendar, CalendarId, Occurrence } from '@/lib/types';
 import { space, type } from '@/theme/tokens';
@@ -151,16 +152,6 @@ export function CalendarGrid({ days, occurrences, calendars, colors, variant, on
       </ScrollView>
     </View>
   );
-}
-
-/** The current time, updated every minute (for the now line and "today"). */
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
 }
 
 const styles = StyleSheet.create({

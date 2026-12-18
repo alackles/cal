@@ -17,13 +17,23 @@ export type AgendaItem = {
   dayOf?: [number, number];
 };
 
-export type AgendaDay = { day: Date; items: AgendaItem[] };
+export type AgendaDay = {
+  day: Date;
+  items: AgendaItem[];
+  /** How many of today's events already ended and were left out. */
+  ended: number;
+};
 
 const DAY_MS = 86_400_000;
 /** Whole calendar days between two local midnights (rounding absorbs DST's hour). */
 const dayDiff = (a: Date, b: Date) => Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / DAY_MS);
 
-export function agenda(occs: Occurrence[], from: Date, count: number): AgendaDay[] {
+/**
+ * Today shows only what's still ahead: timed events that have already ended
+ * are left out (and counted). All-day events stay all day. Other days, past
+ * ones included, are complete.
+ */
+export function agenda(occs: Occurrence[], from: Date, count: number, now: Date = new Date()): AgendaDay[] {
   return days(from, count).map((day) => {
     const lo = day.getTime();
     const hi = addDays(day, 1).getTime();
@@ -42,6 +52,12 @@ export function agenda(occs: Occurrence[], from: Date, count: number): AgendaDay
       }
       return it;
     };
-    return { day, items: [...allDay.sort(byStart), ...timed.sort(byStart)].map(item) };
+    const isToday = lo <= now.getTime() && now.getTime() < hi;
+    const ahead = isToday ? timed.filter((o) => Date.parse(o.end) > now.getTime()) : timed;
+    return {
+      day,
+      items: [...allDay.sort(byStart), ...ahead.sort(byStart)].map(item),
+      ended: timed.length - ahead.length,
+    };
   });
 }

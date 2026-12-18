@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/lib/auth';
-import { usePalette } from '@/theme/useTheme';
+import { useIsDark, usePalette } from '@/theme/useTheme';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
@@ -23,6 +24,11 @@ export default function RootLayout() {
 function Routes() {
   const auth = useAuth();
   const p = usePalette();
+  const isDark = useIsDark();
+  // Browser-drawn parts (scrollbars, the page behind the app) follow the app's theme, not just the device's.
+  useEffect(() => {
+    if (Platform.OS === 'web') document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+  }, [isDark]);
   if (auth.status === 'loading') {
     return (
       <View style={{ flex: 1, backgroundColor: p.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -33,7 +39,7 @@ function Routes() {
   const signedIn = auth.status === 'signedIn';
   return (
     <>
-      <StatusBar style="auto" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg } }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" options={{ title: 'cal' }} />

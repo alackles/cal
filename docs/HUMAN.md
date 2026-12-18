@@ -16,6 +16,8 @@ Meanwhile, these are live at `https://cal-dev.<tailnet>.ts.net/`:
 - The "?" guide (also the `?` key) where the key used to be. On a phone, Log out is in there now.
 - The **list view**: a phone opens on it. Day · Week · List at the top switches views (keys `d`, `w`, `l`), and the device remembers whether you last picked Week or List.
 - **24-hour times** on your account. Katie's stays 12-hour. Step 8 adds a switch for it.
+- The list leaves out today's events once they've ended.
+- The theme button at the top right: match device → light → dark, remembered per device.
 
 ## To do
 
@@ -23,6 +25,7 @@ Meanwhile, these are live at `https://cal-dev.<tailnet>.ts.net/`:
 
 ## Done
 
+- Asked for upcoming-only today and a theme button, now built (2026-12-18).
 - Asked for a list view (phones open on it) and a per-account 12h/24h clock, now built (2026-12-18).
 - Phase 1, Step 6 look: "looks really good at a current pass"; asked for calendar toggles and a hidden key, now built (2026-12-18).
 - Phase 1, Steps 4–6 built by Claude straight through, at your request (2026-12-17).

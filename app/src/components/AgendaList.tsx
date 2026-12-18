@@ -11,6 +11,7 @@ import { agenda, type AgendaItem } from '@/lib/agenda';
 import { addDays, duration, sameDay } from '@/lib/dates';
 import type { Calendar, CalendarId, Occurrence } from '@/lib/types';
 import { useFmt } from '@/lib/useFmt';
+import { useNow } from '@/lib/useNow';
 import { mix } from '@/theme/color';
 import { radius, space, type } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
@@ -27,7 +28,8 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay }: 
   const p = usePalette();
   const fmt = useFmt();
   const names = Object.fromEntries(calendars.map((c) => [c.id, c.name]));
-  const today = new Date();
+  const now = useNow();
+  const today = now;
 
   const heading = (day: Date) => {
     const rel = sameDay(day, today) ? 'Today' : sameDay(day, addDays(today, 1)) ? 'Tomorrow' : null;
@@ -112,7 +114,7 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay }: 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollBody}>
       <View style={[styles.card, { backgroundColor: p.surface, borderColor: p.line }]}>
-        {agenda(occurrences, days[0], days.length).map(({ day, items }, i) => {
+        {agenda(occurrences, days[0], days.length, now).map(({ day, items, ended }, i) => {
           const isToday = sameDay(day, today);
           return (
             <View key={day.getTime()}>
@@ -126,7 +128,9 @@ export function AgendaList({ days, occurrences, calendars, colors, onOpenDay }: 
               {items.length ? (
                 items.map((it) => row(it, day))
               ) : (
-                <Text style={[styles.empty, { color: p.inkMuted }]}>Nothing planned</Text>
+                <Text style={[styles.empty, { color: p.inkMuted }]}>
+                  {ended ? 'Nothing more today' : 'Nothing planned'}
+                </Text>
               )}
             </View>
           );
