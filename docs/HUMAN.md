@@ -8,7 +8,14 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**Coming next (fresh session):** FYI / Important replaces the three salience levels, with FYI as the default, and Charlie's events get "Taking Charlie: Me / Katie" checkboxes (neither = undecided, shown with a "?"). Until that lands, events you enter use the old buttons; they'll carry over (Aware becomes FYI).
+**New: FYI / Important, and who's taking Charlie.** Try this when you have a minute (reload the page first):
+
+- **A new event of yours** starts as **FYI**, and "For your wife" offers only FYI and Important. Aware is gone.
+- **A new event on Charlie's calendar** shows **Taking Charlie: Me / Katie** instead. Leave both unchecked and it shows to both of you with a **"?"**. Check one or both to say who's taking her.
+- **Sign in as Katie** to see the other side: an event only you're taking her to looks faded to Katie, and one nobody's taking her to has the "?" for her too.
+- **One week different:** on a repeating Charlie event, edit one occurrence, change who's taking her, Save, and pick **This one**.
+- **Hiding Charlie** now hides only the events your wife is taking her to. Yours and the undecided ones stay. Hiding your own calendar still keeps your Important events.
+- The **"?" guide** has the new wording.
 
 **Step 7 is ready: enter your real calendar** at `https://cal-dev.<tailnet>.ts.net/`. The made-up events are gone, so it starts empty.
 
@@ -34,6 +41,7 @@ Your events are copied every night at about 3:30 AM to a folder on church, kept 
 
 ## Done
 
+- Agreed to the corrected hide rule (Important stays on your own and Katie's calendars; on Charlie's, yours and undecided stay), and the salience / taking-Charlie change was built (2026-12-18).
 - Decided two-level salience and "who's taking Charlie" (2026-12-18). The plan is in `docs/plans/`.
 - Form reworked after your first try: one line each for start and end, and repeat as a dropdown (2026-12-18).
 - Started Step 7 (2026-12-18): agreed to enter real events in dev, with production taking over that database at Step 9, and chose the form's details (details view first, + New and click-to-create, no drag, the browser's own pickers, "every N" repeats, no "second Tuesday", Chicago with a notice when the device is elsewhere).

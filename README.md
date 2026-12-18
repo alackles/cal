@@ -18,7 +18,8 @@ One of us also has a work Outlook calendar that has to stay accurate so colleagu
 
 | Concept | What it means |
 | --- | --- |
-| **Salience** (`fyi` / `aware` / `important`) | How much your *partner* needs to notice an event. It controls how the event looks on their calendar, whether it shows on their widget, and whether they get a reminder. |
+| **Salience** (`fyi` / `important`) | How much your *partner* needs to notice an event. It controls how the event looks on their calendar, whether it shows on their widget, and whether they get a reminder. |
+| **Who's taking Charlie** | On Charlie's events, which of you is taking her: you, your wife, both, or nobody yet (shown with a "?"). It sets how the event looks to each of you, in place of salience. |
 | **Attendance mode** (`committed` / `background`) | Background events show up as dashed, lighter "maybe" blocks. You can promote a single occurrence ("we're going this week") without changing the whole series. |
 | **Three calendars** | One each for Acacia, Katie, and Charlie. Charlie's is fully shared. |
 | **Outlook bridge** | Work events come in read-only, from Outlook's published calendar link. Nothing is pushed back to Outlook. |

@@ -1,10 +1,10 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (end of the Step 7 build session). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (after building two-level salience and who's taking Charlie). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-Phase 1, Steps 0–7 built. **Step 7 is in its feedback stretch:** Acacia is entering the household's real calendar at `svc:cal-dev`, signing in as Katie to enter Katie's events, and bringing issues to Claude as she hits them. The rules for this stretch (DECISIONS.md, 2026-12-18):
+Phase 1, Steps 0–7 built, plus two-level salience and who's taking Charlie (built 2026-12-18, waiting on Acacia's check). **Step 7 is in its feedback stretch:** Acacia is entering the household's real calendar at `svc:cal-dev`, signing in as Katie to enter Katie's events, and bringing issues to Claude as she hits them. The rules for this stretch (DECISIONS.md, 2026-12-18):
 
 - **Bugs** (it does something other than what was agreed): fix them straight away and tell her.
 - **Changes to agreed behavior:** bring them to her as a question; they get a DECISIONS row.
@@ -26,7 +26,7 @@ The dev stack runs on church:
   - *Liked:* simple and easy to figure out; Plan / Maybe; Charlie as a calendar choice on the form.
   - *Form layout:* "start & end should probably each be on a single line on a phone; in general, less 'endless scroll & buttons' feel and more 'filling out a standardized form' feel." **Done** (her request; DECISIONS row): grouped rows with the label on the left, a fixed header with Cancel / Save (the bottom buttons are gone), All day as a switch, and start and end each on one line down to 360px wide.
   - *Repeat as a dropdown:* **Done.** The browser's own `<select>` (`components/FormFields.tsx`), and the repeat's end is a second one: "Stops: Never / On / After".
-  - *Salience, and who's taking Charlie (Charlotte, she/her):* she wants a binary FYI (faded) / Important, and on Charlie's events, which parent is taking her. **Decided and approved; not built yet.** The full rules and the build list are in `docs/plans/2026-12-18-salience-and-taking-charlie.md`, with two DECISIONS rows of 2026-12-18. **This is the next thing to build.**
+  - *Salience, and who's taking Charlie (Charlotte, she/her):* she wants a binary FYI (faded) / Important, and on Charlie's events, which parent is taking her. **Built 2026-12-18** per `docs/plans/2026-12-18-salience-and-taking-charlie.md`; waiting on her check (HUMAN.md says what to try). One divergence: the plan's hide rule would have hidden your own Important events, so it was built as "own and wife's: Important stays; Charlie's: yours and undecided stay", with her agreement (DECISIONS row).
   - *Pronouns:* Claude wrote "him" for Charlie. Charlie is Charlotte, **she/her**. Fixed in the docs and a test, and noted in CLAUDE.md, DESIGN.md, and memory.
   - *Location autocomplete from a map search:* **later**, "not immediately needed". Ideas: first suggest places already used in your own events (free, private, and most family places repeat); then a free OpenStreetMap geocoder such as Photon. Nominatim's usage policy forbids search-as-you-type. No paid APIs (DESIGN.md, Principles).
 
@@ -49,14 +49,15 @@ The dev stack runs on church:
   - `tz.js`, 16 checks: the Pacific notice, all-day dates in Pacific, a phone in dark mode, and start and end on one line at 390px and 360px.
   - No console errors.
 
+## What the salience and taking-Charlie change built
+
+- **Backend:** migration `b3d1f0a7c2e4` (applied to dev; a pre-migration dump is `~/.local/share/cal-backups/cal-2026-12-18-pre-salience.dump`). `Salience` is `fyi | important`. `events.takers int[]` (empty = undecided) and nullable `event_exceptions.takers` (an override; `[]` means "nobody, this time"). `display.treatment` adds `undecided` and takes Charlie's looks from takers. `routes/events.py` validates takers against the users table and clears them off Charlie's calendar (`_drop_takers_off_charlie`). 112 tests.
+- **Frontend:** `lib/household.ts` (your wife from the calendars list; the "who's taking her" wording). The form swaps "For your wife: FYI / Important" for "Taking Charlie: Me / <wife>" checkboxes on Charlie's calendar, and sends only the setting the calendar shows. `Undecided` (the "?" badge) lives in `EventBlock.tsx` and is reused by the list and the guide. `lib/hidden.ts` has the new hide rule.
+- **Checks:** a new `charlie.js` (32 checks), and the 65 older ones still pass.
+
 ## Next actions, in order
 
-1. **Build the salience and taking-Charlie change.** Acacia approved it on 2026-12-18 and asked for it to be built in a fresh session. Follow `docs/plans/2026-12-18-salience-and-taking-charlie.md`. It's one step:
-   - the migration, models, display, and tests
-   - the form, the blocks, the list, the details view, and the guide
-   - the check scripts
-
-   The dev database holds real data from here on, so the schema changes go through an Alembic migration. Take a manual `deploy/backup.sh` run first. When done, tell her what to try (HUMAN.md) and log it in the feedback list above.
+1. **Wait for Acacia's check of the salience change** (HUMAN.md, "Try this"). Log what she says in the feedback list.
 2. **Keep responding to her Step 7 reports** (rules at the top). Log each in the feedback list.
 3. **When she says Step 7 is done,** record the check in HUMAN.md and DECISIONS.md, then Step 8 once she gives the go-ahead.
 4. **Step 8:** the tag manager, calendar colors, the tag picker (on the form and the details view), and the 12h/24h switch (`PATCH /api/me` exists). A settings screen is also the natural home for Log out on phones.
@@ -75,6 +76,8 @@ The dev stack runs on church:
 - The ↻ glyph renders oddly in church's headless Chromium (missing fonts); fine on real devices.
 - The details view is plain on a wide screen (a single column with empty space around it).
 - No drag-to-create or drag-to-move (skipped by decision, 2026-12-18).
+- On a 390px phone, the toggle row (Me, Katie, Charlie, + New, ?) overflows and clips the "?" button. Older than the salience change; noticed in its screenshots.
+- Takers are user ids, and the wording assumes exactly two users (`lib/household.ts`). Fine by the working agreement.
 - A form opened from an occurrence that an edit moved: choosing "All" shifts the series by how far *this* occurrence moved, not by its original slot. Rare; left alone.
 
 ## How to check the web app (recipe)
@@ -83,7 +86,7 @@ The dev stack runs on church:
 - **The browser checks live in `~/.cache/cal-check`** (outside the repo). They never touch the real database:
   - `seed.py` empties `cal_test`, adds both users (Acacia on 24h), and writes `tokens.json` (mode 600; never print it).
   - `serve.py` runs a throwaway API on 127.0.0.1:8001 against `cal_test`. Start it in the background, from `backend/` with `PYTHONPATH=.`.
-  - `create.js`, `edit.js`, `tz.js`. Reseed before each (`edit.js` and `tz.js` assume a fresh database).
+  - `create.js` (21), `edit.js` (28), `tz.js` (16), `charlie.js` (32). Reseed before each (all but `create.js` assume a fresh database). `shot-charlie.js` seeds a week of Charlie events and writes screenshots to `shots/`.
   - Stop the server before running pytest, which truncates `cal_test` too.
 - Playwright: `playwright-core` is installed in that folder, with `/usr/bin/chromium`. `lib.js` pins the clock (`2026-12-18 10:00` Chicago by default) and the time zone per page.
 - RN-web text inputs stop keydown from bubbling. Page-level keys that must work while typing need a capture-phase listener (see `EventForm`).
