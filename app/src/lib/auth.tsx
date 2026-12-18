@@ -16,6 +16,8 @@ type AuthState =
 type Auth = AuthState & {
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** After changing your own account (PATCH /me), with what the server returned. */
+  setMe: (me: Me) => void;
 };
 
 const AuthContext = createContext<Auth | null>(null);
@@ -52,7 +54,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: 'signedIn', me: await api<Me>('/me') });
   }, []);
 
-  return <AuthContext.Provider value={{ ...state, login, logout }}>{children}</AuthContext.Provider>;
+  const setMe = useCallback((me: Me) => setState({ status: 'signedIn', me }), []);
+
+  return <AuthContext.Provider value={{ ...state, login, logout, setMe }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): Auth {

@@ -28,6 +28,11 @@ export type FormState = {
   attendance: Attendance;
   location: string;
   description: string;
+  /**
+   * Your own tag for the whole series (private to you). Not part of `changes`:
+   * it's saved by its own request, never asks This one / Following / All.
+   */
+  tag_id: number | null;
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -57,6 +62,7 @@ export function blankForm(start: Date, allDay: boolean, calendar: CalendarId): F
     attendance: 'committed',
     location: '',
     description: '',
+    tag_id: null,
   };
 }
 
@@ -80,6 +86,7 @@ export function formFrom(occ: Occurrence, series: EventOut): FormState {
     attendance: occ.attendance_mode,
     location: occ.location ?? '',
     description: occ.description ?? '',
+    tag_id: occ.display.tag_id,
   };
 }
 

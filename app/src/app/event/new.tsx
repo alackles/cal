@@ -9,8 +9,9 @@ import { ActivityIndicator, View } from 'react-native';
 import { EventForm } from '@/components/EventForm';
 import { useAuth } from '@/lib/auth';
 import { parseYMD } from '@/lib/dates';
-import { useBackToCalendar, useEventMutation } from '@/lib/eventActions';
-import { blankForm, createBody } from '@/lib/eventForm';
+import { send, tagRequest, useBackToCalendar, useEventMutation } from '@/lib/eventActions';
+import { blankForm, createBody, type FormState } from '@/lib/eventForm';
+import type { EventOut } from '@/lib/types';
 import { useCalendarColors, useCalendars } from '@/lib/queries';
 import { usePalette } from '@/theme/useTheme';
 
@@ -55,7 +56,15 @@ export default function NewEvent() {
       saving={save.isPending}
       error={save.error?.message ?? null}
       onCancel={backToCalendar}
-      onSave={(f) => save.mutate({ method: 'POST', path: '/events', body: createBody(f) }, { onSuccess: backToCalendar })}
+      onSave={(f: FormState) =>
+        save.mutate(
+          async () => {
+            const ev = (await send({ method: 'POST', path: '/events', body: createBody(f) })) as EventOut;
+            if (f.tag_id !== null) await send(tagRequest(ev.id, f.tag_id));
+          },
+          { onSuccess: backToCalendar },
+        )
+      }
     />
   );
 }

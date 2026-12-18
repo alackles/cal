@@ -24,6 +24,7 @@ import { usePalette } from '@/theme/useTheme';
 
 import { DateTimeField, SelectField } from './FormFields';
 import { Segmented } from './Segmented';
+import { TagPicker } from './TagPicker';
 import { TzNotice } from './TzNotice';
 
 type Props = {
@@ -62,6 +63,7 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
   const wife = wifeOf(useCalendars().data, myId);
   const [f, setF] = useState(initial);
   const [tried, setTried] = useState(false);
+  const [tagDialog, setTagDialog] = useState(false);
   const set = (patch: Partial<FormState>) => setF((old) => ({ ...old, ...patch }));
   const wrong = problem(f);
 
@@ -72,7 +74,7 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
 
   // Capture phase: text inputs stop key events from bubbling. Paused while a dialog is up.
   const keys = useRef({ save, onCancel, paused });
-  keys.current = { save, onCancel, paused };
+  keys.current = { save, onCancel, paused: paused || tagDialog };
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const onKey = (e: KeyboardEvent) => {
@@ -327,6 +329,9 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
           {f.attendance === 'background' && (
             <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>{MAYBE_HELP}</Text>
           )}
+          <Row label="Tag" sep={sep}>
+            <TagPicker value={f.tag_id} onChange={(tag_id) => set({ tag_id })} onDialog={setTagDialog} />
+          </Row>
         </View>
 
         <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>

@@ -1,7 +1,7 @@
 /** Shared shell for the week, day, and list screens: data, states, layout. */
 import { router } from 'expo-router';
 import { type ComponentProps, useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { addDays, sameDay, ymd } from '@/lib/dates';
 import { isShown, useHiddenCalendars } from '@/lib/hidden';
@@ -46,6 +46,8 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
   const error = events.error ?? calendars.error ?? colors.error;
   const ready = events.data && calendars.data && colors.data;
   const [hidden, toggle] = useHiddenCalendars();
+  // Same breakpoint as TopBar: on a phone the guide moves up to the title row, and + New shrinks to +.
+  const narrow = useWindowDimensions().width < 640;
   const shown = useMemo(() => events.data?.filter((o) => isShown(o, hidden)), [events.data, hidden]);
 
   // + New starts on today if it's on screen, else the first day shown; the time defaults to the next hour.
@@ -73,8 +75,8 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
           <View />
         )}
         <View style={styles.controlsRight}>
-          <Button label="+ New" onPress={create} accessibilityLabel="New event" />
-          <Guide />
+          <Button label={narrow ? '+' : '+ New'} onPress={create} accessibilityLabel="New event" />
+          {!narrow && <Guide />}
         </View>
       </View>
       {error ? (

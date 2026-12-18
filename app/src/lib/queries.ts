@@ -2,7 +2,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { api } from './api';
-import type { Calendar, CalendarId, EventOut, Occurrence } from './types';
+import type { Calendar, CalendarId, EventOut, Occurrence, Tag } from './types';
 import { anchorAllDay } from './zones';
 
 export function useOccurrences(start: Date, end: Date) {
@@ -24,6 +24,15 @@ export function useCalendarColors() {
   return useQuery({
     queryKey: ['calendar-colors'],
     queryFn: () => api<Record<CalendarId, string>>('/me/calendar-colors'),
+  });
+}
+
+/** Your tags (private to you), alphabetical. */
+export function useTags() {
+  return useQuery({
+    queryKey: ['tags'],
+    queryFn: async () =>
+      (await api<Tag[]>('/tags')).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
   });
 }
 

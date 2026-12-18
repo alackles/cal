@@ -10,10 +10,11 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 
 import { Button } from '@/components/Button';
 import { ChoiceDialog, type Choice } from '@/components/ChoiceDialog';
+import { TagPicker } from '@/components/TagPicker';
 import { useAuth } from '@/lib/auth';
 import { addDays, sameDay } from '@/lib/dates';
 import { takingCharlie, wifeOf } from '@/lib/household';
-import { back, useBackToCalendar, useEventMutation, type Request } from '@/lib/eventActions';
+import { back, tagRequest, useBackToCalendar, useEventMutation, type Request } from '@/lib/eventActions';
 import { useCalendarColors, useCalendars, useEvent, useOccurrence, utc } from '@/lib/queries';
 import { describeRepeat, parseRule } from '@/lib/repeat';
 import type { Occurrence } from '@/lib/types';
@@ -147,6 +148,11 @@ export default function EventDetails() {
           )}
         </View>
       )}
+      {/* Your own tag, on anyone's event: it only changes your view, and covers the whole series. */}
+      <View style={styles.tagRow}>
+        <Text style={[styles.text, { color: p.ink }]}>Your tag</Text>
+        <TagPicker value={o.display.tag_id} onChange={(t) => change.mutate(tagRequest(ev.id, t))} />
+      </View>
       {readOnly && <Text style={[styles.text, { color: p.inkMuted, fontStyle: 'italic' }]}>{readOnly}</Text>}
 
       {change.error && (
@@ -216,5 +222,6 @@ const styles = StyleSheet.create({
   text: { fontSize: type.body + 1, lineHeight: 21 },
   notes: { fontSize: type.body + 1, lineHeight: 21, borderLeftWidth: 3, paddingLeft: space(3) },
   facts: { gap: space(1) },
+  tagRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), flexWrap: 'wrap' },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginTop: space(3) },
 });

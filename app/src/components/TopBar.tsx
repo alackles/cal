@@ -1,11 +1,11 @@
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { useAuth } from '@/lib/auth';
 import { radius, space, type } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
 
-import { ThemeButton } from './ThemeButton';
+import { Guide } from './Guide';
+import { SettingsButton } from './SettingsButton';
 
 type Props = {
   title: string;
@@ -19,7 +19,6 @@ type Props = {
 
 export function TopBar({ title, onPrev, onNext, onToday, prevLabel, nextLabel, extra }: Props) {
   const p = usePalette();
-  const auth = useAuth();
   // On a phone the title gets its own row above the buttons.
   const narrow = useWindowDimensions().width < 640;
   const navBtn = (label: string, a11y: string, onPress: () => void) => (
@@ -44,7 +43,9 @@ export function TopBar({ title, onPrev, onNext, onToday, prevLabel, nextLabel, e
       {narrow && (
         <View style={styles.titleRow}>
           {heading}
-          <ThemeButton />
+          {/* On a phone the guide sits up here, so the row of calendars below fits (CalendarScreen). */}
+          <Guide />
+          <SettingsButton />
         </View>
       )}
       <View style={styles.bar}>
@@ -56,16 +57,7 @@ export function TopBar({ title, onPrev, onNext, onToday, prevLabel, nextLabel, e
         </View>
         <View style={styles.right}>
           {extra}
-          {/* On a phone there's no room; Log out lives in the "?" guide there. */}
-          {auth.status === 'signedIn' && !narrow && (
-            <>
-              <Text style={[styles.who, { color: p.inkMuted }]}>{auth.me.name}</Text>
-              <Pressable accessibilityRole="button" onPress={auth.logout} style={styles.logout}>
-                <Text style={[styles.who, { color: p.accent }]}>Log out</Text>
-              </Pressable>
-            </>
-          )}
-          {!narrow && <ThemeButton />}
+          {!narrow && <SettingsButton />}
         </View>
       </View>
     </View>
@@ -95,7 +87,5 @@ const styles = StyleSheet.create({
   btnText: { fontSize: type.body, fontWeight: '600' },
   title: { fontSize: type.heading, fontWeight: '700', marginLeft: space(2), flexShrink: 1 },
   titleNarrow: { marginLeft: 0, flex: 1 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginBottom: space(3) },
-  who: { fontSize: type.body },
-  logout: { minHeight: 40, justifyContent: 'center' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space(2), marginBottom: space(3) },
 });

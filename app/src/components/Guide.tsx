@@ -5,7 +5,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { useAuth } from '@/lib/auth';
 import { useKeys } from '@/lib/useKeys';
 import { radius, space, type } from '@/theme/tokens';
 import { usePalette } from '@/theme/useTheme';
@@ -15,7 +14,6 @@ import { Undecided } from './EventBlock';
 export function Guide() {
   const p = usePalette();
   const [open, setOpen] = useState(false);
-  const auth = useAuth();
   const { width } = useWindowDimensions();
   const hasKeys = Platform.OS === 'web' && width >= 640; // phones: no keyboard
   useKeys({ '?': () => setOpen(true) });
@@ -96,7 +94,7 @@ export function Guide() {
               {row(
                 null,
                 'Color',
-                'is yours to choose: each calendar has a color, and your own tags recolor the events you file in them. Your wife never sees your colors or tags.',
+                'is yours to choose in Settings (⚙): each calendar has a color, and your own tags recolor the events you file in them. Your wife never sees your colors or tags.',
               )}
               {row(null, 'Outlook', 'means it comes from Acacia’s work calendar and can only be changed there.')}
               {row(null, '↻', 'repeats.')}
@@ -119,16 +117,6 @@ export function Guide() {
               )}
             </ScrollView>
             <View style={styles.footer}>
-              {auth.status === 'signedIn' ? (
-                <Text style={[styles.text, { color: p.inkMuted }]}>
-                  {auth.me.name} ·{' '}
-                  <Text accessibilityRole="button" onPress={auth.logout} style={{ color: p.accent, fontWeight: '600' }}>
-                    Log out
-                  </Text>
-                </Text>
-              ) : (
-                <View />
-              )}
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setOpen(false)}
@@ -147,7 +135,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     gap: space(3),
     padding: space(4),
     paddingTop: space(2),

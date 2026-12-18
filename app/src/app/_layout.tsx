@@ -48,6 +48,7 @@ function Routes() {
           <Stack.Screen name="event/new" options={{ title: 'New event · cal' }} />
           <Stack.Screen name="event/[id]/index" options={{ title: 'Event · cal' }} />
           <Stack.Screen name="event/[id]/edit" options={{ title: 'Edit event · cal' }} />
+          <Stack.Screen name="settings" options={{ title: 'Settings · cal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ title: 'Log in · cal' }} />

@@ -5,18 +5,41 @@ import { useCallback } from 'react';
 
 import { api } from './api';
 
-export type Request = { method: 'POST' | 'PATCH' | 'DELETE'; path: string; body?: unknown; query?: Record<string, string> };
+export type Request = { method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; path: string; body?: unknown; query?: Record<string, string> };
 
 const EVENT_KEYS = new Set(['events', 'event', 'occurrence']);
+/** Anything drawn with your colors or tags: changing those refetches these too. */
+const LOOK_KEYS = new Set([...EVENT_KEYS, 'tags', 'calendar-colors']);
 
-/** Any change to events: send it, then refetch everything event-shaped. */
+export const send = (r: Request) => api<unknown>(r.path, { method: r.method, json: r.body, query: r.query });
+
+/**
+ * Any change to events: send it (or run a few requests in order), then
+ * refetch everything event-shaped.
+ */
 export function useEventMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (r: Request) => api<unknown>(r.path, { method: r.method, json: r.body, query: r.query }),
+    mutationFn: (r: Request | (() => Promise<unknown>)) => (typeof r === 'function' ? r() : send(r)),
     onSuccess: () => qc.invalidateQueries({ predicate: (q) => EVENT_KEYS.has(String(q.queryKey[0])) }),
   });
 }
+
+/** Changes to your tags and calendar colors: refetch them and everything they color. */
+export function useLookMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (r: Request | (() => Promise<unknown>)) => (typeof r === 'function' ? r() : send(r)),
+    onSuccess: () => qc.invalidateQueries({ predicate: (q) => LOOK_KEYS.has(String(q.queryKey[0])) }),
+  });
+}
+
+/** File an event (the whole series) under one of your tags, or none. */
+export const tagRequest = (eventId: string, tagId: number | null): Request => ({
+  method: 'PUT',
+  path: `/events/${eventId}/tag`,
+  body: { tag_id: tagId },
+});
 
 /**
  * Pop the event screens (details, form) off the stack, back to whichever

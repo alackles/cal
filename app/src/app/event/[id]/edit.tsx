@@ -9,7 +9,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { ChoiceDialog, type Choice } from '@/components/ChoiceDialog';
 import { EventForm } from '@/components/EventForm';
-import { back, useBackToCalendar, useEventMutation } from '@/lib/eventActions';
+import { back, send, tagRequest, useBackToCalendar, useEventMutation } from '@/lib/eventActions';
 import { changes, editRequest, formFrom, type FormState, type Scope } from '@/lib/eventForm';
 import { useCalendarColors, useCalendars, useEvent, useOccurrence } from '@/lib/queries';
 import { space, type } from '@/theme/tokens';
@@ -52,13 +52,23 @@ export default function EditEvent() {
 
   const o = occ.data;
   const ev = series.data;
-  const send = (f: FormState, scope: Scope) =>
-    save.mutate(editRequest(initial, f, o, ev, scope), { onSuccess: backToCalendar });
+  // The tag goes first and covers the whole series, so a "following" split copies it to the new half.
+  const retag = async (f: FormState) => {
+    if (f.tag_id !== initial.tag_id) await send(tagRequest(ev.id, f.tag_id));
+  };
+  const commit = (f: FormState, scope: Scope | null) =>
+    save.mutate(
+      async () => {
+        await retag(f);
+        if (scope) await send(editRequest(initial, f, o, ev, scope));
+      },
+      { onSuccess: backToCalendar },
+    );
 
   const onSave = (f: FormState) => {
     const c = changes(initial, f);
-    if (!c.any) return back();
-    if (!ev.recurrence_rule) return send(f, 'all');
+    if (!c.any) return f.tag_id !== initial.tag_id ? commit(f, null) : back();
+    if (!ev.recurrence_rule) return commit(f, 'all');
     setAsking(f);
   };
 
@@ -68,14 +78,14 @@ export default function EditEvent() {
     ? [
         {
           label: 'This one',
-          onPress: () => send(asking, 'this'),
+          onPress: () => commit(asking, 'this'),
           disabled: c?.seriesOnly,
           note: c?.seriesOnly ? 'A new calendar or repeat applies to a run of them, not just one.' : undefined,
         },
-        { label: 'This and following', onPress: () => send(asking, 'following') },
+        { label: 'This and following', onPress: () => commit(asking, 'following') },
         {
           label: 'All of them',
-          onPress: () => send(asking, 'all'),
+          onPress: () => commit(asking, 'all'),
           disabled: stopsRepeating,
           note: stopsRepeating ? 'That would leave only the very first one. Use This and following.' : undefined,
         },
