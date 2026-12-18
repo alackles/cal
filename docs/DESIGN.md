@@ -50,6 +50,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
   - Events [2026-12-18]: clicking one opens `/event/[id]?at=` (details, with Edit, Delete, and making a maybe a plan); `/event/new` and `/event/[id]/edit` share `components/EventForm.tsx`. `lib/eventForm.ts` turns the form into API calls, including which edit scope; `lib/repeat.ts` maps the repeat picker to and from RRULEs. Saving or deleting a repeating event asks This one / This and following / All.
   - Times follow each account's own clock (12h or 24h, `users.clock`), through `useFmt()` [2026-12-18]. The form's date and time pickers are the browser's own, so they follow the device's format instead.
   - Timed events are drawn in the device's zone; a notice shows when that isn't Chicago. All-day events keep their own dates anywhere (`lib/zones.ts`) [2026-12-18].
+  - Settings (`/settings`, the gear top right) [2026-12-18]: calendar colors and tags, both from a fixed set of swatches (`theme/swatches.ts`); the account's 12h/24h clock; this device's theme; Log out. Tags are picked on the event form and the details view (`components/TagPicker.tsx`, with "New tag…" in place); a tag change saves on its own, before any other edit.
   - Per-device view settings, all in localStorage: hidden calendars, Week or List as the opening view, and the theme (match device, light, dark) [2026-12-18]. Today's section of the list leaves out events that have ended [2026-12-18]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
 - **Database:** Postgres 18 on church, in the `hub` account's own cluster: one user service (`postgres.service`, its unit tracked in the hub repo) shared by hub apps. cal has its own `cal` role and database. TCP on 127.0.0.1 only, with password auth, because other accounts share the box. No Docker [2026-12-15].
 
@@ -63,4 +64,4 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 
 ## Where things stand
 
-Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 and 2026-12-18 rows. Steps 0–7 are built; Acacia is entering the household's real events in dev and reporting issues. See HANDOFF.md for the current step and next action.
+Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 and 2026-12-18 rows. Steps 0–8 are built (Step 7 checked 2026-12-18; Step 8 waiting on Acacia's check). The dev database holds the household's real events. See HANDOFF.md for the current step and next action.

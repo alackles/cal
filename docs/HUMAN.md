@@ -8,39 +8,28 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**New: FYI / Important, and who's taking Charlie.** Try this when you have a minute (reload the page first):
+**Step 8 is ready: settings and tags.** Reload the page, then try:
 
-- **A new event of yours** starts as **FYI**, and "For your wife" offers only FYI and Important. Aware is gone.
-- **A new event on Charlie's calendar** shows **Taking Charlie: Me / Katie** instead. Leave both unchecked and it shows to both of you with a **"?"**. Check one or both to say who's taking her.
-- **Sign in as Katie** to see the other side: an event only you're taking her to looks faded to Katie, and one nobody's taking her to has the "?" for her too.
-- **One week different:** on a repeating Charlie event, edit one occurrence, change who's taking her, Save, and pick **This one**.
-- **Hiding Charlie** now hides only the events your wife is taking her to. Yours and the undecided ones stay. Hiding your own calendar still keeps your Important events.
-- The **"?" guide** has the new wording.
+- **The gear (⚙)** at the top right opens **Settings**. The theme button is gone; the theme is in Settings now, along with **Log out**.
+- **Calendar colors:** tap a calendar and pick a swatch. Only you see your colors; Katie's stay hers.
+- **Tags:** "+ New tag", then tap a tag to rename it, recolor it, or delete it. A tagged event takes the tag's color.
+- **Tagging an event:** the **Tag** row on the form, or **Your tag** on an event's details. The details one works on Katie's events too, since tags only change your own view. The dropdown ends with **New tag…** to make one on the spot.
+- A repeating event: changing only its tag doesn't ask "which ones". A tag always covers the whole series.
+- **Clock:** 12-hour or 24-hour, for your account on every device.
+- **On your phone:** the "?" now sits beside the gear, and + New is a "+", so nothing gets cut off.
+- **Sign in as Katie** to see that none of your tags or colors show up there.
 
-**Step 7 is ready: enter your real calendar** at `https://cal-dev.<tailnet>.ts.net/`. The made-up events are gone, so it starts empty.
-
-- **Making events:**
-  - **+ New** (or the `n` key) starts one at the next hour.
-  - Clicking an empty half hour in the week or day view starts one at that time.
-  - Clicking the **all day** row starts an all-day event on that day.
-- **Your own and Charlie's events only.** Sign in as Katie to enter hers.
-- **Skip work meetings.** Your Outlook calendar gets mirrored in Phase 2, and hand-entered copies would show up twice.
-- **Clicking an event** opens its details: Edit, Delete, and for a "maybe", **Make this one a plan**.
-- **Repeating events:** saving or deleting asks This one / This and following / All of them.
-- **On the form:** Esc cancels, and Ctrl+Enter saves.
-- **Traveling:** if your device isn't on Chicago time, a notice says times are shown in your device's zone. All-day events keep their dates.
-- **Tags and calendar colors** come in Step 8. You can tag these events then.
-- **Anything odd, bring it to Claude.** Bugs get fixed straight away. Anything that changes how it should work comes back to you as a question.
-
-Your events are copied every night at about 3:30 AM to a folder on church, kept for two weeks. That guards against mistakes, not against church itself failing.
+Anything odd, bring it to Claude, same as before. Your events are still copied every night at about 3:30 AM to a folder on church, kept for two weeks.
 
 ## To do
 
-- [ ] **Enter the household's real events** (yours, Charlie's, and Katie's as Katie), and report what goes wrong or feels slow.
+- [ ] **Check Step 8** (settings and tags; see above).
 - [ ] **Choose where nightly backups go** (needed by Step 9). Somewhere off church; never the GitHub repo, which is public. A copy already stays on church each night.
 
 ## Done
 
+- Chose Step 8's details (2026-12-18): swatches rather than any color, a gear in place of the theme button (theme and Log out move into Settings), and "New tag…" in the event's tag dropdown.
+- Entered the household's real events (2026-12-18); you'll keep using it and reporting issues.
 - Phase 1, Step 7 check: done (2026-12-18). Real events entered; the salience / taking-Charlie change looks great. Decided to keep the browser's time picker for now, and to leave the "meta layer" calendar for Phase 2.
 - Agreed to the corrected hide rule (Important stays on your own and Katie's calendars; on Charlie's, yours and undecided stay), and the salience / taking-Charlie change was built (2026-12-18).
 - Decided two-level salience and "who's taking Charlie" (2026-12-18). The plan is in `docs/plans/`.

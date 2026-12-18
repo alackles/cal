@@ -1,24 +1,24 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (after building two-level salience and who's taking Charlie). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (after building Step 8: settings and tags). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-Phase 1, Steps 0–7 built, plus two-level salience and who's taking Charlie (built 2026-12-18, waiting on Acacia's check). **Step 7 is in its feedback stretch:** Acacia is entering the household's real calendar at `svc:cal-dev`, signing in as Katie to enter Katie's events, and bringing issues to Claude as she hits them. The rules for this stretch (DECISIONS.md, 2026-12-18):
+Phase 1, **Steps 0–8 built.** Step 7 was checked by Acacia on 2026-12-18 (DECISIONS.md). **Step 8 (settings and tags) is built and waiting on her check**; HUMAN.md says what to try. She's using the app for real, so the feedback rules from Step 7 still hold (DECISIONS.md, 2026-12-18):
 
 - **Bugs** (it does something other than what was agreed): fix them straight away and tell her.
 - **Changes to agreed behavior:** bring them to her as a question; they get a DECISIONS row.
 - **Keep the running list of her reports below**, so it survives between sessions.
-- **The dev database now holds real data.** Never write test events to it. The sample events were removed on 2026-12-18; don't add them back.
+- **The dev database holds real data.** Never write test events to it, and don't add the sample events back.
 - At Step 9, production takes over this database, and dev gets a new empty one.
 - Work meetings stay out: Phase 2's Outlook mirror would duplicate them.
 
 The dev stack runs on church:
 
-- **Postgres:** the `cal` database, now holding real events. Backed up nightly at about 3:30 AM to `~/.local/share/cal-backups` (14 days) by `cal-backup.timer` (`deploy/`). A test restore matched on 2026-12-18. Restore with `pg_restore -h "$XDG_RUNTIME_DIR/postgres" -d <empty db> <file>`.
-- **Dev API:** user service `cal-dev` (uvicorn with reload), live on the tailnet as `svc:cal-dev`. It serves `app/dist` at `/`. Acacia is using it, so a rebuild (`npm run export`) reaches her on her next reload.
+- **Postgres:** the `cal` database, holding real events. Backed up nightly at about 3:30 AM to `~/.local/share/cal-backups` (14 days) by `cal-backup.timer` (`deploy/`). Restore with `pg_restore -h "$XDG_RUNTIME_DIR/postgres" -d <empty db> <file>`. `deploy/backup.sh` needs `PGHOST` from its unit; for a manual copy run `pg_dump -h "$XDG_RUNTIME_DIR/postgres" -Fc -f <file> cal` (as before the salience migration).
+- **Dev API:** user service `cal-dev` (uvicorn with reload), live on the tailnet as `svc:cal-dev`. It serves `app/dist` at `/`, so a rebuild (`npm run export`) reaches her on her next reload.
 
-## Step 7 feedback log
+## Feedback log
 
 *Her reports, newest last: what she saw, what was done, and whether it was a bug fix or a decision.*
 
@@ -35,38 +35,22 @@ The dev stack runs on church:
   - *Settings:* no settings button on the calendar, "no way to log out, change your colors, etc. … it would be good to have at this point." That's Step 8's settings screen. (On phones, Log out currently sits inside the "?" guide, where she didn't find it.) **Step 7 declared done; Step 8 next.**
   - *A "family", "town", or "general" calendar* for events not assigned to one of us: family visiting, holidays, and possibly a hook into `town/`. "Distinct than just 'a third person' … it's like a meta layer." **Deferred to Phase 2** (DECISIONS row); see "Later" below.
 
-## What Step 7 built
+## What Step 8 built
 
-- **Backend:** `GET /api/events/{id}/occurrences/{start}` returns one occurrence wherever an edit moved it, or 404. The lookup (`_find_occurrence`) is shared with the "this" edit path. 97 tests.
-- **Form layout** (after her first try): grouped rows with the label on the left, a fixed Cancel/Save header, and dropdowns (`components/FormFields.tsx`: the browser's own date, time, and select controls). Start and end each fit one line down to 360px.
-- **Screens:**
-  - `event/[id]/index.tsx`: details, with Edit, Delete, and Make this one a plan / Back to maybe.
-  - `event/[id]/edit.tsx`: the edit form, plus the scope prompt.
-  - `event/new.tsx`: the new-event form.
-  - The calendar opens these from a block or list row, an empty half hour, the all-day row, + New, or `n`.
-- **Logic is in plain modules:**
-  - `lib/eventForm.ts`: form state, validation, `editRequest` (which endpoint and body each scope needs, including the "All" shift), and `changes` (only changed fields are sent, so an untouched rule never drops exceptions).
-  - `lib/repeat.ts`: the picker ↔ RRULE.
-  - `lib/zones.ts`: the device zone, Chicago midnights, and `anchorAllDay`, applied in `queries.ts` to every occurrence fetched.
-- **Checks** (all passing on the final build):
-  - `create.js`, 21 checks: defaults, validation, repeat storage, clicking a slot or the all-day row, keys.
-  - `edit.js`, 28 checks: every scope for edit and delete, disabled scopes, promote and back, Katie read-only and her 12h clock, deep links.
-  - `tz.js`, 16 checks: the Pacific notice, all-day dates in Pacific, a phone in dark mode, and start and end on one line at 390px and 360px.
-  - No console errors.
-
-## What the salience and taking-Charlie change built
-
-- **Backend:** migration `b3d1f0a7c2e4` (applied to dev; a pre-migration dump is `~/.local/share/cal-backups/cal-2026-12-18-pre-salience.dump`). `Salience` is `fyi | important`. `events.takers int[]` (empty = undecided) and nullable `event_exceptions.takers` (an override; `[]` means "nobody, this time"). `display.treatment` adds `undecided` and takes Charlie's looks from takers. `routes/events.py` validates takers against the users table and clears them off Charlie's calendar (`_drop_takers_off_charlie`). 112 tests.
-- **Frontend:** `lib/household.ts` (your wife from the calendars list; the "who's taking her" wording). The form swaps "For your wife: FYI / Important" for "Taking Charlie: Me / <wife>" checkboxes on Charlie's calendar, and sends only the setting the calendar shows. `Undecided` (the "?" badge) lives in `EventBlock.tsx` and is reused by the list and the guide. `lib/hidden.ts` has the new hide rule.
-- **Checks:** a new `charlie.js` (32 checks), and the 65 older ones still pass.
+- No backend changes: tags, colors, and `PATCH /api/me` were all there from Steps 4 and 7.
+- `app/settings.tsx`: calendar colors (tap a calendar to open its swatches), your tags (tap to edit, "+ New tag"), clock (saves to the account and updates `auth.me` via `setMe`), theme (per device), and Log out.
+- `theme/swatches.ts`: the 12 swatches, with their contrast check noted. `components/SwatchPicker.tsx`, `TagDialog.tsx` (new / rename / recolor / delete with a confirm), and `TagPicker.tsx` (a dropdown ending in "New tag…").
+- `FormState.tag_id` is kept out of `changes()`. `new.tsx` creates the event and then files it. `edit.tsx` files first and edits second, and a tag-only change asks no scope. The details view has a "Your tag" row that saves at once.
+- Header: `SettingsButton` (gear) replaced `ThemeButton` (deleted). Log out left the header and the guide. Under 640px the "?" sits beside the gear and + New is "+" (CalendarScreen, TopBar).
+- `useKeys` ignores keys while any `aria-modal` dialog is open. `useEventMutation` and the new `useLookMutation` (for tags and colors) also accept a function, to run a few requests in order.
+- **Checks:** `settings.js`, 35 checks, including Katie never seeing Acacia's tags through any screen. The 97 older ones still pass.
 
 ## Next actions, in order
 
-1. **Wait for Acacia's check of the salience change** (HUMAN.md, "Try this"). Log what she says in the feedback list.
-2. **Keep responding to her Step 7 reports** (rules at the top). Log each in the feedback list.
-3. **When she says Step 7 is done,** record the check in HUMAN.md and DECISIONS.md, then Step 8 once she gives the go-ahead.
-4. **Step 8:** the tag manager, calendar colors, the tag picker (on the form and the details view), and the 12h/24h switch (`PATCH /api/me` exists). A settings screen is also the natural home for Log out on phones.
-5. **Step 9:** deploy as `svc:cal`. Production **takes over the dev database** (don't seed it fresh). Development gets a new empty database, and `cal-backup` should then dump the production one. Off-box backups still need Acacia's choice of destination.
+1. **Wait for Acacia's Step 8 check** (HUMAN.md, "Try this"). Log what she says in the feedback list.
+2. **Keep responding to her reports** (rules at the top). Log each in the feedback list.
+3. **When she says Step 8 is done,** record it in HUMAN.md and DECISIONS.md, then Step 9 once she gives the go-ahead.
+4. **Step 9:** deploy as `svc:cal`. Production **takes over the dev database** (don't seed it fresh). Development gets a new empty database, and `cal-backup` should then dump the production one. Off-box backups still need Acacia's choice of destination. Then the Phase 1 verification list in the plan, and the phase-boundary drift note (CLAUDE.md).
 
 ## Later (raised by Acacia, not scheduled)
 
@@ -83,7 +67,9 @@ The dev stack runs on church:
 - The ↻ glyph renders oddly in church's headless Chromium (missing fonts); fine on real devices.
 - The details view is plain on a wide screen (a single column with empty space around it).
 - No drag-to-create or drag-to-move (skipped by decision, 2026-12-18).
-- On a 390px phone, the toggle row (Me, Katie, Charlie, + New, ?) overflows and clips the "?" button. Older than the salience change; noticed in its screenshots.
+- At 360px the view switch (Day · Week · List) wraps onto its own row under ‹ Today ›, costing a row of height. At 390px it fits.
+- Opening the edit form straight from a URL (nothing under it) and saving "This and following" logs one harmless 404: the closing screen refetches the occurrence that moved to the new series. The normal path doesn't (`settings.js` allows it, with a comment).
+- The gear (⚙︎) is a font glyph; it looks small in church's headless Chromium. Check it on a real phone.
 - Takers are user ids, and the wording assumes exactly two users (`lib/household.ts`). Fine by the working agreement.
 - A form opened from an occurrence that an edit moved: choosing "All" shifts the series by how far *this* occurrence moved, not by its original slot. Rare; left alone.
 
@@ -93,7 +79,7 @@ The dev stack runs on church:
 - **The browser checks live in `~/.cache/cal-check`** (outside the repo). They never touch the real database:
   - `seed.py` empties `cal_test`, adds both users (Acacia on 24h), and writes `tokens.json` (mode 600; never print it).
   - `serve.py` runs a throwaway API on 127.0.0.1:8001 against `cal_test`. Start it in the background, from `backend/` with `PYTHONPATH=.`.
-  - `create.js` (21), `edit.js` (28), `tz.js` (16), `charlie.js` (32). Reseed before each (all but `create.js` assume a fresh database). `shot-charlie.js` seeds a week of Charlie events and writes screenshots to `shots/`.
+  - `create.js` (21), `edit.js` (28), `tz.js` (16), `charlie.js` (32), `settings.js` (35). Reseed before each (all but `create.js` assume a fresh database). `shot-charlie.js` and `shot-settings.js` seed a little data and write screenshots to `shots/`.
   - Stop the server before running pytest, which truncates `cal_test` too.
 - Playwright: `playwright-core` is installed in that folder, with `/usr/bin/chromium`. `lib.js` pins the clock (`2026-12-18 10:00` Chicago by default) and the time zone per page.
 - RN-web text inputs stop keydown from bubbling. Page-level keys that must work while typing need a capture-phase listener (see `EventForm`).
