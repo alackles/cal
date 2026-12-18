@@ -8,22 +8,31 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**Step 7, when you say go:** making and editing events (create, edit, delete, the This / Following / All prompt for repeating events, and promoting a "maybe" to a plan). You said you'd give heavier feedback there.
+**Step 7 is ready: enter your real calendar** at `https://cal-dev.<tailnet>.ts.net/`. The made-up events are gone, so it starts empty.
 
-Meanwhile, these are live at `https://cal-dev.<tailnet>.ts.net/`:
+- **Making events:**
+  - **+ New** (or the `n` key) starts one at the next hour.
+  - Clicking an empty half hour in the week or day view starts one at that time.
+  - Clicking the **all day** row starts an all-day event on that day.
+- **Your own and Charlie's events only.** Sign in as Katie to enter hers.
+- **Skip work meetings.** Your Outlook calendar gets mirrored in Phase 2, and hand-entered copies would show up twice.
+- **Clicking an event** opens its details: Edit, Delete, and for a "maybe", **Make this one a plan**.
+- **Repeating events:** saving or deleting asks This one / This and following / All of them.
+- **On the form:** Esc cancels, and Ctrl+Enter saves.
+- **Traveling:** if your device isn't on Chicago time, a notice says times are shown in your device's zone. All-day events keep their dates.
+- **Tags and calendar colors** come in Step 8. You can tag these events then.
+- **Anything odd, bring it to Claude.** Bugs get fixed straight away. Anything that changes how it should work comes back to you as a question.
 
-- The Me / Katie / Charlie buttons above the calendar.
-- The "?" guide (also the `?` key) where the key used to be. On a phone, Log out is in there now.
-- The **list view**: a phone opens on it. Day · Week · List at the top switches views (keys `d`, `w`, `l`), and the device remembers whether you last picked Week or List.
-- **24-hour times** on your account. Katie's stays 12-hour. Step 8 adds a switch for it.
-- The list leaves out today's events once they've ended.
-- The theme button at the top right: match device → light → dark, remembered per device.
+Your events are copied every night at about 3:30 AM to a folder on church, kept for two weeks. That guards against mistakes, not against church itself failing.
 
 ## To do
 
-- [ ] **Choose where nightly backups go** (needed by Step 9). Somewhere off church; never the GitHub repo, which is public.
+- [ ] **Enter the household's real events** (yours, Charlie's, and Katie's as Katie), and report what goes wrong or feels slow.
+- [ ] **Choose where nightly backups go** (needed by Step 9). Somewhere off church; never the GitHub repo, which is public. A copy already stays on church each night.
 
 ## Done
+
+- Started Step 7 (2026-12-18): agreed to enter real events in dev, with production taking over that database at Step 9, and chose the form's details (details view first, + New and click-to-create, no drag, the browser's own pickers, "every N" repeats, no "second Tuesday", Chicago with a notice when the device is elsewhere).
 
 - Asked for upcoming-only today and a theme button, now built (2026-12-18).
 - Asked for a list view (phones open on it) and a per-account 12h/24h clock, now built (2026-12-18).

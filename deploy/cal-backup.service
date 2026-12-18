@@ -1,0 +1,12 @@
+# Nightly pg_dump of cal (see backup.sh). Installed with:
+#   systemctl --user link /home/hub/apps/cal/deploy/cal-backup.service /home/hub/apps/cal/deploy/cal-backup.timer
+#   systemctl --user enable --now cal-backup.timer
+[Unit]
+Description=cal nightly database copy
+After=postgres.service
+Requires=postgres.service
+
+[Service]
+Type=oneshot
+Environment=PGHOST=%t/postgres
+ExecStart=%h/apps/cal/deploy/backup.sh

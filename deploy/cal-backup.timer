@@ -1,0 +1,10 @@
+[Unit]
+Description=cal nightly database copy, about 3:30 AM
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

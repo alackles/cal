@@ -45,18 +45,21 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly 
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
 - `app/`: the Expo app (SDK 58, Expo Router, TypeScript, TanStack Query). Web only so far. The API process serves its static export at `/` (the API is under `/api`).
-  - `src/app/` holds routes, guarded by sign-in state with `Stack.Protected`: login, the week view at `/` (`?week=` picks the week), and `/day/[date]`. Both views are read-only so far and share `components/CalendarGrid.tsx`; `EventBlock.tsx` turns an occurrence's `display` block into a look [2026-12-17]. Calendar toggles hide calendars per device (`lib/hidden.ts`); a "?" guide explains the treatments. A list view (`/list`, the next 7 days) is the phone default; `lib/agenda.ts` shapes it as plain data so widgets can reuse it [2026-12-18].
-  - Times follow each account's own clock (12h or 24h, `users.clock`), through `useFmt()` [2026-12-18].
+  - `src/app/` holds routes, guarded by sign-in state with `Stack.Protected`: login, the week view at `/` (`?week=` picks the week), and `/day/[date]`. Both share `components/CalendarGrid.tsx`; `EventBlock.tsx` turns an occurrence's `display` block into a look [2026-12-17]. Calendar toggles hide calendars per device (`lib/hidden.ts`); a "?" guide explains the treatments. A list view (`/list`, the next 7 days) is the phone default; `lib/agenda.ts` shapes it as plain data so widgets can reuse it [2026-12-18].
+  - Events [2026-12-18]: clicking one opens `/event/[id]?at=` (details, with Edit, Delete, and making a maybe a plan); `/event/new` and `/event/[id]/edit` share `components/EventForm.tsx`. `lib/eventForm.ts` turns the form into API calls, including which edit scope; `lib/repeat.ts` maps the repeat picker to and from RRULEs. Saving or deleting a repeating event asks This one / This and following / All.
+  - Times follow each account's own clock (12h or 24h, `users.clock`), through `useFmt()` [2026-12-18]. The form's date and time pickers are the browser's own, so they follow the device's format instead.
+  - Timed events are drawn in the device's zone; a notice shows when that isn't Chicago. All-day events keep their own dates anywhere (`lib/zones.ts`) [2026-12-18].
   - Per-device view settings, all in localStorage: hidden calendars, Week or List as the opening view, and the theme (match device, light, dark) [2026-12-18]. Today's section of the list leaves out events that have ended [2026-12-18]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
 - **Database:** Postgres 18 on church, in the `hub` account's own cluster: one user service (`postgres.service`, its unit tracked in the hub repo) shared by hub apps. cal has its own `cal` role and database. TCP on 127.0.0.1 only, with password auth, because other accounts share the box. No Docker [2026-12-15].
 
 ## Architecture (planned, as amended)
 
 - **Hosting:** everything runs on `church`, the household's Arch server, as user-level services of the `hub` account. Production is the Tailscale Service `svc:cal`; a dev API is `svc:cal-dev`. Both are tailnet-only, with TLS from Tailscale. No VPS, domain, or reverse proxy [2026-12-15].
-- **Backups:** a nightly `pg_dump` to an off-box destination, not yet chosen [2026-12-15].
+- **Backups:** a nightly `pg_dump` to an off-box destination, not yet chosen [2026-12-15]. Meanwhile a nightly copy stays on church (`deploy/cal-backup.timer`, 14 days) [2026-12-18].
+- **Production takes over the dev database** at Step 9, so the real events entered during Step 7 carry over; development then gets a new empty one [2026-12-18].
 - **Outlook mirror (Phase 2):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. Read-only.
 - **Clients:** one Expo (React Native) codebase for web (Phase 1), then Android and iOS. Widgets come in Phase 4; whether they work on a free Apple account is untested.
 
 ## Where things stand
 
-Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 rows. Steps 0–6 are built. See HANDOFF.md for the current step and next action.
+Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 and 2026-12-18 rows. Steps 0–7 are built; Acacia is entering the household's real events in dev and reporting issues. See HANDOFF.md for the current step and next action.
