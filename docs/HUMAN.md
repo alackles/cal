@@ -41,6 +41,7 @@ Your events are copied every night at about 3:30 AM to a folder on church, kept 
 
 ## Done
 
+- Phase 1, Step 7 check: done (2026-12-18). Real events entered; the salience / taking-Charlie change looks great. Decided to keep the browser's time picker for now, and to leave the "meta layer" calendar for Phase 2.
 - Agreed to the corrected hide rule (Important stays on your own and Katie's calendars; on Charlie's, yours and undecided stay), and the salience / taking-Charlie change was built (2026-12-18).
 - Decided two-level salience and "who's taking Charlie" (2026-12-18). The plan is in `docs/plans/`.
 - Form reworked after your first try: one line each for start and end, and repeat as a dropdown (2026-12-18).
