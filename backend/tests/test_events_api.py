@@ -213,9 +213,9 @@ def test_weekly_event_across_dst_keeps_its_time_through_the_api(client, acacia):
 
 def test_listing_can_filter_by_calendar(client, acacia):
     new_event(client, acacia, calendar="acacia", title="Mine")
-    new_event(client, acacia, calendar="charlie", title="His")
+    new_event(client, acacia, calendar="charlie", title="Hers")
     occs = occurrences(client, acacia, *NOV, calendar="charlie")
-    assert [o["title"] for o in occs] == ["His"]
+    assert [o["title"] for o in occs] == ["Hers"]
 
 
 # --- "this" -------------------------------------------------------------------

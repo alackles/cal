@@ -1,6 +1,6 @@
 # cal — family calendar
 
-A personal family calendar for a two-mom household (Acacia + Katie, plus toddler Charlie). It's only for us, not a product, and can be shaped to our tastes. It replaces a fragile multi-Outlook setup.
+A personal family calendar for a two-mom household (Acacia + Katie, plus toddler Charlie: Charlotte, she/her). It's only for us, not a product, and can be shaped to our tastes. It replaces a fragile multi-Outlook setup.
 
 What's true about the design right now is in DESIGN.md. Read it first:
 

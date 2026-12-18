@@ -4,7 +4,7 @@
 
 ## What this is
 
-A calendar for one household: Acacia, Katie, and their toddler Charlie. Exactly two users, forever. It replaces a fragile multi-Outlook setup. Acacia's work Outlook calendar shows up inside it as a read-only mirror.
+A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlotte; she/her). Exactly two users, forever. It replaces a fragile multi-Outlook setup. Acacia's work Outlook calendar shows up inside it as a read-only mirror.
 
 ## Core concepts (the reason the app exists)
 
