@@ -363,3 +363,38 @@ def test_edit_all_with_timing_change_drops_one_off_changes(client, db, acacia, w
     )
     assert len(occurrences(client, acacia, *NOV)) == 5
     assert db.query(EventException).count() == 0
+
+
+# --- one occurrence, for the event screen -------------------------------------
+
+
+def test_one_occurrence_can_be_fetched_where_an_edit_moved_it(client, acacia, katie, weekly):
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[1])}"
+    moved = {
+        "scope": "this",
+        "start_time": chi(2026, 11, 27, 9).isoformat(),
+        "end_time": chi(2026, 11, 27, 10).isoformat(),
+    }
+    assert client.patch(url, json=moved, headers=acacia).status_code == 200
+    r = client.get(url, headers=katie)
+    assert r.status_code == 200, r.text
+    occ = r.json()
+    assert datetime.fromisoformat(occ["start"]).astimezone(CHI) == chi(2026, 11, 27, 9)
+    assert occ["original_start"].startswith("2026-11-24T16:00:00")
+    assert occ["display"]["editable"] is True  # Charlie's calendar
+
+
+def test_a_one_off_event_is_its_own_single_occurrence(client, acacia):
+    ev = new_event(client, acacia, calendar="acacia")
+    r = client.get(
+        f"/api/events/{ev['id']}/occurrences/{iso(chi(2026, 11, 17, 10))}", headers=acacia
+    )
+    assert r.status_code == 200 and r.json()["recurring"] is False
+
+
+def test_a_deleted_or_nonexistent_occurrence_is_a_404(client, acacia, weekly):
+    url = f"/api/events/{weekly['id']}/occurrences/{iso(TUE[2])}"
+    client.delete(url, params={"scope": "this"}, headers=acacia)
+    assert client.get(url, headers=acacia).status_code == 404
+    off = f"/api/events/{weekly['id']}/occurrences/{iso(chi(2026, 11, 18, 10))}"
+    assert client.get(off, headers=acacia).status_code == 404

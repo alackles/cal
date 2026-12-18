@@ -162,6 +162,23 @@ def _occurrence_or_404(ev: Event, original_start: datetime) -> datetime:
     return at
 
 
+def _find_occurrence(session: Session, ev: Event, at: datetime) -> recurrence.Occurrence | None:
+    """The occurrence whose original start is `at`, at its effective time
+    (an exception may have moved it anywhere), or None if there isn't one."""
+    exceptions = _exceptions(session, ev.id) if ev.recurrence_rule else []
+    moved = next((e for e in exceptions if e.original_start == at), None)
+    lo = min(at, (moved and moved.start_time) or at) - timedelta(days=2)
+    hi = (
+        max(at, (moved and moved.end_time) or at)
+        + timedelta(days=2)
+        + (ev.end_time - ev.start_time)
+    )
+    for occ in recurrence.expand(ev, exceptions, lo, hi):
+        if occ.original_start == at:
+            return occ
+    return None
+
+
 def _occurrence_out(ev: Event, occ: recurrence.Occurrence, viewer: Viewer) -> OccurrenceOut:
     return OccurrenceOut(
         event_id=ev.id,
@@ -292,6 +309,19 @@ def delete_event(event_id: uuid.UUID, user: CurrentUser, session: SessionDep) ->
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.get("/events/{event_id}/occurrences/{original_start}", response_model=OccurrenceOut)
+def get_occurrence(
+    event_id: uuid.UUID, original_start: datetime, user: CurrentUser, session: SessionDep
+) -> OccurrenceOut:
+    """One occurrence, as GET /events would list it. For a one-off event,
+    original_start is its start. 404 if it doesn't exist or was deleted."""
+    ev = _get(session, event_id)
+    occ = _find_occurrence(session, ev, original_start.astimezone(UTC))
+    if occ is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No occurrence at that time")
+    return _occurrence_out(ev, occ, load_viewer(session, user, [ev.id]))
+
+
 @router.patch(
     "/events/{event_id}/occurrences/{original_start}",
     response_model=OccurrenceOut | SplitOut,
@@ -336,18 +366,16 @@ def _edit_this(session: Session, user: User, ev: Event, at: datetime, data: dict
         setattr(exc, key, value)
     session.flush()
 
-    # Expand just around this occurrence to get its effective state, and
-    # validate *that* (an all_day override on a 10:00 occurrence is invalid
-    # even though each field is fine on its own). Raising here leaves the flush
-    # uncommitted, and the request's session rolls it back.
-    lo = min(at, exc.start_time or at) - timedelta(days=2)
-    hi = max(at, exc.end_time or at) + timedelta(days=2) + (ev.end_time - ev.start_time)
-    for occ in recurrence.expand(ev, _exceptions(session, ev.id), lo, hi):
-        if occ.original_start == at:
-            _check_times(occ.start, occ.end, occ.all_day, ev.timezone)
-            session.commit()
-            return _occurrence_out(ev, occ, load_viewer(session, user, [ev.id]))
-    raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Edited occurrence vanished")
+    # Validate the occurrence's effective state, not field by field (an
+    # all_day override on a 10:00 occurrence is invalid even though each field
+    # is fine on its own). Raising here leaves the flush uncommitted, and the
+    # request's session rolls it back.
+    occ = _find_occurrence(session, ev, at)
+    if occ is None:
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Edited occurrence vanished")
+    _check_times(occ.start, occ.end, occ.all_day, ev.timezone)
+    session.commit()
+    return _occurrence_out(ev, occ, load_viewer(session, user, [ev.id]))
 
 
 def _edit_following(session: Session, user: User, ev: Event, at: datetime, data: dict) -> SplitOut:
