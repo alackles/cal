@@ -26,7 +26,7 @@ What's next:
 
 ## To do
 
-- Nothing right now. Next: Claude writes the widget's brief (Phase 3, Step 2) when you say go.
+- **Phase 3, Step 2 check:** read the widget brief at `https://hub.<tailnet>.ts.net/paste/cal-widget-brief.txt` (or `docs/widget/brief.md`). Next, Step 3: open a new chat in the Claude app on an iPhone, paste the whole file in, and let it build; then add the widget to Katie's Home Screen.
 
 ## Done
 
