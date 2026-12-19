@@ -24,10 +24,11 @@ What's next, from the 2026-12-19 audit:
 
 ## To do
 
-- **For the Outlook freshness test:** put your published Outlook calendar link (the `.ics` one) in `~/apps/cal/.env` as a new line, `OUTLOOK_ICS_URL=<the link>`. Do it yourself rather than pasting it into chat: it's a secret. Then tell Claude, and be ready to add a test event in Outlook.
+- Nothing right now. Next: approve the Phase 2 plan when Claude brings it.
 
 ## Done
 
+- Outlook freshness test (2026-12-19): link in `.env`; your test event showed up in the feed within about a minute, and moving and deleting it within 30 seconds.
 - Look-ahead audit (2026-12-19). Roadmap rewritten: no native app builds (home-screen web app, widgets through the Claude app), Web Push only, no offline mode or onboarding, Claude always an acceptable subscription, you set salience on your work events, and no separate testing step for Katie.
 - Saved the backup passphrase in your password manager, and sent Katie the new address (2026-12-18).
 - Phase 1, Step 9 check: done (2026-12-18). You ran the serve line and logged in on the real calendar: "It works!" **Phase 1 is done.**

@@ -1,6 +1,6 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (look-ahead audit: roadmap rewritten in DESIGN.md). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2, Step 0: the Outlook freshness test). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
@@ -48,8 +48,8 @@ What runs on church:
 ## Next actions, in order
 
 1. **Nothing is in flight.** Respond to her reports (rules above).
-2. **Phase 2, Step 0: the freshness test**, before any mirror code. Acacia first puts the published Outlook link in `cal/.env` as `OUTLOOK_ICS_URL` (HUMAN.md; it's a secret, so never ask for it in chat and never print it). Then she adds an Outlook event and you poll the link until it shows up. Log the lag in a DECISIONS row (it closes the 2026-12-19 freshness prediction).
-3. **Then the Phase 2 plan** (`docs/plans/`), for approval. Inputs: DESIGN's Roadmap; Acacia sets salience on mirrored events, and it survives re-polls (2026-12-19). Acacia sets attendance on them too, for a whole series only: no per-occurrence overrides on Outlook events (she'll cancel one occurrence in Outlook and make a new event instead). Also Windows zone names and RECURRENCE-ID (Gotchas), and a "last updated" line.
+2. **Phase 2, Step 0 is done** (DECISIONS, 2026-12-19): the feed is fresh within about a minute for adds, moves, and deletes. `OUTLOOK_ICS_URL` is in `cal/.env` (dev); production's `~/srv/cal/.env` doesn't have it yet, so copy it there when the mirror ships, without printing it. The throwaway poller is `~/.cache/cal-check/outlook/fresh.py` (`shape` prints the feed's structure with no titles).
+3. **Next: the Phase 2 plan** (`docs/plans/`), for approval. Inputs: DESIGN's Roadmap; Acacia sets salience on mirrored events, and it survives re-polls (2026-12-19). Acacia sets attendance on them too, for a whole series only: no per-occurrence overrides on Outlook events (she'll cancel one occurrence in Outlook and make a new event instead). Also Windows zone names and RECURRENCE-ID (Gotchas), and a "last updated" line.
 4. **Later phases** are in DESIGN's Roadmap, including the decisions due at each one. Phase 3's weekly widget is settled in outline (DECISIONS, 2026-12-19): fetch on the phone, a login-free 7-day endpoint of shared facts. Church's other accounts reading it is fine, your wife's FYI events show faded, and the Android guide was checked: the same model (V8 on the phone, fetch from the phone, no tokens). The two platforms make separate widgets with different code, so it's two builds. Android notes: Android 12+; loads are often ~10 minutes late; Battery Saver holds them until a tap; a widget can stop if Claude hasn't been opened online for 7 days. Its step 1 checks that the account offers an "Android widget" artifact type. To build one, use the `iphone-widget-builder` skill. `check.mjs` has no network, so take its sample replies from 127.0.0.1:8010 (church can't reach its own Service address). Don't plan native builds or sideloading: retired 2026-12-19.
 
 ## Later (raised by Acacia, not scheduled)
@@ -102,4 +102,5 @@ What runs on church:
 - **Input normalization.** `normalize_rrule` must run on every client-supplied rule, and start/end times are truncated to whole seconds. `_clean()` in `routes/events.py` does both.
 - **The DST trick.** The rrule's DTSTART is an aware datetime in the event's own zone, so dateutil steps in wall-clock time. The frontend's `minutesInto` likewise corrects for the offset change on transition days.
 - **Test names are behavior sentences.** Acacia is musing about "tests as decisions" (`~/apps/TODO.md`); mention it if test or decision structure comes up.
+- **Phase 2, the feed itself** (seen 2026-12-19): no Last-Modified, ETag, or Cache-Control, and the bytes change on every fetch, so diff by UID, not by hash. Only PUBLIC events come through. It spans about a year back to about five months ahead. Real work data: never commit it, and never print titles in chat.
 - **Phase 2, Outlook time zones.** Outlook's `.ics` feeds usually give Windows zone names in TZID, so the mirror needs a mapping (CLDR windowsZones). Moved occurrences arrive as separate VEVENTs with a RECURRENCE-ID; those map onto `event_exceptions`.
