@@ -31,7 +31,7 @@ What runs on church:
   - *Pronouns:* Claude wrote "him" for Charlie. Charlie is Charlotte, **she/her**. Fixed in the docs and a test, and noted in CLAUDE.md, DESIGN.md, and memory.
   - *Location autocomplete from a map search:* **later**, "not immediately needed". Ideas: first suggest places already used in your own events (free, private, and most family places repeat); then a free OpenStreetMap geocoder such as Photon. Nominatim's usage policy forbids search-as-you-type. No paid APIs (DESIGN.md, Principles).
 
-- **2026-12-18, after the salience / taking-Charlie build.** "This looks great! Adding events feels generally very smooth." She added a Charlie event and a few recurring events of her own, so **the dev database now has real events**.
+- **2026-12-18, after the salience / taking-Charlie build.** "This looks great! Adding events feels generally very smooth." She added a Charlie event and a few recurring events of her own, so the dev database had real events (production took that database over at Step 9).
   - *Time selector:* "currently one you type into; I usually prefer the wheel selector version." **Decided: leave it** (DECISIONS row); our own wheel was offered and declined for now.
   - *Settings:* no settings button on the calendar, "no way to log out, change your colors, etc. … it would be good to have at this point." That's Step 8's settings screen. (On phones, Log out currently sits inside the "?" guide, where she didn't find it.) **Step 7 declared done; Step 8 next.**
   - *A "family", "town", or "general" calendar* for events not assigned to one of us: family visiting, holidays, and possibly a hook into `town/`. "Distinct than just 'a third person' … it's like a meta layer." **Deferred to Phase 2** (DECISIONS row); see "Later" below.
@@ -74,12 +74,12 @@ What runs on church:
 
 ## How to check the web app (recipe)
 
-- `cd app && npm run typecheck && npm run export`. The dev API serves the new build at once.
+- `cd app && npm run typecheck && npm run export`. The dev API serves the new build at once. To check a build without putting it on dev, export with `--output-dir ~/.cache/cal-check/dist` and start `serve.py` with `WEB_DIST` set to it.
 - **The browser checks live in `~/.cache/cal-check`** (outside the repo). They never touch the real database:
-  - `seed.py` empties `cal_test`, adds both users (Acacia on 24h), and writes `tokens.json` (mode 600; never print it).
-  - `serve.py` runs a throwaway API on 127.0.0.1:8001 against `cal_test`. Start it in the background, from `backend/` with `PYTHONPATH=.`.
+  - `seed.py` empties `cal_dev_test`, adds both users (Acacia on 24h), and writes `tokens.json` (mode 600; never print it).
+  - `serve.py` runs a throwaway API on 127.0.0.1:8001 against `cal_dev_test`. Start it in the background, from `backend/` with `PYTHONPATH=.`.
   - `create.js` (21), `edit.js` (28), `tz.js` (16), `charlie.js` (32), `settings.js` (35). Reseed before each (all but `create.js` assume a fresh database). `shot-charlie.js` and `shot-settings.js` seed a little data and write screenshots to `shots/`.
-  - Stop the server before running pytest, which truncates `cal_test` too.
+  - Stop the server before running pytest, which truncates `cal_dev_test` too.
 - Playwright: `playwright-core` is installed in that folder, with `/usr/bin/chromium`. `lib.js` pins the clock (`2026-12-18 10:00` Chicago by default) and the time zone per page.
 - RN-web text inputs stop keydown from bubbling. Page-level keys that must work while typing need a capture-phase listener (see `EventForm`).
 
