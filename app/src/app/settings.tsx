@@ -1,6 +1,6 @@
 /**
  * Settings (Step 8): your colors for the three calendars, your tags, your
- * clock, this device's theme, and Log out. Colors and tags are private to you
+ * clock, this device's theme, how the Outlook mirror is doing, and Log out. Colors and tags are private to you
  * (DESIGN.md); the clock is per account; the theme is per device.
  */
 import { type ReactNode, useState } from 'react';
@@ -13,9 +13,11 @@ import { TagDialog } from '@/components/TagDialog';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { back, useLookMutation } from '@/lib/eventActions';
-import { useCalendarColors, useCalendars, useTags } from '@/lib/queries';
-import type { Calendar, CalendarId, Me, Tag } from '@/lib/types';
+import { ago } from '@/lib/dates';
+import { useCalendarColors, useCalendars, useOutlookStatus, useTags } from '@/lib/queries';
+import type { Calendar, CalendarId, Me, OutlookStatus, Tag } from '@/lib/types';
 import { useKeys } from '@/lib/useKeys';
+import { useNow } from '@/lib/useNow';
 import { swatchName } from '@/theme/swatches';
 import { radius, space, type } from '@/theme/tokens';
 import { type ThemeChoice, usePalette, useThemeChoice } from '@/theme/useTheme';
@@ -29,6 +31,8 @@ export default function Settings() {
   const colors = useCalendarColors();
   const tags = useTags();
   const look = useLookMutation();
+  const outlook = useOutlookStatus();
+  const now = useNow();
   const [theme, setTheme] = useThemeChoice();
   const [openCal, setOpenCal] = useState<CalendarId | null>(null);
   const [editing, setEditing] = useState<Tag | null | 'new'>(null);
@@ -149,6 +153,14 @@ export default function Settings() {
         </View>
       </Section>
 
+      <Section
+        title="Outlook"
+        help="Acacia’s work calendar, copied from Outlook every 5 minutes. Read-only here; change it in Outlook.">
+        <View style={styles.rowPad}>
+          <OutlookLine status={outlook.data} now={now} />
+        </View>
+      </Section>
+
       <Section title="Account">
         <View style={[styles.rowPad, styles.account]}>
           <Text style={[styles.rowText, { color: p.ink }]}>Signed in as {me?.name}</Text>
@@ -168,6 +180,28 @@ export default function Settings() {
         onClose={() => setEditing(null)}
       />
     </ScrollView>
+  );
+}
+
+function OutlookLine({ status, now }: { status: OutlookStatus | undefined; now: Date }) {
+  const p = usePalette();
+  if (!status) return <Text style={[styles.rowText, { color: p.inkMuted }]}>…</Text>;
+  if (!status.last_attempt_at) {
+    return <Text style={[styles.rowText, { color: p.inkMuted }]}>Not running yet.</Text>;
+  }
+  const ok = status.last_success_at
+    ? `Last updated ${ago(new Date(status.last_success_at), now)}` +
+      (status.event_count !== null ? ` · ${status.event_count} events` : '')
+    : 'Hasn’t loaded yet.';
+  return (
+    <>
+      <Text style={[styles.rowText, { color: p.ink }]}>{ok}</Text>
+      {status.last_error && (
+        <Text style={[styles.help, { color: status.stale ? p.danger : p.inkMuted }]}>
+          Last try ({ago(new Date(status.last_attempt_at), now)}) failed: {status.last_error}
+        </Text>
+      )}
+    </>
   );
 }
 

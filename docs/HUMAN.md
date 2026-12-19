@@ -4,7 +4,7 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md). Phase 2, the Outlook mirror: Step 1 is on dev, waiting on your check. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
+Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md). Phase 2, the Outlook mirror: Step 2 is on dev, waiting on your check. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
 
 ## Next time
 
@@ -25,14 +25,15 @@ What's next, from the 2026-12-19 audit:
 
 ## To do
 
-- **Check Phase 2, Step 1 on dev** (`https://cal-dev.<tailnet>.ts.net`, made-up data). The mirror read a made-up Outlook feed into your calendar. Look at the week of Dec 20 and the week of Jan 3:
-  - Work events have an "Outlook" label: Department meeting (Wednesdays at 9), Advising appointments (Thursdays at 2), Thesis committee (every other Monday at 1), a call at 1pm (2pm Eastern), and all-day "Grades due" (Dec 21) and "Campus closed" (Dec 24 – Jan 1).
-  - Dec 30's department meeting is cancelled, and Jan 6's is moved to 11.
-  - As Katie they look faded (FYI, the default). You can't edit them yet; setting Important and Maybe on them is Step 2.
-  - Your real work events will only show on production, at Step 3.
+- **Check Phase 2, Step 2 on dev** (`https://cal-dev.<tailnet>.ts.net`, made-up data):
+  - Open one of the made-up Outlook events (say Department meeting, Wednesdays at 9). You'll see **For your wife: FYI / Important** and **Plan or maybe: Plan / Maybe**. Each saves when you tap it and covers every time it repeats.
+  - Log in as Katie, or just trust the checks: she sees it bold when it's Important and has no controls.
+  - **Settings → Outlook** says when it last updated.
+  - The warning on the calendar ("Outlook events may be out of date…") appears only when the mirror is over 30 minutes behind. **Dev has no timer, so you'll likely see it there**, which is a chance to see what it looks like. On production it updates every 5 minutes.
 
 ## Done
 
+- Phase 2, Step 1 check (2026-12-19): "It looks great." The mirror job reads the made-up feed correctly on dev.
 - Approved the Phase 2 plan (2026-12-19): polls every 5 minutes, work events arrive as Plans, "last updated" in Settings with a warning only when stale, and you check the real work events on production. Chose your own domain on a plain mail host for church's email, and moved it and "Send to work calendar" to Phase 7.
 - Outlook freshness test (2026-12-19): link in `.env`; your test event showed up in the feed within about a minute, and moving and deleting it within 30 seconds.
 - Look-ahead audit (2026-12-19). Roadmap rewritten: no native app builds (home-screen web app, widgets through the Claude app), Web Push only, no offline mode or onboarding, Claude always an acceptable subscription, you set salience on your work events, and no separate testing step for Katie.

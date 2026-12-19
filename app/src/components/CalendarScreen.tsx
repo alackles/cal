@@ -17,6 +17,7 @@ import { CalendarGrid } from './CalendarGrid';
 import { CalendarToggles } from './CalendarToggles';
 import { Guide } from './Guide';
 import { TopBar } from './TopBar';
+import { OutlookNotice } from './OutlookNotice';
 import { TzNotice } from './TzNotice';
 import { ViewSwitch } from './ViewSwitch';
 
@@ -68,6 +69,7 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
         }
       />
       <TzNotice />
+      <OutlookNotice />
       <View style={styles.controls}>
         {calendars.data && colors.data ? (
           <CalendarToggles calendars={calendars.data} colors={colors.data} hidden={hidden} onToggle={toggle} />

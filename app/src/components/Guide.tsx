@@ -96,7 +96,7 @@ export function Guide() {
                 'Color',
                 'is yours to choose in Settings (⚙): each calendar has a color, and your own tags recolor the events you file in them. Your wife never sees your colors or tags.',
               )}
-              {row(null, 'Outlook', 'means it comes from Acacia’s work calendar and can only be changed there.')}
+              {row(null, 'Outlook', 'means it comes from Acacia’s work calendar. Its time and details change there; Acacia sets FYI or Important and Plan or Maybe here.')}
               {row(null, '↻', 'repeats.')}
 
               <Text style={[styles.section, { color: p.inkMuted }]}>Hiding calendars</Text>

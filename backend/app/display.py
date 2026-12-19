@@ -96,6 +96,13 @@ def editable(viewer: Viewer, event: Event) -> bool:
     )
 
 
+def adjustable(viewer: Viewer, event: Event) -> bool:
+    """A mirrored event whose salience and attendance this viewer may set."""
+    return event.source != Source.app and owner_allows(
+        viewer.owners.get(event.calendar_id, -1), viewer.user_id
+    )
+
+
 def display(
     viewer: Viewer,
     event: Event,

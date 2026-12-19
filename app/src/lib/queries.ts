@@ -2,7 +2,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { api } from './api';
-import type { Calendar, CalendarId, EventOut, Occurrence, Tag } from './types';
+import type { Calendar, CalendarId, EventOut, Occurrence, OutlookStatus, Tag } from './types';
 import { anchorAllDay } from './zones';
 
 export function useOccurrences(start: Date, end: Date) {
@@ -48,6 +48,15 @@ export function useOccurrence(id: string, at: string) {
 /** The series an occurrence belongs to (its rule, its first start, your edit rights). */
 export function useEvent(id: string) {
   return useQuery({ queryKey: ['event', id], queryFn: () => api<EventOut>(`/events/${id}`), retry: false });
+}
+
+/** How the Outlook mirror is doing, for the "last updated" line. Rechecked every minute. */
+export function useOutlookStatus() {
+  return useQuery({
+    queryKey: ['outlook-status'],
+    queryFn: () => api<OutlookStatus>('/outlook/status'),
+    refetchInterval: 60_000,
+  });
 }
 
 /** Times in URL paths go as UTC with a Z: a "+" offset would decode to a space. */

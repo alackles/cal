@@ -105,3 +105,13 @@ export function duration(a: Date, b: Date): string {
   const m = mins % 60;
   return [d && `${d}d`, h && `${h}h`, m && `${m}m`].filter(Boolean).join(' ');
 }
+
+/** How long ago, in words: "just now", "4 minutes ago", "2 hours ago", "3 days ago". */
+export function ago(then: Date, now: Date): string {
+  const mins = Math.floor((now.getTime() - then.getTime()) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins === 1 ? '1 minute ago' : `${mins} minutes ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 48) return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+  return `${Math.floor(hours / 24)} days ago`;
+}

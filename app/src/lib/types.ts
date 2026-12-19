@@ -75,4 +75,16 @@ export type EventOut = {
   source: 'app' | 'outlook';
   tag_id: number | null;
   editable: boolean;
+  /** A mirrored (Outlook) event whose salience and attendance you may set (its calendar's owner). */
+  adjustable: boolean;
+};
+
+/** GET /api/outlook/status: how the mirror's last run went. All null if it has never run. */
+export type OutlookStatus = {
+  last_attempt_at: string | null;
+  last_success_at: string | null;
+  last_error: string | null;
+  event_count: number | null;
+  /** It has run, but hasn't succeeded in the last 30 minutes. */
+  stale: boolean;
 };

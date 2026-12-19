@@ -6,7 +6,7 @@ cancelled date (EXDATE) and a moved occurrence (RECURRENCE-ID), an Eastern-time
 call, an all-day event, and a weekly seminar that crosses the March DST change.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -240,3 +240,84 @@ def test_the_feed_url_never_appears_in_a_recorded_error(db, tmp_path):
         outlook.sync(db, secret)
     assert "secret-token" not in str(e.value)
     assert "secret-token" not in db.get(SyncStatus, "outlook").last_error
+
+
+# --- Step 2: setting how a mirrored event shows, and the status line ---------
+
+
+def test_acacia_can_set_salience_and_attendance_on_her_outlook_event_and_it_survives_a_re_poll(
+    client, acacia, db
+):
+    mirror(db, feed())
+    dept = outlook_rows(db)[DEPT]
+    r = client.patch(
+        f"/api/events/{dept.id}/mirrored",
+        json={"salience": "important", "attendance_mode": "background"},
+        headers=acacia,
+    )
+    assert r.status_code == 200, r.text
+    assert (r.json()["salience"], r.json()["attendance_mode"]) == ("important", "background")
+    mirror(db, feed(("SUMMARY:Department meeting\n", "SUMMARY:Department meeting, renamed\n")))
+    r = client.get(f"/api/events/{dept.id}", headers=acacia).json()
+    assert r["title"] == "Department meeting, renamed"
+    assert (r["salience"], r["attendance_mode"]) == ("important", "background")
+
+
+def test_only_acacia_may_adjust_her_outlook_events(client, acacia, katie, db):
+    mirror(db, feed())
+    dept = outlook_rows(db)[DEPT]
+    r = client.patch(
+        f"/api/events/{dept.id}/mirrored", json={"salience": "important"}, headers=katie
+    )
+    assert r.status_code == 403
+    assert client.get(f"/api/events/{dept.id}", headers=acacia).json()["adjustable"] is True
+    assert client.get(f"/api/events/{dept.id}", headers=katie).json()["adjustable"] is False
+
+
+def test_an_outlook_events_facts_stay_read_only(client, acacia, db):
+    mirror(db, feed())
+    dept = outlook_rows(db)[DEPT]
+    r = client.patch(f"/api/events/{dept.id}/mirrored", json={"title": "Nope"}, headers=acacia)
+    assert r.status_code == 422
+    r = client.patch(f"/api/events/{dept.id}", json={"salience": "important"}, headers=acacia)
+    assert r.status_code == 403
+    assert client.get(f"/api/events/{dept.id}", headers=acacia).json()["adjustable"] is True
+
+
+def test_the_mirrored_endpoint_refuses_cals_own_events(client, acacia):
+    body = {
+        "calendar_id": "acacia",
+        "title": "Dentist",
+        "start_time": chi(2027, 1, 5, 9).isoformat(),
+        "end_time": chi(2027, 1, 5, 10).isoformat(),
+    }
+    ev = client.post("/api/events", json=body, headers=acacia).json()
+    assert ev["adjustable"] is False
+    r = client.patch(
+        f"/api/events/{ev['id']}/mirrored", json={"salience": "important"}, headers=acacia
+    )
+    assert r.status_code == 422  # the app's "bad request" (routes/events.py, _bad)
+
+
+def test_the_status_is_empty_before_the_mirror_has_ever_run(client, katie):
+    assert client.get("/api/outlook/status", headers=katie).json() == {
+        "last_attempt_at": None,
+        "last_success_at": None,
+        "last_error": None,
+        "event_count": None,
+        "stale": False,
+    }
+
+
+def test_the_status_is_stale_once_the_last_success_is_over_30_minutes_old(
+    client, katie, db, tmp_path
+):
+    path = tmp_path / "feed.ics"
+    path.write_bytes(feed())
+    outlook.sync(db, str(path))
+    status = client.get("/api/outlook/status", headers=katie).json()
+    assert (status["stale"], status["event_count"]) == (False, 4)
+    row = db.get(SyncStatus, "outlook")
+    row.last_success_at = datetime.now(UTC) - timedelta(minutes=31)
+    db.commit()
+    assert client.get("/api/outlook/status", headers=katie).json()["stale"] is True

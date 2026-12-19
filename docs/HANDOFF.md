@@ -1,10 +1,10 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2, Step 1 built: the mirror job). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2, Step 2 built: settings on Outlook events, "last updated"). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **The roadmap was rewritten on 2026-12-19** (DESIGN.md, Roadmap; DECISIONS rows of that date). Phase 2, the Outlook mirror: Step 1 is built and on dev, waiting on her check. The rules for her reports:
+**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **The roadmap was rewritten on 2026-12-19** (DESIGN.md, Roadmap; DECISIONS rows of that date). Phase 2, the Outlook mirror: Steps 1 and 2 are on dev; Step 2 is waiting on her check. The rules for her reports:
 
 - **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
 - **New features** go to dev first (`npm run export` in the working copy) and live only after she has checked them there.
@@ -48,13 +48,14 @@ What runs on church:
 ## Next actions, in order
 
 1. **Nothing is in flight.** Respond to her reports (rules above).
-2. **Phase 2, Step 1 (the mirror job) is built and on dev; waiting on Acacia's check** (HUMAN.md says what to look at). Plan: `docs/plans/2026-12-19-phase-2-outlook-mirror.md`.
-   - Built: `app/outlook.py`, the `sync_status` table (migration `c4e2a9d17b35`, applied to `cal_dev` only), `OUTLOOK_ICS_URL` in `config.py`, `deploy/cal-outlook.{service,timer}` (written, **not installed**; that's Step 3), dev's made-up feed `backend/dev/outlook-sample.ics`, and `tests/test_outlook.py` (20; 132 pytest in all).
-   - **The real link is now only in production's `~/srv/cal/.env`.** Dev's `.env` points `OUTLOOK_ICS_URL` at the made-up feed. The freshness poller (`~/.cache/cal-check/outlook/fresh.py`) reads production's `.env`.
-   - Dev was mirrored by hand: `cd backend && uv run python -m app.outlook` (6 events; the second run changes nothing). There's no timer on dev; run it by hand after changing the made-up feed.
-   - A dry run against the real feed (in memory, nothing written) parsed 247 events, 31 recurring, all 23 moved occurrences matched, no warnings: `cd ~/srv/cal/backend && .venv/bin/python -m app.outlook --dry-run` works once Step 3 has released the code.
-   - `~/.cache/cal-check/shot-outlook.js` screenshots dev (port 8000) with tokens minted into `tokens-dev.json` (mode 600; never print it).
-   - **Next after her check: Step 2** (setting salience and attendance on mirrored events; the "last updated" line).
+2. **Phase 2, Steps 1 and 2 are built and on dev; Step 2 is waiting on Acacia's check** (HUMAN.md says what to try). Plan: `docs/plans/2026-12-19-phase-2-outlook-mirror.md`. Step 1 passed her check ("It looks great").
+   - Step 1 built `app/outlook.py`, the `sync_status` table (migration `c4e2a9d17b35`, applied to `cal_dev` only), `OUTLOOK_ICS_URL` in `config.py`, `deploy/cal-outlook.{service,timer}` (written, **not installed**; that's Step 3), dev's made-up feed `backend/dev/outlook-sample.ics`, and `tests/test_outlook.py`.
+   - Step 2 built `PATCH /api/events/{id}/mirrored` (salience and attendance only, calendar owner only; `can_adjust_mirrored`), `EventOut.adjustable`, `GET /api/outlook/status` (`routes/outlook.py`, stale after 30 minutes), the details-view controls, `components/OutlookNotice.tsx`, and an Outlook section in Settings. 138 pytest; browser checks: `outlook.js` (25; needs `seed.py`, then `mirror.py sync`, both with `PYTHONPATH` set to `backend/`), and the other suites still pass (132).
+   - **The real link is only in production's `~/srv/cal/.env`.** Dev's `.env` points `OUTLOOK_ICS_URL` at the made-up feed. The freshness poller (`~/.cache/cal-check/outlook/fresh.py`) reads production's `.env`.
+   - **Dev has no mirror timer**, so its status goes stale 30 minutes after a run and dev then shows the warning. That's expected. Run it by hand: `cd backend && uv run python -m app.outlook`.
+   - A dry run against the real feed (in memory, nothing written) parsed 247 events, 31 recurring, all 23 moved occurrences matched, no warnings.
+   - `~/.cache/cal-check/shot-outlook.js` and `shot-outlook2.js` screenshot dev (port 8000) with tokens in `tokens-dev.json` (mode 600; never print it).
+   - **Next after her check: Step 3, the release.** `deploy/release.sh` (it migrates production), then link and enable `cal-outlook.timer` from `~/srv/cal/deploy/` and watch the first real run (`journalctl --user -u cal-outlook`; counts only). Then she checks her real work events on production.
 3. **"Send to work calendar" is Phase 7 now**, with the email setup (a domain we own on a plain IMAP/SMTP host; DECISIONS, 2026-12-19). Its design is settled; nothing to do until then.
 4. **Later phases** are in DESIGN's Roadmap, including the decisions due at each one. Phase 3's weekly widget is settled in outline (DECISIONS, 2026-12-19): fetch on the phone, a login-free 7-day endpoint of shared facts. Church's other accounts reading it is fine, your wife's FYI events show faded, and the Android guide was checked: the same model (V8 on the phone, fetch from the phone, no tokens). The two platforms make separate widgets with different code, so it's two builds. Android notes: Android 12+; loads are often ~10 minutes late; Battery Saver holds them until a tap; a widget can stop if Claude hasn't been opened online for 7 days. Its step 1 checks that the account offers an "Android widget" artifact type. To build one, use the `iphone-widget-builder` skill. `check.mjs` has no network, so take its sample replies from 127.0.0.1:8010 (church can't reach its own Service address). Don't plan native builds or sideloading: retired 2026-12-19.
 

@@ -122,6 +122,8 @@ class EventOut(BaseModel):
     # Per-viewer, filled in by the route for the requesting user.
     tag_id: int | None = None  # which of *your* tags this event is in
     editable: bool = False  # whether *you* can edit it
+    # A mirrored (Outlook) event whose salience and attendance *you* may set.
+    adjustable: bool = False
 
 
 class SplitOut(BaseModel):
@@ -203,3 +205,21 @@ class EventTagIn(BaseModel):
 class EventTagOut(BaseModel):
     event_id: uuid.UUID
     tag_id: int | None
+
+
+class MirroredUpdate(BaseModel):
+    """What may change on a mirrored (Outlook) event: how it shows, for the whole series."""
+
+    model_config = ConfigDict(extra="forbid")
+    salience: Salience | None = None
+    attendance_mode: AttendanceMode | None = None
+
+
+class OutlookStatusOut(BaseModel):
+    """How the Outlook mirror's last run went. All null if it has never run."""
+
+    last_attempt_at: datetime | None = None
+    last_success_at: datetime | None = None
+    last_error: str | None = None
+    event_count: int | None = None
+    stale: bool = False  # it has run, but not succeeded in the last 30 minutes

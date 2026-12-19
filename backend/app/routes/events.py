@@ -26,13 +26,14 @@ from sqlalchemy.orm import Session
 from app import recurrence
 from app.auth import CurrentUser
 from app.db import SessionDep
-from app.display import Viewer, display, editable, load_viewer
+from app.display import Viewer, adjustable, display, editable, load_viewer
 from app.models import Calendar, Event, EventException, EventTag, Source, User
-from app.permissions import can_edit_calendar, can_edit_event
+from app.permissions import can_adjust_mirrored, can_edit_calendar, can_edit_event
 from app.schemas import (
     EventCreate,
     EventOut,
     EventUpdate,
+    MirroredUpdate,
     OccurrenceEdit,
     OccurrenceOut,
     SplitOut,
@@ -240,7 +241,11 @@ def _event_out(session: Session, user: User, ev: Event) -> EventOut:
     """A series as stored, plus the requesting user's own tag and edit rights."""
     viewer = load_viewer(session, user, [ev.id])
     return EventOut.model_validate(ev).model_copy(
-        update={"tag_id": viewer.filed.get(ev.id), "editable": editable(viewer, ev)}
+        update={
+            "tag_id": viewer.filed.get(ev.id),
+            "editable": editable(viewer, ev),
+            "adjustable": adjustable(viewer, ev),
+        }
     )
 
 
@@ -332,6 +337,26 @@ def update_event(
     """Edit the whole series ("All"). Changing timing drops per-occurrence edits."""
     ev = _get_editable(session, user, event_id)
     _update_series(session, user, ev, body.model_dump(exclude_unset=True))
+    session.commit()
+    return _event_out(session, user, ev)
+
+
+@router.patch("/events/{event_id}/mirrored", response_model=EventOut)
+def update_mirrored(
+    event_id: uuid.UUID, body: MirroredUpdate, user: CurrentUser, session: SessionDep
+) -> EventOut:
+    """Set salience and attendance on a mirrored (Outlook) event, for the whole series.
+
+    Its facts stay read-only (they come from Outlook), and these two survive
+    re-polls. Only the owner of its calendar may (DECISIONS.md, 2026-12-19).
+    """
+    ev = _get(session, event_id)
+    if ev.source == Source.app:
+        raise _bad("Not a mirrored event; edit it with PATCH /events/{id}")
+    if not can_adjust_mirrored(session, user, ev):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only its calendar's owner can change this")
+    for key, value in body.model_dump(exclude_none=True).items():
+        setattr(ev, key, value)
     session.commit()
     return _event_out(session, user, ev)
 
