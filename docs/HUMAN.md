@@ -4,7 +4,7 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md); Phase 2a, the Outlook mirror, is next. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
+Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md); Phase 2, the Outlook mirror, is next. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
 
 ## Next time
 
@@ -15,12 +15,12 @@ Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md); Pha
 
 What's next, from the 2026-12-19 audit:
 
-- **2a.** Your work Outlook calendar, shown read-only, with you setting how Important each work event is.
-- **2b.** The shared "general" calendar, with your fiddly UI changes.
-- **3.** The web app on the home screen.
-- **4.** Notifications (Web Push).
-- **5.** Widgets through the Claude app.
-- **6.** Transitions, if they bother us.
+- **2.** Your work Outlook calendar, shown read-only, with you setting how Important each work event is.
+- **3.** A weekly widget (the next 7 days) through the Claude app.
+- **4.** The shared "general" calendar, with your fiddly UI changes.
+- **5.** The web app on the home screen.
+- **6.** Notifications (Web Push).
+- **7.** Transitions, if they bother us.
 
 ## To do
 
