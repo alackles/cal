@@ -46,21 +46,25 @@ def clock(dt: datetime) -> str:
 
 
 def entries(
-    occurrences: list[recurrence.Occurrence], first: date, days: int, tz: ZoneInfo
+    occurrences: list[tuple[str, recurrence.Occurrence]], first: date, days: int, tz: ZoneInfo
 ) -> list[dict]:
-    """One entry per (occurrence, local day it overlaps), all-day first, then by start."""
+    """One entry per (occurrence, local day it overlaps), all-day first, then by start.
+
+    Takes (calendar id, occurrence) pairs; the calendar becomes `who`, which the page turns
+    into a small A, K, or star."""
     out = []
     for n in range(days):
         day = first + timedelta(days=n)
         lo = datetime.combine(day, time(), tz).astimezone(UTC)
         hi = datetime.combine(day + timedelta(days=1), time(), tz).astimezone(UTC)
-        for occ in occurrences:
+        for who, occ in occurrences:
             if not (occ.start < hi and occ.end > lo):
                 continue
             starts_today = occ.start >= lo
             out.append(
                 {
                     "day": day.isoformat(),
+                    "who": who,
                     "title": " ".join(occ.title.split()),
                     # A timed event that began on an earlier day has no start label; the page shows
                     # "now" for anything under way.
@@ -104,7 +108,7 @@ def build(now: datetime | None = None) -> dict:
                 exceptions = list(
                     session.scalars(select(EventException).where(EventException.event_id == ev.id))
                 )
-            occurrences += recurrence.expand(ev, exceptions, lo, hi)
+            occurrences += [(ev.calendar_id, o) for o in recurrence.expand(ev, exceptions, lo, hi)]
     return {"date": today.isoformat(), "events": entries(occurrences, today, DAYS, tz)}
 
 

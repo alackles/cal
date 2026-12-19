@@ -11,9 +11,11 @@ CHI = ZoneInfo("America/Chicago")
 DAY = date(2026, 12, 19)
 
 
-def occ(title, start, end, all_day=False, mode="committed"):
+def occ(title, start, end, all_day=False, mode="committed", cal="acacia"):
     s, e = (datetime(*t, tzinfo=CHI).astimezone(UTC) for t in (start, end))
-    return Occurrence(uuid.uuid4(), s, s, e, all_day, title, None, None, mode, "fyi", [], False)
+    return cal, Occurrence(
+        uuid.uuid4(), s, s, e, all_day, title, None, None, mode, "fyi", [], False
+    )
 
 
 def test_times_read_like_a_wall_clock():
@@ -62,3 +64,16 @@ def test_events_outside_the_days_are_left_out_and_maybes_are_marked():
         CHI,
     )
     assert [(e["title"], e["maybe"]) for e in got] == [("Storytime", True)]
+
+
+def test_each_entry_says_whose_calendar_it_is_on():
+    got = entries(
+        [
+            occ("Swim", (2026, 12, 19, 9), (2026, 12, 19, 10), cal="charlie"),
+            occ("Haircut", (2026, 12, 19, 11), (2026, 12, 19, 12), cal="katie"),
+        ],
+        DAY,
+        1,
+        CHI,
+    )
+    assert [(e["title"], e["who"]) for e in got] == [("Swim", "charlie"), ("Haircut", "katie")]
