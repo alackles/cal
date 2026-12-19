@@ -26,7 +26,7 @@ What's next:
 
 ## To do
 
-- Nothing right now. Next: approve the Phase 3 plan when Claude brings it.
+- **Read and approve the Phase 3 plan** (`docs/plans/2026-12-19-phase-3-weekly-widget.md`). It has two questions for you: what a tap on the widget opens, and whether it's iPhone first.
 
 ## Done
 
