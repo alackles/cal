@@ -1,6 +1,6 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2 done: the Outlook mirror). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2 done: the Outlook mirror; then the TV's today pane). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
@@ -47,7 +47,7 @@ What runs on church:
 ## Next actions, in order
 
 1. **Nothing is in flight.** Respond to her reports (rules above).
-2. **Phase 3: the weekly widget.** Write the plan (`docs/plans/`) for her approval. Settled in outline (DECISIONS, 2026-12-19):
+2. **Phase 3: the weekly widget, starting with Katie's iPhone** (Acacia, 2026-12-19, after the TV pane). Write the plan (`docs/plans/`) for her approval first; she may want to scope it to the iPhone widget alone. Settled in outline (DECISIONS, 2026-12-19):
    - It fetches on the phone, from a login-free, read-only endpoint with the next 7 days of shared facts only: no tags, no private colors. Church's other accounts reading it is fine. Your wife's FYI events show, faded as in the web app.
    - Work events from the mirror now belong in it too. Private Outlook events never reach the feed, so they won't show anywhere.
    - One widget per phone: the iPhone and Android builders make separate widgets with different code, so it's two builds. Use the `iphone-widget-builder` skill for iPhone; Android's step 1 checks that the account offers an "Android widget" artifact type. Android notes: Android 12+; loads are often ~10 minutes late; Battery Saver holds them until a tap; a widget can stop if Claude hasn't been opened online for 7 days.
