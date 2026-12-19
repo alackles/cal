@@ -1,0 +1,21 @@
+# Production API for cal: uvicorn without reload, on localhost only. Tailscale
+# publishes it on the tailnet as svc:cal. It runs from its own clone of the
+# GitHub repo at ~/srv/cal, which deploy/release.sh updates; edits in the
+# working copy never reach it. Installed with:
+#   systemctl --user link /home/hub/srv/cal/deploy/cal.service
+#   systemctl --user enable --now cal
+# Settings and secrets come from ~/srv/cal/.env (its own login key; never the
+# dev one). Migrations run in release.sh, after a database copy, not here.
+[Unit]
+Description=cal production API
+After=postgres.service
+Wants=postgres.service
+
+[Service]
+WorkingDirectory=%h/srv/cal/backend
+ExecStart=%h/srv/cal/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8010
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 
+import { DevStrip } from '@/components/DevStrip';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useIsDark, usePalette } from '@/theme/useTheme';
 
@@ -38,8 +39,9 @@ function Routes() {
   }
   const signedIn = auth.status === 'signedIn';
   return (
-    <>
+    <View style={{ flex: 1 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <DevStrip />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg } }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" options={{ title: 'cal' }} />
@@ -54,6 +56,6 @@ function Routes() {
           <Stack.Screen name="login" options={{ title: 'Log in · cal' }} />
         </Stack.Protected>
       </Stack>
-    </>
+    </View>
   );
 }
