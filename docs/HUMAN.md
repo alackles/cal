@@ -4,32 +4,25 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
+Phase 1 done (2026-12-18). Phase 2 not planned yet. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
 
 ## Next time
 
-**Step 9: the real calendar is ready on church; three things from you.**
+**Phase 1 is done.** The real calendar is at `https://cal.<tailnet>.ts.net`. The old address (`cal-dev`) is now for trying things: it has made-up events and a yellow "Dev: made-up data" strip. Your passwords are the same on both.
 
-1. **Publish it on the tailnet.** From your own account (`ssh acacia@church`, or `su - acacia` from a hub shell):
+- Bug fixes go live as soon as Claude has fixed and checked them. New features show up on dev first, and go live after you've checked them there.
+- Every night at about 3:30 AM the calendar is copied: one plain copy on church (kept two weeks), and one encrypted copy in the private repo `alackles/cal-backups`.
 
-   ```sh
-   sudo tailscale serve --service=svc:cal --https=443 http://127.0.0.1:8010
-   ```
-
-   Then open `https://cal.<tailnet>.ts.net` on your phone and log in with your usual password. Your events are all there: it's the same database you've been using.
-2. **Tell Claude it works.** Then Claude moves dev onto made-up events. From that point, **dev is for trying things, and the new address is the real calendar.** Dev shows a yellow "Dev: made-up data" strip at the top so you can tell them apart. Swap your bookmark or home-screen icon to the new address.
-3. **Save the backup passphrase in your password manager.** Every night an encrypted copy of the calendar goes to the private GitHub repo `alackles/cal-backups`. Without the passphrase those copies can't be opened, so your password manager's copy is the one that matters if church is ever lost. To see it: `ssh hub@church cat ~/.config/cal/backup-passphrase`.
-
-Then send Katie the new address. She logs in with her usual password too.
+When you're ready, Phase 2 starts with a plan: your work Outlook calendar shown inside the app (read-only), and maybe the shared "general" calendar and the fiddly UI changes you mentioned.
 
 ## To do
 
-- [ ] **Run the `svc:cal` serve line** and log in at the new address (see above).
-- [ ] **Save the backup passphrase** in your password manager (see above).
-- [ ] **Send Katie the new address.**
+- [ ] **Save the backup passphrase** in your password manager. Without it the encrypted copies can't be opened, so this copy is what matters if church is ever lost. To see it: `ssh hub@church cat ~/.config/cal/backup-passphrase`.
+- [ ] **Send Katie the new address** (`https://cal.<tailnet>.ts.net`); she logs in with her usual password. Swap your own bookmark or home-screen icon too.
 
 ## Done
 
+- Phase 1, Step 9 check: done (2026-12-18). You ran the serve line and logged in on the real calendar: "It works!" **Phase 1 is done.**
 - Chose Step 9's details (2026-12-18): encrypted nightly copies in a private GitHub repo (a stopgap until whole-machine backups to your office drives), dev on made-up events once production takes over, and bug fixes going live straight away while new features wait for your check on dev.
 - Phase 1, Step 8 check: done (2026-12-18). A few fiddly UI changes to look at later, alongside the shared calendar in Phase 2.
 - Chose Step 8's details (2026-12-18): swatches rather than any color, a gear in place of the theme button (theme and Log out move into Settings), and "New tag…" in the event's tag dropdown.

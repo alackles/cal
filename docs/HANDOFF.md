@@ -1,22 +1,22 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (Step 9: production running on church, waiting on Acacia's serve line). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (Phase 1 done: production live, dev switched to made-up data). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-Phase 1, **Steps 0–8 built and checked. Step 9 (deploy) is mostly done**: production runs on church and is defined as `svc:cal`, but isn't published on the tailnet until Acacia runs the sudo serve line (HUMAN.md). Her Step 9 choices are in DECISIONS.md (2026-12-18). Until the switch below, **dev and production share the `cal` database, which holds the real events.** The feedback rules from Step 7 still hold:
+**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there. Katie hasn't yet (HUMAN.md). **Phase 2 isn't planned.** Wait for Acacia to start it; it begins with a plan for her approval. The rules for her reports:
 
 - **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
-- **New features** go live only after she has checked them on dev.
+- **New features** go to dev first (`npm run export` in the working copy) and live only after she has checked them there.
 - **Changes to agreed behavior:** bring them to her as a question; they get a DECISIONS row.
 - **Keep the running list of her reports below**, so it survives between sessions.
-- **Never write test events to the `cal` database** (production). Checks use the test database through a throwaway server.
+- **Never write test events to the `cal` database** (production). Dev's `cal_dev` holds only made-up events (`python -m app.sample_events add|remove`); checks use `cal_dev_test` through a throwaway server.
 - Work meetings stay out: Phase 2's Outlook mirror would duplicate them.
 
 What runs on church:
 
 - **Production:** user service `cal` (uvicorn, no reload) on 127.0.0.1:8010, from its own clone at `~/srv/cal` (its own `.env`, mode 600, its own login key). `deploy/release.sh [commit]` ships what's pushed to GitHub; `~/srv/cal-releases.log` lists what went live. First release: `a0a881f`. Rolling back code = releasing an older commit; a migration is undone from the `cal-pre-release-*` copy the script makes.
-- **Dev:** user service `cal-dev` (uvicorn with reload) on 127.0.0.1:8000, `svc:cal-dev`, from the working copy. It serves `app/dist`, so `npm run export` reaches dev at once. **Don't export a build to dev until the switch:** it has the "Dev: made-up data" strip, and dev still holds real data.
+- **Dev:** user service `cal-dev` (uvicorn with reload) on 127.0.0.1:8000, `svc:cal-dev`, from the working copy, on the `cal_dev` database (made-up events, plus both users' rows copied from production so the passwords match). It serves `app/dist`, so `npm run export` reaches dev at once. It shows the "Dev: made-up data" strip.
 - **Backups:** `cal-backup.timer`, about 3:30 AM. A plain dump in `~/.local/share/cal-backups` (14 days), and an encrypted one (gpg AES-256, passphrase in `~/.config/cal/backup-passphrase`, mode 600, never print it) committed and pushed from the clone in `~/.local/share/cal-backups-offsite` to the private repo `alackles/cal-backups`. A decrypt round trip was checked: byte-identical. For a manual copy: `pg_dump -h "$XDG_RUNTIME_DIR/postgres" -Fc -f <file> cal`.
 
 ## Feedback log
@@ -47,15 +47,9 @@ What runs on church:
 
 ## Next actions, in order
 
-1. **Wait for Acacia** to run the serve line and log in at `https://cal.<tailnet>.ts.net`. Then check `tailscale status --json | jq '.Self.CapMap."service-host"'`, and add `svc:cal` to the registry in `~/apps/CLAUDE.md`.
-2. **Switch dev to its own database** (only after she has logged in on production):
-   - `CREATE DATABASE cal_dev OWNER cal` (psql on the socket, SQL on stdin).
-   - Point the working copy's `.env` `DATABASE_URL` at `cal_dev`, editing it with a script that prints nothing. Restart `cal-dev`; its ExecStartPre migrates the empty database.
-   - Copy only the `users` rows from `cal` (so the same passwords work), then run the seed for the calendars and colors, then the made-up sample events (`backend/app/sample_events.py`).
-   - `npm run export`, so dev gets the strip. Confirm dev shows no real events.
-   - Tests and `~/.cache/cal-check` then use `cal_dev_test` (they derive `<db>_test`; the conftest creates it). Drop the old `cal_test` afterwards.
-3. **Phase 1 verification** (DECISIONS, Step 9 conventions): the suites on the released commit, plus both of them logging in on production.
-4. **Phase-boundary drift note:** reread SPEC.md, write the DECISIONS row (CLAUDE.md, "Phase boundaries"). Then update the hub's project table and the `www` card, and tell her Phase 1 is done.
+1. **Nothing is in flight.** Respond to her reports (rules above). Two to-dos are hers (HUMAN.md): saving the backup passphrase, and sending Katie the new address. If Katie reports trouble logging in, check `journalctl --user -u cal`.
+2. **When Acacia starts Phase 2,** write its plan (`docs/plans/`) for approval. Inputs: the SPEC's Phase 2, as amended (read-only `.ics` mirror of her Outlook, 2026-11-14; Windows time zone names, see Gotchas); the shared "meta layer" calendar (Later, below), deferred to Phase 2; her unlisted "fiddly UI changes" from the Step 8 check (ask for them); and the drift note's open items.
+3. **Later phases, from the drift note:** at Phase 4, decide whether your wife's FYI events appear on the widget at all; at Phase 5, whether Charlie reminders go only to the parent taking her.
 
 ## Later (raised by Acacia, not scheduled)
 

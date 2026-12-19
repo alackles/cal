@@ -28,7 +28,7 @@ Clients: web (desktop browser), Android, and iOS, with home screen widgets and p
 
 ## Status
 
-Phase 1 of 6, in progress. The backend works (login, events, recurring events with "this one / this and following / all" edits, private tags and colors) and is tested. The web app shows a read-only week, day, and list view; creating and editing events in it comes next.
+Phase 1 of 6 is done (December 2026): the household uses the web app for real. It runs on a home server, reachable only over the family's private network (Tailscale), with nightly encrypted backups. You can create and edit events, including recurring ones ("this one / this and following / all"), mark how much your wife needs to notice something, say who's taking Charlie, and keep private tags and colors. Next is Phase 2: showing Acacia's work calendar inside it, read-only.
 
 ## For coders
 

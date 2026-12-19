@@ -54,7 +54,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
   - Per-device view settings, all in localStorage: hidden calendars, Week or List as the opening view, and the theme (match device, light, dark) [2026-12-18]. Today's section of the list leaves out events that have ended [2026-12-18]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
 - **Database:** Postgres 18 on church, in the `hub` account's own cluster: one user service (`postgres.service`, its unit tracked in the hub repo) shared by hub apps. cal has its own `cal` role and database. TCP on 127.0.0.1 only, with password auth, because other accounts share the box. No Docker [2026-12-15].
 
-## Architecture (planned, as amended)
+## Architecture (running, and planned)
 
 - **Hosting:** everything runs on `church`, the household's Arch server, as user-level services of the `hub` account. Production is the Tailscale Service `svc:cal`; dev is `svc:cal-dev`. Both are tailnet-only, with TLS from Tailscale. No VPS, domain, or reverse proxy [2026-12-15].
 - **Production** [2026-12-18]: user service `cal` (127.0.0.1:8010, `svc:cal`), run from its own clone at `~/srv/cal`, so only pushed code goes live. `deploy/release.sh` ships a commit: install, build, copy the database, migrate, restart, health check. It keeps the `cal` database, which holds the real events; dev uses `cal_dev`, with made-up events only, and shows a "Dev: made-up data" strip. Bug fixes go live once fixed and checked; new features after Acacia checks them on dev.
@@ -64,4 +64,4 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 
 ## Where things stand
 
-Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 and 2026-12-18 rows. Steps 0–8 built and checked; Step 9 deployed on church, waiting on the tailnet serve line and the switch of dev to its own database. See HANDOFF.md for the next action.
+Phase 1 is done (2026-12-18): production runs as `svc:cal` and holds the real events. The drift note against SPEC.md is in DECISIONS.md. Phase 2 (the Outlook mirror, maybe the shared calendar) isn't planned yet. See HANDOFF.md for the next action.
