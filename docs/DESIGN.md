@@ -45,6 +45,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
   - `app/display.py`: the per-viewer `display` block on every occurrence (color, own tag, treatment, dashed, editable, source badge). It reads only the viewer's own rows.
   - `app/permissions.py`: who may edit what. Anything else that needs edit rights calls it.
   - `app/outlook.py` [2026-12-19]: the Outlook mirror. Parses the feed (`icalendar`; Windows zones mapped to IANA), reconciles `source=outlook` rows by UID (facts only; salience and attendance set on insert), rebuilds their exceptions from RECURRENCE-ID and EXDATE, and records each run in `sync_status`. A failed, non-calendar, or empty feed changes nothing. `--dry-run` parses and prints counts only.
+  - `app/routes/widget.py` [2026-12-19]: `GET /api/widget/{acacia,katie}`, the weekly widget's feed. No login (the tailnet is the gate); the next 7 days, shared facts only, with `treatment` as that person sees it.
   - `app/tv.py` [2026-12-19]: today's events for Windowsill, the TV's home screen. Writes `cal.json` and pushes it onto the TV over adb when it changed (`cal-tv.timer`, every 5 minutes, production only). All three calendars, every event in full: the TV has no viewer.
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
@@ -82,4 +83,4 @@ Replaces SPEC.md's build order [2026-12-19]; the widget moved up the same day. E
 
 ## Where things stand
 
-Phases 1 and 2 are done (2026-12-18 and 2026-12-19): production runs as `svc:cal`, holds the real events, and mirrors Acacia's work Outlook every 5 minutes. Both drift notes against SPEC.md are in DECISIONS.md. Phase 3 (the weekly widget) is next and isn't planned yet. See HANDOFF.md for the next action.
+Phases 1 and 2 are done (2026-12-18 and 2026-12-19): production runs as `svc:cal`, holds the real events, and mirrors Acacia's work Outlook every 5 minutes. Both drift notes against SPEC.md are in DECISIONS.md. Phase 3 (the weekly widget) is under way: plan in `docs/plans/2026-12-19-phase-3-weekly-widget.md`; its endpoint is built. See HANDOFF.md for the next action.

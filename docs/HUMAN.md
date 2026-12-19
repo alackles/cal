@@ -26,10 +26,11 @@ What's next:
 
 ## To do
 
-- **Read and approve the Phase 3 plan** (`docs/plans/2026-12-19-phase-3-weekly-widget.md`). It has two questions for you: what a tap on the widget opens, and whether it's iPhone first.
+- **Phase 3, Step 1 check:** open `https://cal-dev.<tailnet>.ts.net/api/widget/katie` (dev's made-up events) and see whether it holds what the widget should know. Then it goes live.
 
 ## Done
 
+- Approved the Phase 3 plan (2026-12-19): iPhone first, a Claude app chat builds the widget from Claude's brief, rows open their event and the title opens the calendar, the TV's A/K/C colors.
 - **Phase 2 done** (2026-12-19). Checked your real work events on production: "It looks great."
 - Phase 2, Step 3: released (2026-12-19). The mirror runs on production every 5 minutes.
 - Phase 2, Step 2 check (2026-12-19): asked for FYI/Important and Plan/Maybe to sit under Edit like everything else (done); otherwise "looks great". Gave the go-ahead to release.

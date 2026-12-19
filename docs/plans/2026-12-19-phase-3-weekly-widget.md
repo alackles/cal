@@ -1,6 +1,6 @@
 # Plan: Phase 3, the weekly widget (Katie's iPhone first)
 
-*Draft for Acacia's approval, 2026-12-19. Once approved, not edited; divergences go in DECISIONS.md.*
+*Approved by Acacia 2026-12-19 (DECISIONS.md rows of that date). Not edited after approval; divergences go in DECISIONS.md.*
 
 ## Why
 
@@ -16,11 +16,11 @@ A weekly widget is the most helpful thing for the household right now (DECISIONS
 
 ## Decided in this plan's conversation (Acacia, 2026-12-19)
 
-1. **iPhone first**, for Katie. Android is a later, separate widget on the same endpoint. *(Claude's reading of "that makes sense"; confirm.)*
+1. **iPhone first**, for Katie. Android is a later, separate widget on the same endpoint. Confirmed: "iphone first, Android later".
 2. **This Claude Code session can't publish a widget.** Publishing needs an artifact tool that only Claude app chats have. So Claude writes a **brief and a sample reply** here, and a chat in the Claude app designs, builds, and publishes the widget from them. Katie shares the account, so the widget can be placed on her phone.
 3. **Each event row opens that event** in the web app (`/event/<id>?at=…`).
 4. **The whose-it-is marks use the TV's colors**: sage A, blush K, mustard C.
-5. **A tap on the widget, or a small part of it, opens the whole web calendar.** *(Open: see "Questions" below.)*
+5. **Both kinds of tap:** each event row opens its event, and the title line opens the whole web calendar (a tap anywhere else probably opens the Claude app). Confirmed: "Yes, both".
 
 ## Steps (each ends with a check by Acacia)
 
@@ -49,14 +49,10 @@ A weekly widget is the most helpful thing for the household right now (DECISIONS
 - Open a new chat in the newest Claude app (iOS 26.4 or later), paste the brief, and attach the sample. The chat builds and publishes it. Then place it on the Home Screen.
 - **Check:** on Katie's Home Screen, it shows the real week. Tapping a row opens that event in Safari, and the header opens the calendar. If fetching over Tailscale fails, bring back what it says. (Katie runs Tailscale always-on, so it should work, but this is the first time a widget reads the tailnet.)
 
-## Questions for Acacia
+## Notes
 
-- **Taps.** In a Claude widget, a tap anywhere that isn't a link probably opens the Claude app, not the calendar. Two choices:
-  - rows open their event, and the title line ("This week") opens the calendar;
-  - the whole widget opens the calendar, and rows don't open events.
-
-  The first is my suggestion.
-- **Safari sign-in.** Links open Safari, so Katie needs to be signed in to cal there. Today that's probably already true. Once Phase 5's home-screen web app exists, Safari and that app keep separate sign-ins.
+- **Safari sign-in.** Links open Safari, so Katie needs to be signed in to cal there. Once Phase 5's home-screen web app exists, Safari and that app keep separate sign-ins.
+- **Ended events.** The feed keeps all of today; the widget drops today's events that have ended, by `end` against its own clock, like the list view (DECISIONS, 2026-12-18). The brief says so.
 
 ## Not in this phase
 
