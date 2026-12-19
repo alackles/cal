@@ -1,0 +1,10 @@
+[Unit]
+Description=cal: today's events onto the TV, every 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+RandomizedDelaySec=20s
+
+[Install]
+WantedBy=timers.target

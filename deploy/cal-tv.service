@@ -1,0 +1,16 @@
+# Today's events for Windowsill, the TV's home screen (backend/app/tv.py), production only.
+# Runs from the production clone, reads the `cal` database, and pushes cal.json onto the
+# TV over adb when it changed. Installed with:
+#   systemctl --user link /home/hub/srv/cal/deploy/cal-tv.service /home/hub/srv/cal/deploy/cal-tv.timer
+#   systemctl --user enable --now cal-tv.timer
+# Logs (counts only, never titles): journalctl --user -u cal-tv
+[Unit]
+Description=cal: today's events onto the TV
+After=postgres.service
+Requires=postgres.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/srv/cal/backend
+ExecStart=%h/srv/cal/backend/.venv/bin/python -m app.tv
+TimeoutStartSec=3min

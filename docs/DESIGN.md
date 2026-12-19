@@ -45,6 +45,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
   - `app/display.py`: the per-viewer `display` block on every occurrence (color, own tag, treatment, dashed, editable, source badge). It reads only the viewer's own rows.
   - `app/permissions.py`: who may edit what. Anything else that needs edit rights calls it.
   - `app/outlook.py` [2026-12-19]: the Outlook mirror. Parses the feed (`icalendar`; Windows zones mapped to IANA), reconciles `source=outlook` rows by UID (facts only; salience and attendance set on insert), rebuilds their exceptions from RECURRENCE-ID and EXDATE, and records each run in `sync_status`. A failed, non-calendar, or empty feed changes nothing. `--dry-run` parses and prints counts only.
+  - `app/tv.py` [2026-12-19]: today's events for Windowsill, the TV's home screen. Writes `cal.json` and pushes it onto the TV over adb when it changed (`cal-tv.timer`, every 5 minutes, production only). Acacia's calendar only, for now.
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
 - `app/`: the Expo app (SDK 58, Expo Router, TypeScript, TanStack Query). Web only so far. The API process serves its static export at `/` (the API is under `/api`).
@@ -77,7 +78,7 @@ Replaces SPEC.md's build order [2026-12-19]; the widget moved up the same day. E
 - **6. Notifications over Web Push:** a push-only service worker, an interface for `reminder_minutes`, alerts for your wife's Important events. Charlie reminders go to both of us [2026-12-19].
 - **7. Email on church, and "Send to work calendar"** [2026-12-19]: a domain we own on a plain mail host, then the switch. Includes a round-trip test of whether Exchange keeps cal's UID in the published feed.
 - **8. Transitions,** if they ever bother us.
-- **Someday:** natural-language quick-add (`claude -p`); a calendar panel on the TV (`~/apps/TODO.md`).
+- **Someday:** natural-language quick-add (`claude -p`). (The TV's "today" pane is built [2026-12-19].)
 
 ## Where things stand
 
