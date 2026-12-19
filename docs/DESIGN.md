@@ -45,7 +45,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
   - `app/display.py`: the per-viewer `display` block on every occurrence (color, own tag, treatment, dashed, editable, source badge). It reads only the viewer's own rows.
   - `app/permissions.py`: who may edit what. Anything else that needs edit rights calls it.
   - `app/outlook.py` [2026-12-19]: the Outlook mirror. Parses the feed (`icalendar`; Windows zones mapped to IANA), reconciles `source=outlook` rows by UID (facts only; salience and attendance set on insert), rebuilds their exceptions from RECURRENCE-ID and EXDATE, and records each run in `sync_status`. A failed, non-calendar, or empty feed changes nothing. `--dry-run` parses and prints counts only.
-  - `app/tv.py` [2026-12-19]: today's events for Windowsill, the TV's home screen. Writes `cal.json` and pushes it onto the TV over adb when it changed (`cal-tv.timer`, every 5 minutes, production only). Acacia's calendar only, for now.
+  - `app/tv.py` [2026-12-19]: today's events for Windowsill, the TV's home screen. Writes `cal.json` and pushes it onto the TV over adb when it changed (`cal-tv.timer`, every 5 minutes, production only). All three calendars, every event in full: the TV has no viewer.
   - Times are stored as UTC instants, truncated to whole seconds. All-day events run local midnight to local midnight, end exclusive.
 - `backend/tests/`: pure recurrence tests, plus API tests against Postgres in a separate `<db>_test` database.
 - `app/`: the Expo app (SDK 58, Expo Router, TypeScript, TanStack Query). Web only so far. The API process serves its static export at `/` (the API is under `/api`).

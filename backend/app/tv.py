@@ -28,9 +28,9 @@ from zoneinfo import ZoneInfo
 
 from app import config, recurrence
 
-# Acacia's calendar only, for now (her events plus her Outlook mirror). The others are
-# "katie" and "charlie".
-CALENDARS = ("acacia",)
+# The whole household (Acacia, 2026-12-19). The TV has no viewer, so every event shows in full:
+# no FYI fading, and no "who's taking Charlie".
+CALENDARS = ("acacia", "katie", "charlie")
 DAYS = 2  # today and tomorrow, so a missed push around midnight still shows the new day
 
 TV_WEB = (
