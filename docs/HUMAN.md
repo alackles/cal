@@ -8,25 +8,29 @@ Phase 1 in progress (plan: `docs/plans/2026-11-14-phase-1-backend-and-web.md`). 
 
 ## Next time
 
-**Step 8 is ready: settings and tags.** Reload the page, then try:
+**Step 9: the real calendar is ready on church; three things from you.**
 
-- **The gear (⚙)** at the top right opens **Settings**. The theme button is gone; the theme is in Settings now, along with **Log out**.
-- **Calendar colors:** tap a calendar and pick a swatch. Only you see your colors; Katie's stay hers.
-- **Tags:** "+ New tag", then tap a tag to rename it, recolor it, or delete it. A tagged event takes the tag's color.
-- **Tagging an event:** the **Tag** row on the form, or **Your tag** on an event's details. The details one works on Katie's events too, since tags only change your own view. The dropdown ends with **New tag…** to make one on the spot.
-- A repeating event: changing only its tag doesn't ask "which ones". A tag always covers the whole series.
-- **Clock:** 12-hour or 24-hour, for your account on every device.
-- **On your phone:** the "?" now sits beside the gear, and + New is a "+", so nothing gets cut off.
-- **Sign in as Katie** to see that none of your tags or colors show up there.
+1. **Publish it on the tailnet.** From your own account (`ssh acacia@church`, or `su - acacia` from a hub shell):
 
-Anything odd, bring it to Claude, same as before. Your events are still copied every night at about 3:30 AM to a folder on church, kept for two weeks.
+   ```sh
+   sudo tailscale serve --service=svc:cal --https=443 http://127.0.0.1:8010
+   ```
+
+   Then open `https://cal.<tailnet>.ts.net` on your phone and log in with your usual password. Your events are all there: it's the same database you've been using.
+2. **Tell Claude it works.** Then Claude moves dev onto made-up events. From that point, **dev is for trying things, and the new address is the real calendar.** Dev shows a yellow "Dev: made-up data" strip at the top so you can tell them apart. Swap your bookmark or home-screen icon to the new address.
+3. **Save the backup passphrase in your password manager.** Every night an encrypted copy of the calendar goes to the private GitHub repo `alackles/cal-backups`. Without the passphrase those copies can't be opened, so your password manager's copy is the one that matters if church is ever lost. To see it: `ssh hub@church cat ~/.config/cal/backup-passphrase`.
+
+Then send Katie the new address. She logs in with her usual password too.
 
 ## To do
 
-- [ ] **Choose where nightly backups go** (needed by Step 9). Somewhere off church; never the GitHub repo, which is public. A copy already stays on church each night.
+- [ ] **Run the `svc:cal` serve line** and log in at the new address (see above).
+- [ ] **Save the backup passphrase** in your password manager (see above).
+- [ ] **Send Katie the new address.**
 
 ## Done
 
+- Chose Step 9's details (2026-12-18): encrypted nightly copies in a private GitHub repo (a stopgap until whole-machine backups to your office drives), dev on made-up events once production takes over, and bug fixes going live straight away while new features wait for your check on dev.
 - Phase 1, Step 8 check: done (2026-12-18). A few fiddly UI changes to look at later, alongside the shared calendar in Phase 2.
 - Chose Step 8's details (2026-12-18): swatches rather than any color, a gear in place of the theme button (theme and Log out move into Settings), and "New tag…" in the event's tag dropdown.
 - Entered the household's real events (2026-12-18); you'll keep using it and reporting issues.

@@ -33,7 +33,7 @@ mkdir -p "$backups"
 
 systemctl --user restart cal
 i=0
-until curl -fsS -o /dev/null http://127.0.0.1:8010/api/health; do
+until curl -fs -o /dev/null http://127.0.0.1:8010/api/health; do
     i=$((i + 1))
     if [ "$i" -ge 20 ]; then
         echo "Health check failed; see: journalctl --user -u cal" >&2

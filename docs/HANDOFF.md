@@ -1,22 +1,23 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (after building Step 8: settings and tags). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (Step 9: production running on church, waiting on Acacia's serve line). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-Phase 1, **Steps 0–8 built.** Step 7 was checked by Acacia on 2026-12-18 (DECISIONS.md). **Step 8 (settings and tags) is built and waiting on her check**; HUMAN.md says what to try. She's using the app for real, so the feedback rules from Step 7 still hold (DECISIONS.md, 2026-12-18):
+Phase 1, **Steps 0–8 built and checked. Step 9 (deploy) is mostly done**: production runs on church and is defined as `svc:cal`, but isn't published on the tailnet until Acacia runs the sudo serve line (HUMAN.md). Her Step 9 choices are in DECISIONS.md (2026-12-18). Until the switch below, **dev and production share the `cal` database, which holds the real events.** The feedback rules from Step 7 still hold:
 
-- **Bugs** (it does something other than what was agreed): fix them straight away and tell her.
+- **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
+- **New features** go live only after she has checked them on dev.
 - **Changes to agreed behavior:** bring them to her as a question; they get a DECISIONS row.
 - **Keep the running list of her reports below**, so it survives between sessions.
-- **The dev database holds real data.** Never write test events to it, and don't add the sample events back.
-- At Step 9, production takes over this database, and dev gets a new empty one.
+- **Never write test events to the `cal` database** (production). Checks use the test database through a throwaway server.
 - Work meetings stay out: Phase 2's Outlook mirror would duplicate them.
 
-The dev stack runs on church:
+What runs on church:
 
-- **Postgres:** the `cal` database, holding real events. Backed up nightly at about 3:30 AM to `~/.local/share/cal-backups` (14 days) by `cal-backup.timer` (`deploy/`). Restore with `pg_restore -h "$XDG_RUNTIME_DIR/postgres" -d <empty db> <file>`. `deploy/backup.sh` needs `PGHOST` from its unit; for a manual copy run `pg_dump -h "$XDG_RUNTIME_DIR/postgres" -Fc -f <file> cal` (as before the salience migration).
-- **Dev API:** user service `cal-dev` (uvicorn with reload), live on the tailnet as `svc:cal-dev`. It serves `app/dist` at `/`, so a rebuild (`npm run export`) reaches her on her next reload.
+- **Production:** user service `cal` (uvicorn, no reload) on 127.0.0.1:8010, from its own clone at `~/srv/cal` (its own `.env`, mode 600, its own login key). `deploy/release.sh [commit]` ships what's pushed to GitHub; `~/srv/cal-releases.log` lists what went live. First release: `a0a881f`. Rolling back code = releasing an older commit; a migration is undone from the `cal-pre-release-*` copy the script makes.
+- **Dev:** user service `cal-dev` (uvicorn with reload) on 127.0.0.1:8000, `svc:cal-dev`, from the working copy. It serves `app/dist`, so `npm run export` reaches dev at once. **Don't export a build to dev until the switch:** it has the "Dev: made-up data" strip, and dev still holds real data.
+- **Backups:** `cal-backup.timer`, about 3:30 AM. A plain dump in `~/.local/share/cal-backups` (14 days), and an encrypted one (gpg AES-256, passphrase in `~/.config/cal/backup-passphrase`, mode 600, never print it) committed and pushed from the clone in `~/.local/share/cal-backups-offsite` to the private repo `alackles/cal-backups`. A decrypt round trip was checked: byte-identical. For a manual copy: `pg_dump -h "$XDG_RUNTIME_DIR/postgres" -Fc -f <file> cal`.
 
 ## Feedback log
 
@@ -37,22 +38,24 @@ The dev stack runs on church:
 
 - **2026-12-18, Step 8 check.** "Step 8 looks good to me from here": events add and show properly on both calendars. She has "a few things I'd like to change", "fiddly UI changes" to look at once we're in the plumbing for the shared "general" calendar (Phase 2). Not listed yet; ask for them when that work starts. **Step 8 done; Step 9 go-ahead given.**
 
-## What Step 8 built
+## What Step 9 built
 
-- No backend changes: tags, colors, and `PATCH /api/me` were all there from Steps 4 and 7.
-- `app/settings.tsx`: calendar colors (tap a calendar to open its swatches), your tags (tap to edit, "+ New tag"), clock (saves to the account and updates `auth.me` via `setMe`), theme (per device), and Log out.
-- `theme/swatches.ts`: the 12 swatches, with their contrast check noted. `components/SwatchPicker.tsx`, `TagDialog.tsx` (new / rename / recolor / delete with a confirm), and `TagPicker.tsx` (a dropdown ending in "New tag…").
-- `FormState.tag_id` is kept out of `changes()`. `new.tsx` creates the event and then files it. `edit.tsx` files first and edits second, and a tag-only change asks no scope. The details view has a "Your tag" row that saves at once.
-- Header: `SettingsButton` (gear) replaced `ThemeButton` (deleted). Log out left the header and the guide. Under 640px the "?" sits beside the gear and + New is "+" (CalendarScreen, TopBar).
-- `useKeys` ignores keys while any `aria-modal` dialog is open. `useEventMutation` and the new `useLookMutation` (for tags and colors) also accept a function, to run a few requests in order.
-- **Checks:** `settings.js`, 35 checks, including Katie never seeing Acacia's tags through any screen. The 97 older ones still pass.
+- `deploy/cal.service` (linked from `~/srv/cal/deploy/`, enabled), `deploy/release.sh`, and `backup.sh` extended with the encrypted push.
+- `components/DevStrip.tsx`: a thin "Dev: made-up data" strip, shown only when the hostname starts with `cal-dev.` (so not in production, and not in the checks on 127.0.0.1). The root layout wraps the Stack in a View for it.
+- `svc:cal` defined through the Tailscale API (tag `tag:hub-app`). The serve config was snapshotted first in `~/apps/.tailscale/`.
+- **Checks:** all 132 browser checks and 112 pytest pass on the released code; `~/.cache/cal-check/shot-dev.js` (7) checks the strip via `--host-resolver-rules`, against a scratch build in `~/.cache/cal-check/dist` (serve with `WEB_DIST` set to it). Production passed read-only checks: health, `/` and a deep link, 401 without login, a wrong password refused.
 
 ## Next actions, in order
 
-1. **Wait for Acacia's Step 8 check** (HUMAN.md, "Try this"). Log what she says in the feedback list.
-2. **Keep responding to her reports** (rules at the top). Log each in the feedback list.
-3. **When she says Step 8 is done,** record it in HUMAN.md and DECISIONS.md, then Step 9 once she gives the go-ahead.
-4. **Step 9:** deploy as `svc:cal`. Production **takes over the dev database** (don't seed it fresh). Development gets a new empty database, and `cal-backup` should then dump the production one. Off-box backups still need Acacia's choice of destination. Then the Phase 1 verification list in the plan, and the phase-boundary drift note (CLAUDE.md).
+1. **Wait for Acacia** to run the serve line and log in at `https://cal.<tailnet>.ts.net`. Then check `tailscale status --json | jq '.Self.CapMap."service-host"'`, and add `svc:cal` to the registry in `~/apps/CLAUDE.md`.
+2. **Switch dev to its own database** (only after she has logged in on production):
+   - `CREATE DATABASE cal_dev OWNER cal` (psql on the socket, SQL on stdin).
+   - Point the working copy's `.env` `DATABASE_URL` at `cal_dev`, editing it with a script that prints nothing. Restart `cal-dev`; its ExecStartPre migrates the empty database.
+   - Copy only the `users` rows from `cal` (so the same passwords work), then run the seed for the calendars and colors, then the made-up sample events (`backend/app/sample_events.py`).
+   - `npm run export`, so dev gets the strip. Confirm dev shows no real events.
+   - Tests and `~/.cache/cal-check` then use `cal_dev_test` (they derive `<db>_test`; the conftest creates it). Drop the old `cal_test` afterwards.
+3. **Phase 1 verification** (DECISIONS, Step 9 conventions): the suites on the released commit, plus both of them logging in on production.
+4. **Phase-boundary drift note:** reread SPEC.md, write the DECISIONS row (CLAUDE.md, "Phase boundaries"). Then update the hub's project table and the `www` card, and tell her Phase 1 is done.
 
 ## Later (raised by Acacia, not scheduled)
 
@@ -94,6 +97,7 @@ The dev stack runs on church:
 - **Accessibility props on web.** react-native-web reads `aria-*` props (`aria-checked`, etc.) and ignores `accessibilityState`. `focusable={false}` doesn't remove a Pressable from the tab order there; use `tabIndex={-1}`.
 - **React Native 0.88 refs.** Use `useRef<ComponentRef<typeof X>>(null)`.
 - **Pressable hover styles** need the callback typed `({ pressed, hovered }: { pressed: boolean; hovered?: boolean })` to typecheck.
+- **Two clones.** Edit only `~/apps/cal`. `~/srv/cal` is production, detached at a released commit; never edit it, only `release.sh` changes it.
 - **The database.**
   - Service: `systemctl --user {status,restart} postgres`.
   - Superuser access: `psql -h "$XDG_RUNTIME_DIR/postgres" -d cal` (peer auth as `hub`).

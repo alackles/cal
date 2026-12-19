@@ -56,12 +56,12 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 
 ## Architecture (planned, as amended)
 
-- **Hosting:** everything runs on `church`, the household's Arch server, as user-level services of the `hub` account. Production is the Tailscale Service `svc:cal`; a dev API is `svc:cal-dev`. Both are tailnet-only, with TLS from Tailscale. No VPS, domain, or reverse proxy [2026-12-15].
-- **Backups:** a nightly `pg_dump` to an off-box destination, not yet chosen [2026-12-15]. Meanwhile a nightly copy stays on church (`deploy/cal-backup.timer`, 14 days) [2026-12-18].
-- **Production takes over the dev database** at Step 9, so the real events entered during Step 7 carry over; development then gets a new empty one [2026-12-18].
+- **Hosting:** everything runs on `church`, the household's Arch server, as user-level services of the `hub` account. Production is the Tailscale Service `svc:cal`; dev is `svc:cal-dev`. Both are tailnet-only, with TLS from Tailscale. No VPS, domain, or reverse proxy [2026-12-15].
+- **Production** [2026-12-18]: user service `cal` (127.0.0.1:8010, `svc:cal`), run from its own clone at `~/srv/cal`, so only pushed code goes live. `deploy/release.sh` ships a commit: install, build, copy the database, migrate, restart, health check. It keeps the `cal` database, which holds the real events; dev uses `cal_dev`, with made-up events only, and shows a "Dev: made-up data" strip. Bug fixes go live once fixed and checked; new features after Acacia checks them on dev.
+- **Backups** [2026-12-18]: nightly at about 3:30 AM (`deploy/backup.sh`, `cal-backup.timer`). A plain copy stays on church for 14 days; an encrypted one (gpg, AES-256) goes to the private repo `alackles/cal-backups`. The passphrase is on church and in Acacia's password manager. A stopgap until whole-machine backups.
 - **Outlook mirror (Phase 2):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. Read-only.
 - **Clients:** one Expo (React Native) codebase for web (Phase 1), then Android and iOS. Widgets come in Phase 4; whether they work on a free Apple account is untested.
 
 ## Where things stand
 
-Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 and 2026-12-18 rows. Steps 0–8 are built (Step 7 checked 2026-12-18; Step 8 waiting on Acacia's check). The dev database holds the household's real events. See HANDOFF.md for the current step and next action.
+Phase 1, following `docs/plans/2026-11-14-phase-1-backend-and-web.md`, with Step 9 (deploy) amended by the 2026-12-15 and 2026-12-18 rows. Steps 0–8 built and checked; Step 9 deployed on church, waiting on the tailnet serve line and the switch of dev to its own database. See HANDOFF.md for the next action.
