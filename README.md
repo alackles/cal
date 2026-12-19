@@ -22,17 +22,17 @@ One of us also has a work Outlook calendar that has to stay accurate so colleagu
 | **Who's taking Charlie** | On Charlie's events, which of you is taking her: you, your wife, both, or nobody yet (shown with a "?"). It sets how the event looks to each of you, in place of salience. |
 | **Attendance mode** (`committed` / `background`) | Background events show up as dashed, lighter "maybe" blocks. You can promote a single occurrence ("we're going this week") without changing the whole series. |
 | **Three calendars** | One each for Acacia, Katie, and Charlie. Charlie's is fully shared. |
-| **Outlook bridge** | Work events come in read-only, from Outlook's published calendar link. Nothing is pushed back to Outlook. |
+| **Outlook bridge** | Work events come in read-only from Outlook's published calendar link, checked every 5 minutes. Acacia sets how much each one matters to Katie, and whether it's a plan or a maybe. Later, any event can be sent to her work calendar as an emailed invite, so it counts as busy there. |
 
-Clients: web (desktop browser), Android, and iOS, with home screen widgets and push reminders.
+Clients: the web app, on computers and from phones' home screens, with a weekly widget through the Claude app and Web Push reminders planned. No App Store builds.
 
 ## Status
 
-Phase 1 of 6 is done (December 2026): the household uses the web app for real. It runs on a home server, reachable only over the family's private network (Tailscale), with nightly encrypted backups. You can create and edit events, including recurring ones ("this one / this and following / all"), mark how much your wife needs to notice something, say who's taking Charlie, and keep private tags and colors. Next is Phase 2: showing Acacia's work calendar inside it, read-only.
+Phases 1 and 2 of 8 are done (December 2026). The household uses the web app for real. It runs on a home server, reachable only over the family's private network (Tailscale), with nightly encrypted backups. You can create and edit events, including recurring ones ("this one / this and following / all"), mark how much your wife needs to notice something, say who's taking Charlie, and keep private tags and colors. Acacia's work Outlook calendar shows up inside it, read-only, within a few minutes of a change. Next is Phase 3: a weekly widget. The whole roadmap is in `docs/DESIGN.md`.
 
 ## For coders
 
-**Stack:** FastAPI + PostgreSQL backend, hosted on a home server and reachable only over our Tailscale network. A small worker that polls Outlook's published `.ics` feed. One Expo (React Native) codebase for iOS, Android, and web.
+**Stack:** FastAPI + PostgreSQL backend, hosted on a home server and reachable only over our Tailscale network. A small job (`app/outlook.py`, on a systemd timer) that mirrors Outlook's published `.ics` feed. One Expo (React Native) codebase, built for the web.
 
 **Running the backend:** you need [uv](https://docs.astral.sh/uv/) and a Postgres you can reach (we run 18).
 
@@ -41,6 +41,7 @@ Phase 1 of 6 is done (December 2026): the household uses the web app for real. I
 3. `uv run uvicorn app.main:app --port 8000 --reload`. The interactive API docs are at `/api/docs`; every API route is under `/api`.
 4. `uv run pytest`.
 5. Optional: `uv run python -m app.sample_events add` fills the current and next week with made-up events to look at; `remove` takes them out again (it only touches its own).
+6. Optional: `uv run python -m app.outlook` mirrors the feed in `OUTLOOK_ICS_URL` (the example `.env` points at a made-up one); `--dry-run` only parses it and prints counts.
 
 **Running the web app:** it's an Expo (React Native Web) app in `app/`, needing Node 22+.
 

@@ -4,35 +4,34 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md). Phase 2, the Outlook mirror, is live on production, waiting on your check there. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
+Phases 1 and 2 done (2026-12-18, 2026-12-19). The roadmap is in DESIGN.md; Phase 3, the weekly widget, is next. Building one step at a time, with a check from you after each.
 
 ## Next time
 
-**Phase 1 is done.** The real calendar is at `https://cal.<tailnet>.ts.net`. The old address (`cal-dev`) is now for trying things: it has made-up events and a yellow "Dev: made-up data" strip. Your passwords are the same on both.
+The real calendar is at `https://cal.<tailnet>.ts.net`. The other address (`cal-dev`) is for trying things: it has made-up events (including a made-up Outlook calendar) and a yellow "Dev: made-up data" strip. Your passwords are the same on both.
 
+- **Your work Outlook calendar** is copied in every 5 minutes. Change work events in Outlook. In cal, Edit only sets whether Katie sees one as FYI or Important, and whether it's a plan or a maybe. Settings → Outlook says when it last updated; the calendar warns you if it falls more than 30 minutes behind. Private Outlook events don't come through.
+- Don't enter work meetings by hand; they'd show twice.
 - Bug fixes go live as soon as Claude has fixed and checked them. New features show up on dev first, and go live after you've checked them there.
 - Every night at about 3:30 AM the calendar is copied: one plain copy on church (kept two weeks), and one encrypted copy in the private repo `alackles/cal-backups`.
 
-What's next, from the 2026-12-19 audit:
+What's next:
 
-- **2.** Your work Outlook calendar, shown read-only, with you setting how Important each work event is.
 - **3.** A weekly widget (the next 7 days) through the Claude app.
-- **4.** The shared "general" calendar, with your fiddly UI changes.
+- **4.** The shared Household calendar, with your fiddly UI changes.
 - **5.** The web app on the home screen.
 - **6.** Notifications (Web Push).
-- **7.** Email on church (a domain we own, on a plain mail host), and "Send to work calendar".
+- **7.** Email on church (a domain you own, on a plain mail host), and "Send to work calendar".
 - **8.** Transitions, if they bother us.
 
 ## To do
 
-- **Check your real work events on production** (`https://cal.<tailnet>.ts.net`). The mirror now copies your Outlook calendar every 5 minutes.
-  - Spot-check a few against Outlook: a repeating one, one where a single meeting was moved, an all-day one, and one in another time zone if you have it.
-  - Try Edit on one: set it Important or Maybe, and check it sticks a few minutes later.
-  - Settings → Outlook should say it updated within the last 5 minutes.
-  - Anything you'd entered by hand that's also in Outlook will now show twice; delete the hand-entered one.
+- Nothing right now. Next: approve the Phase 3 plan when Claude brings it.
 
 ## Done
 
+- **Phase 2 done** (2026-12-19). Checked your real work events on production: "It looks great."
+- Phase 2, Step 3: released (2026-12-19). The mirror runs on production every 5 minutes.
 - Phase 2, Step 2 check (2026-12-19): asked for FYI/Important and Plan/Maybe to sit under Edit like everything else (done); otherwise "looks great". Gave the go-ahead to release.
 - Phase 2, Step 1 check (2026-12-19): "It looks great." The mirror job reads the made-up feed correctly on dev.
 - Approved the Phase 2 plan (2026-12-19): polls every 5 minutes, work events arrive as Plans, "last updated" in Settings with a warning only when stale, and you check the real work events on production. Chose your own domain on a plain mail host for church's email, and moved it and "Send to work calendar" to Phase 7.
