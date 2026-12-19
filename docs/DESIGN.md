@@ -29,7 +29,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 ## Non-goals
 
 - User management, invitations, sharing beyond the two of us, anything product-shaped.
-- Writing to Outlook: no busy blocks pushed out, no Microsoft Graph, no Azure app [2026-11-14].
+- Microsoft Graph or an Azure app. The only writes to Outlook are emailed invites for events marked "Send to work calendar" [2026-12-19].
 - A paid Apple Developer account [2026-11-14], and native app builds at all. Phones use the web app from the home screen; widgets come through the Claude app [2026-12-19].
 - Any notification channel but Web Push [2026-12-19].
 - Public internet exposure. The app lives on the tailnet only [2026-12-15].
@@ -61,13 +61,14 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 - **Production** [2026-12-18]: user service `cal` (127.0.0.1:8010, `svc:cal`), run from its own clone at `~/srv/cal`, so only pushed code goes live. `deploy/release.sh` ships a commit: install, build, copy the database, migrate, restart, health check. It keeps the `cal` database, which holds the real events; dev uses `cal_dev`, with made-up events only, and shows a "Dev: made-up data" strip. Bug fixes go live once fixed and checked; new features after Acacia checks them on dev.
 - **Backups** [2026-12-18]: nightly at about 3:30 AM (`deploy/backup.sh`, `cal-backup.timer`). A plain copy stays on church for 14 days; an encrypted one (gpg, AES-256) goes to the private repo `alackles/cal-backups`. The passphrase is on church and in Acacia's password manager. A stopgap until whole-machine backups.
 - **Outlook mirror (Phase 2):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. The facts are read-only; Acacia sets their salience and attendance, which survive re-polls, for a whole series only [2026-12-19].
+- **Send to work calendar (Phase 2):** a switch on every event, for both of us, on any event (no edit rights needed, like tags). On, cal emails Acacia's work address an invite with the real title; edits send updates, off or delete sends a cancellation. The mirror must recognize these and not pull them back in [2026-12-19].
 - **Clients:** the Expo codebase, built for the web only. Phones run it from the home screen [2026-12-19].
 
 ## Roadmap
 
 Replaces SPEC.md's build order [2026-12-19]; the widget moved up the same day. Each phase starts with a plan for Acacia's approval.
 
-- **2. Outlook mirror.** Step 0: test how fresh the published feed is. Then poll it, mirror read-only with Acacia-set salience and attendance (whole series only), Windows zone names mapped to IANA, moved occurrences mapped to exceptions, and a "last updated" line.
+- **2. Outlook mirror.** Step 0: test how fresh the published feed is. Then poll it, mirror read-only with Acacia-set salience and attendance (whole series only), Windows zone names mapped to IANA, moved occurrences mapped to exceptions, and a "last updated" line. Then "Send to work calendar" by emailed invite, which needs email from church [2026-12-19].
 - **3. A weekly widget through the Claude app** (the next 7 days). It fetches on the phone, from a login-free, read-only endpoint that returns shared facts only, no tags or private colors [2026-12-19]. Your wife's FYI events show, faded as in the web app. One widget per phone: the iPhone and Android builders make separate widgets, with different code, and both fetch on the phone.
 - **4. The Household calendar** (family visiting, holidays, maybe `town/`'s picks), a shared meta layer with its own plan and mockups. No salience. Committing to a town event marks it visually; the mockups decide how [2026-12-19]. It undoes the "three calendars" non-goal, so it needs its own decision. Acacia's fiddly UI changes come here.
 - **5. Home-screen web app:** manifest and icon, plus the phone fixes (44pt touch targets, the view switch wrapping at 360px).
