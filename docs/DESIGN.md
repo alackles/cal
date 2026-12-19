@@ -21,7 +21,8 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 ## Principles
 
 - "Just works" beats "robust." The simplest mechanism that meets the need: polling before queues, last-write-wins before merging.
-- No subscriptions or fees to run our own app. Open, self-maintained tooling over convenience, even at extra maintenance cost [2026-11-14].
+- No subscriptions or fees to run our own app. Open, self-maintained tooling over convenience, even at extra maintenance cost [2026-11-14]. Exception: a Claude subscription is always acceptable (`claude -p`, Claude widgets) [2026-12-19].
+- On a home server, simple beats resilient: no offline mode; when church is down, the calendar is down [2026-12-19].
 - Tests are sized to the stakes: recurrence, timezones, permissions, tag privacy, and Outlook round-trips get real tests; CRUD plumbing doesn't. Test names are plain-English sentences about behavior.
 - The repo is public. No secrets, no real calendar data, no tailnet hostnames.
 
@@ -29,8 +30,8 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 
 - User management, invitations, sharing beyond the two of us, anything product-shaped.
 - Writing to Outlook: no busy blocks pushed out, no Microsoft Graph, no Azure app [2026-11-14].
-- A paid Apple Developer account. Katie's iPhone gets a sideloaded build, re-signed by us [2026-11-14].
-- Server push to iOS. Reminders there are local notifications; partner alerts go through Web Push to a home-screen web app [2026-11-14].
+- A paid Apple Developer account [2026-11-14], and native app builds at all. Phones use the web app from the home screen; widgets come through the Claude app [2026-12-19].
+- Any notification channel but Web Push [2026-12-19].
 - Public internet exposure. The app lives on the tailnet only [2026-12-15].
 - Importing Outlook categories as tags.
 - User-defined calendars beyond the three.
@@ -51,7 +52,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
   - Times follow each account's own clock (12h or 24h, `users.clock`), through `useFmt()` [2026-12-18]. The form's date and time pickers are the browser's own, so they follow the device's format instead.
   - Timed events are drawn in the device's zone; a notice shows when that isn't Chicago. All-day events keep their own dates anywhere (`lib/zones.ts`) [2026-12-18].
   - Settings (`/settings`, the gear top right) [2026-12-18]: calendar colors and tags, both from a fixed set of swatches (`theme/swatches.ts`); the account's 12h/24h clock; this device's theme; Log out. Tags are picked on the event form and the details view (`components/TagPicker.tsx`, with "New tag…" in place); a tag change saves on its own, before any other edit.
-  - Per-device view settings, all in localStorage: hidden calendars, Week or List as the opening view, and the theme (match device, light, dark) [2026-12-18]. Today's section of the list leaves out events that have ended [2026-12-18]. `src/lib/` is the API client, the login token store (localStorage on web; secure-store on phones later), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
+  - Per-device view settings, all in localStorage: hidden calendars, Week or List as the opening view, and the theme (match device, light, dark) [2026-12-18]. Today's section of the list leaves out events that have ended [2026-12-18]. `src/lib/` is the API client, the login token store (localStorage), and auth. `src/theme/` has light and dark tokens; every text pair clears WCAG AA.
 - **Database:** Postgres 18 on church, in the `hub` account's own cluster: one user service (`postgres.service`, its unit tracked in the hub repo) shared by hub apps. cal has its own `cal` role and database. TCP on 127.0.0.1 only, with password auth, because other accounts share the box. No Docker [2026-12-15].
 
 ## Architecture (running, and planned)
@@ -59,9 +60,21 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 - **Hosting:** everything runs on `church`, the household's Arch server, as user-level services of the `hub` account. Production is the Tailscale Service `svc:cal`; dev is `svc:cal-dev`. Both are tailnet-only, with TLS from Tailscale. No VPS, domain, or reverse proxy [2026-12-15].
 - **Production** [2026-12-18]: user service `cal` (127.0.0.1:8010, `svc:cal`), run from its own clone at `~/srv/cal`, so only pushed code goes live. `deploy/release.sh` ships a commit: install, build, copy the database, migrate, restart, health check. It keeps the `cal` database, which holds the real events; dev uses `cal_dev`, with made-up events only, and shows a "Dev: made-up data" strip. Bug fixes go live once fixed and checked; new features after Acacia checks them on dev.
 - **Backups** [2026-12-18]: nightly at about 3:30 AM (`deploy/backup.sh`, `cal-backup.timer`). A plain copy stays on church for 14 days; an encrypted one (gpg, AES-256) goes to the private repo `alackles/cal-backups`. The passphrase is on church and in Acacia's password manager. A stopgap until whole-machine backups.
-- **Outlook mirror (Phase 2):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. Read-only.
-- **Clients:** one Expo (React Native) codebase for web (Phase 1), then Android and iOS. Widgets come in Phase 4; whether they work on a free Apple account is untested.
+- **Outlook mirror (Phase 2a):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. The facts are read-only; Acacia sets their salience, which also survives re-polls [2026-12-19].
+- **Clients:** the Expo codebase, built for the web only. Phones run it from the home screen [2026-12-19].
+
+## Roadmap
+
+Replaces SPEC.md's build order [2026-12-19]. Each phase starts with a plan for Acacia's approval.
+
+- **2a. Outlook mirror.** Step 0: test how fresh the published feed is. Then poll it, mirror read-only with Acacia-set salience, Windows zone names mapped to IANA, moved occurrences mapped to exceptions, and a "last updated" line.
+- **2b. Shared meta-layer calendar** (family visiting, holidays, maybe `town/`'s picks), its own plan with mockups. It undoes the "three calendars" non-goal, so it needs its own decision. Acacia's fiddly UI changes come here.
+- **3. Home-screen web app:** manifest and icon, plus the phone fixes (44pt touch targets, the view switch wrapping at 360px).
+- **4. Notifications over Web Push:** a push-only service worker, an interface for `reminder_minutes`, alerts for your wife's Important events. Decide whether Charlie reminders go only to the parent taking her.
+- **5. Widgets through the Claude app** (iPhone and Android). First find out where a widget fetches its data: on the phone it can reach the tailnet; from Anthropic's servers it can't. Decide whether your wife's FYI events show. Fallback: a native Android widget.
+- **6. Transitions,** if they ever bother us.
+- **Someday:** natural-language quick-add (`claude -p`); a calendar panel on the TV (`~/apps/TODO.md`).
 
 ## Where things stand
 
-Phase 1 is done (2026-12-18): production runs as `svc:cal` and holds the real events. The drift note against SPEC.md is in DECISIONS.md. Phase 2 (the Outlook mirror, maybe the shared calendar) isn't planned yet. See HANDOFF.md for the next action.
+Phase 1 is done (2026-12-18): production runs as `svc:cal` and holds the real events. The drift note against SPEC.md is in DECISIONS.md. The roadmap was rewritten on 2026-12-19; Phase 2a isn't planned yet. See HANDOFF.md for the next action.

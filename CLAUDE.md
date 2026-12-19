@@ -18,8 +18,8 @@ What's waiting on the human:
 
 - Exactly two users, forever. Hardcoding the household is fine.
 - Prefer the simplest mechanism that meets the need. Mention the fancier option in a sentence if it'd earn its keep later.
-- No subscriptions or recurring fees to run our own app (DESIGN.md, Principles). Don't re-suggest a paid Apple account as "easier."
-- Follow the spec's phase order. Each phase should end with something usable. Within a phase, work one plan step at a time; each step ends with a check by Acacia.
+- No subscriptions or recurring fees to run our own app (DESIGN.md, Principles); a Claude subscription is always fine. Don't re-suggest a paid Apple account as "easier."
+- Follow the phase order in DESIGN.md's Roadmap (it replaced SPEC.md's build order, 2026-12-19). Each phase should end with something usable. Within a phase, work one plan step at a time; each step ends with a check by Acacia.
 - Tests are sized to the stakes (DESIGN.md, Principles).
 - The repo is public. Never commit `.env`, the JWT secret, the Outlook `.ics` link, signing keys, database dumps, real calendar data, or tailnet hostnames (write `<tailnet>.ts.net`). Seed data and fixtures use made-up events.
 

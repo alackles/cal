@@ -1,10 +1,10 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-18 (Phase 1 done: production live, dev switched to made-up data). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (look-ahead audit: roadmap rewritten in DESIGN.md). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **Phase 2 isn't planned.** Wait for Acacia to start it; it begins with a plan for her approval. The rules for her reports:
+**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **The roadmap was rewritten on 2026-12-19** (DESIGN.md, Roadmap; DECISIONS rows of that date). Phase 2a, the Outlook mirror, is next and isn't planned yet; it begins with a plan for her approval. The rules for her reports:
 
 - **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
 - **New features** go to dev first (`npm run export` in the working copy) and live only after she has checked them there.
@@ -47,13 +47,14 @@ What runs on church:
 
 ## Next actions, in order
 
-1. **Nothing is in flight.** Respond to her reports (rules above). Acacia has saved the backup passphrase and sent Katie the new address (2026-12-18). If Katie reports trouble logging in, check `journalctl --user -u cal`. Acacia will start Phase 2 in a new session.
-2. **When Acacia starts Phase 2,** write its plan (`docs/plans/`) for approval. Inputs: the SPEC's Phase 2, as amended (read-only `.ics` mirror of her Outlook, 2026-11-14; Windows time zone names, see Gotchas); the shared "meta layer" calendar (Later, below), deferred to Phase 2; her unlisted "fiddly UI changes" from the Step 8 check (ask for them); and the drift note's open items.
-3. **Later phases, from the drift note:** at Phase 4, decide whether your wife's FYI events appear on the widget at all; at Phase 5, whether Charlie reminders go only to the parent taking her.
+1. **Nothing is in flight.** Respond to her reports (rules above).
+2. **Phase 2a, Step 0: the freshness test**, before any mirror code. Acacia first puts the published Outlook link in `cal/.env` as `OUTLOOK_ICS_URL` (HUMAN.md; it's a secret, so never ask for it in chat and never print it). Then she adds an Outlook event and you poll the link until it shows up. Log the lag in a DECISIONS row (it closes the 2026-12-19 freshness prediction).
+3. **Then the Phase 2a plan** (`docs/plans/`), for approval. Inputs: DESIGN's Roadmap; Acacia sets salience on mirrored events, and it survives re-polls (2026-12-19). Open for the plan: attendance mode on mirrored events, and per-occurrence salience on a recurring Outlook series. Also Windows zone names and RECURRENCE-ID (Gotchas), and a "last updated" line.
+4. **Later phases** are in DESIGN's Roadmap, including the decisions due at each one. Phase 5 starts by finding out where a Claude widget fetches its data; this session has the `iphone-widget-builder` and `android-widget-builder` skills for that. Don't plan native builds or sideloading: retired 2026-12-19.
 
 ## Later (raised by Acacia, not scheduled)
 
-- **A shared "meta layer" calendar (Phase 2).** For events that belong to none of us: family visiting, holidays, maybe town events. "Distinct than just 'a third person' … like a meta layer." Ideas Claude floated, none decided: draw it as a backdrop (tinted days, a band, holiday names on day headers) rather than blocks; timed things default to maybes; `town/`'s picks arrive as suggestions you add, via the same ICS reading as the Outlook mirror; holidays from a local list (e.g. the Python `holidays` package), not a feed; a name like "Around" or "Household". Open: its name, whether it has salience, and what committing to a town event does. Mockups were offered for when it comes up. It undoes a DESIGN non-goal, so it needs its own decision.
+- **A shared "meta layer" calendar (Phase 2b).** Acacia's fiddly UI changes come with it; ask for them then. For events that belong to none of us: family visiting, holidays, maybe town events. "Distinct than just 'a third person' … like a meta layer." Ideas Claude floated, none decided: draw it as a backdrop (tinted days, a band, holiday names on day headers) rather than blocks; timed things default to maybes; `town/`'s picks arrive as suggestions you add, via the same ICS reading as the Outlook mirror; holidays from a local list (e.g. the Python `holidays` package), not a feed; a name like "Around" or "Household". Open: its name, whether it has salience, and what committing to a town event does. Mockups were offered for when it comes up. It undoes a DESIGN non-goal, so it needs its own decision.
 
 - **Location autocomplete** for "Where". Start with places already used in your own events; after that, a free OpenStreetMap search such as Photon. Not Nominatim (its usage policy forbids search-as-you-type), and nothing paid.
 - **Form time pickers show AM/PM on her phone** even though she uses 24h. That's Firefox following the phone's language, not its clock setting. Agreed behavior (follow the device), so left alone; if it bothers her, a typed time field or our own picker would fix it.

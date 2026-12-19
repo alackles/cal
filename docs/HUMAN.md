@@ -4,7 +4,7 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 done (2026-12-18). Phase 2 not planned yet. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
+Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md); Phase 2a, the Outlook mirror, is next. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
 
 ## Next time
 
@@ -13,14 +13,22 @@ Phase 1 done (2026-12-18). Phase 2 not planned yet. Building one step at a time,
 - Bug fixes go live as soon as Claude has fixed and checked them. New features show up on dev first, and go live after you've checked them there.
 - Every night at about 3:30 AM the calendar is copied: one plain copy on church (kept two weeks), and one encrypted copy in the private repo `alackles/cal-backups`.
 
-When you're ready, Phase 2 starts with a plan: your work Outlook calendar shown inside the app (read-only), and maybe the shared "general" calendar and the fiddly UI changes you mentioned.
+What's next, from the 2026-12-19 audit:
+
+- **2a.** Your work Outlook calendar, shown read-only, with you setting how Important each work event is.
+- **2b.** The shared "general" calendar, with your fiddly UI changes.
+- **3.** The web app on the home screen.
+- **4.** Notifications (Web Push).
+- **5.** Widgets through the Claude app.
+- **6.** Transitions, if they bother us.
 
 ## To do
 
-(nothing right now)
+- **For the Outlook freshness test:** put your published Outlook calendar link (the `.ics` one) in `~/apps/cal/.env` as a new line, `OUTLOOK_ICS_URL=<the link>`. Do it yourself rather than pasting it into chat: it's a secret. Then tell Claude, and be ready to add a test event in Outlook.
 
 ## Done
 
+- Look-ahead audit (2026-12-19). Roadmap rewritten: no native app builds (home-screen web app, widgets through the Claude app), Web Push only, no offline mode or onboarding, Claude always an acceptable subscription, you set salience on your work events, and no separate testing step for Katie.
 - Saved the backup passphrase in your password manager, and sent Katie the new address (2026-12-18).
 - Phase 1, Step 9 check: done (2026-12-18). You ran the serve line and logged in on the real calendar: "It works!" **Phase 1 is done.**
 - Chose Step 9's details (2026-12-18): encrypted nightly copies in a private GitHub repo (a stopgap until whole-machine backups to your office drives), dev on made-up events once production takes over, and bug fixes going live straight away while new features wait for your check on dev.
