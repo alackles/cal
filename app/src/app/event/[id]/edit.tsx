@@ -1,6 +1,8 @@
 /**
  * Editing an event. For a repeating one, saving asks which ones to change:
  * This one / This and following / All (DESIGN.md, Recurring edits).
+ * An Outlook event opens the form in its mirrored mode: only how it shows here
+ * can change, for the whole series, so there's no question to ask.
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -32,11 +34,12 @@ export default function EditEvent() {
   );
   const editable = useMemo(() => calendars.data?.filter((c) => c.editable) ?? [], [calendars.data]);
 
-  if (occ.error || series.error || (series.data && !series.data.editable)) {
+  const allowed = series.data && (series.data.editable || series.data.adjustable);
+  if (occ.error || series.error || (series.data && !allowed)) {
     return (
       <View style={{ flex: 1, padding: space(4), gap: space(3), alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: p.ink, fontSize: type.body + 1 }}>
-          {series.data && !series.data.editable ? 'You can’t edit this event.' : 'This event isn’t here anymore.'}
+          {series.data && !allowed ? 'You can’t edit this event.' : 'This event isn’t here anymore.'}
         </Text>
         <Button label="Back to the calendar" onPress={backToCalendar} />
       </View>
@@ -65,7 +68,23 @@ export default function EditEvent() {
       { onSuccess: backToCalendar },
     );
 
+  // Outlook: salience and attendance go to their own endpoint, for the whole series.
+  const saveMirrored = (f: FormState) => {
+    const body = {
+      ...(f.salience !== initial.salience && { salience: f.salience }),
+      ...(f.attendance !== initial.attendance && { attendance_mode: f.attendance }),
+    };
+    save.mutate(
+      async () => {
+        await retag(f);
+        if (Object.keys(body).length) await send({ method: 'PATCH', path: `/events/${ev.id}/mirrored`, body });
+      },
+      { onSuccess: backToCalendar },
+    );
+  };
+
   const onSave = (f: FormState) => {
+    if (ev.source === 'outlook') return saveMirrored(f);
     const c = changes(initial, f);
     if (!c.any) return f.tag_id !== initial.tag_id ? commit(f, null) : back();
     if (!ev.recurrence_rule) return commit(f, 'all');
@@ -110,6 +129,7 @@ export default function EditEvent() {
         onCancel={back}
         onSave={onSave}
         paused={!!asking}
+        mirrored={ev.source === 'outlook'}
       />
       <ChoiceDialog
         open={!!asking}

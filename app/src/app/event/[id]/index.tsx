@@ -2,9 +2,9 @@
  * One event: what it is and when, plus Edit, Delete, and for a "maybe" the
  * button to make it a plan. `/event/<id>?at=<original_start>` picks the
  * occurrence (a one-off event's original_start is its start).
- * Your wife's events and Outlook ones are read-only here, except that on your
- * own Outlook events you set how they show: FYI / Important and Plan / Maybe,
- * for the whole series (DECISIONS.md, 2026-12-19). Those save on their own.
+ * Your wife's events and Outlook ones are read-only here. Your own Outlook
+ * events still have Edit, which opens the form in its mirrored mode: FYI /
+ * Important and Plan / Maybe, for the whole series (DECISIONS.md, 2026-12-19).
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -12,7 +12,6 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 
 import { Button } from '@/components/Button';
 import { ChoiceDialog, type Choice } from '@/components/ChoiceDialog';
-import { Segmented } from '@/components/Segmented';
 import { TagPicker } from '@/components/TagPicker';
 import { useAuth } from '@/lib/auth';
 import { addDays, sameDay } from '@/lib/dates';
@@ -20,7 +19,7 @@ import { takingCharlie, wifeOf } from '@/lib/household';
 import { back, tagRequest, useBackToCalendar, useEventMutation, type Request } from '@/lib/eventActions';
 import { useCalendarColors, useCalendars, useEvent, useOccurrence, utc } from '@/lib/queries';
 import { describeRepeat, parseRule } from '@/lib/repeat';
-import type { EventOut, Occurrence } from '@/lib/types';
+import type { Occurrence } from '@/lib/types';
 import { useFmt } from '@/lib/useFmt';
 import { useKeys } from '@/lib/useKeys';
 import { radius, space, type } from '@/theme/tokens';
@@ -41,7 +40,8 @@ export default function EventDetails() {
 
   const edit = () => router.push(`/event/${id}/edit?at=${encodeURIComponent(at)}`);
   const ready = occ.data && series.data && calendars.data && colors.data;
-  useKeys(ready && series.data?.editable ? { e: edit, Escape: back } : { Escape: back });
+  const canEdit = !!(series.data?.editable || series.data?.adjustable);
+  useKeys(ready && canEdit ? { e: edit, Escape: back } : { Escape: back });
 
   if (occ.error || series.error) {
     return (
@@ -107,16 +107,10 @@ export default function EventDetails() {
       : yours
         ? `Your wife sees it as ${o.salience === 'fyi' ? 'FYI (faded)' : 'important'}.`
         : `${cal?.name ?? 'Your wife'} marked it ${o.salience === 'fyi' ? 'FYI' : 'important'}.`;
-  // Your own Outlook events: the facts are Outlook's, but how they show is yours.
-  const mirrored = (body: Partial<Pick<EventOut, 'salience' | 'attendance_mode'>>): Request => ({
-    method: 'PATCH',
-    path: `/events/${id}/mirrored`,
-    body,
-  });
   const readOnly =
     ev.source === 'outlook'
       ? ev.adjustable
-        ? 'From Outlook: its time and details change there. How it shows here is yours, for every time it repeats.'
+        ? 'From Outlook: its time and details change there. Edit sets how it shows here.'
         : `From ${cal?.name ?? 'your wife'}’s Outlook, so it changes there.`
       : !ev.editable
         ? `On ${cal?.name ?? 'your wife'}’s calendar, so only she can change it.`
@@ -142,7 +136,8 @@ export default function EventDetails() {
       <Text style={[styles.when, { color: p.ink }]}>{when}</Text>
       {recurring && (
         <Text style={[styles.text, { color: p.ink }]}>
-          ↻ {describeRepeat(parseRule(ev.recurrence_rule, new Date(ev.start_time), ev.timezone), new Date(ev.start_time))}
+          ↻{' '}
+          {describeRepeat(parseRule(ev.recurrence_rule, new Date(ev.start_time), ev.timezone), new Date(ev.start_time))}
           {o.is_exception ? ' · this one was changed from the usual' : ''}
         </Text>
       )}
@@ -151,37 +146,7 @@ export default function EventDetails() {
         <Text style={[styles.notes, { color: p.ink, borderColor: p.line }]}>{o.description}</Text>
       ) : null}
 
-      {ev.adjustable && (
-        <View style={styles.adjust}>
-          <View style={styles.tagRow}>
-            <Text style={[styles.text, styles.adjustLabel, { color: p.ink }]}>For your wife</Text>
-            <Segmented
-              label="For your wife"
-              value={ev.salience}
-              disabled={change.isPending}
-              onChange={(salience) => change.mutate(mirrored({ salience }))}
-              options={[
-                { value: 'fyi', label: 'FYI' },
-                { value: 'important', label: 'Important' },
-              ]}
-            />
-          </View>
-          <View style={styles.tagRow}>
-            <Text style={[styles.text, styles.adjustLabel, { color: p.ink }]}>Plan or maybe</Text>
-            <Segmented
-              label="Plan or maybe"
-              value={ev.attendance_mode}
-              disabled={change.isPending}
-              onChange={(attendance_mode) => change.mutate(mirrored({ attendance_mode }))}
-              options={[
-                { value: 'committed', label: 'Plan' },
-                { value: 'background', label: 'Maybe' },
-              ]}
-            />
-          </View>
-        </View>
-      )}
-      {!ev.adjustable && (salience || o.attendance_mode === 'background') && (
+      {(salience || o.attendance_mode === 'background') && (
         <View style={styles.facts}>
           {salience && <Text style={[styles.text, { color: p.inkMuted }]}>{salience}</Text>}
           {o.attendance_mode === 'background' && (
@@ -202,6 +167,11 @@ export default function EventDetails() {
         </Text>
       )}
 
+      {ev.adjustable && (
+        <View style={styles.buttons}>
+          <Button label="Edit" onPress={edit} />
+        </View>
+      )}
       {ev.editable && (
         <View style={styles.buttons}>
           <Button label="Edit" onPress={edit} />
@@ -263,8 +233,6 @@ const styles = StyleSheet.create({
   text: { fontSize: type.body + 1, lineHeight: 21 },
   notes: { fontSize: type.body + 1, lineHeight: 21, borderLeftWidth: 3, paddingLeft: space(3) },
   facts: { gap: space(1) },
-  adjust: { gap: space(2) },
-  adjustLabel: { minWidth: 110 },
   tagRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), flexWrap: 'wrap' },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginTop: space(3) },
 });

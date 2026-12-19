@@ -26,7 +26,7 @@ What's next, from the 2026-12-19 audit:
 ## To do
 
 - **Check Phase 2, Step 2 on dev** (`https://cal-dev.<tailnet>.ts.net`, made-up data):
-  - Open one of the made-up Outlook events (say Department meeting, Wednesdays at 9). You'll see **For your wife: FYI / Important** and **Plan or maybe: Plan / Maybe**. Each saves when you tap it and covers every time it repeats.
+  - Open one of the made-up Outlook events (say Department meeting, Wednesdays at 9) and tap **Edit**. The form shows only **For your wife** (FYI / Important), **Going?** (Plan / Maybe), and your tag; the rest comes from Outlook. Save covers every time it repeats.
   - Log in as Katie, or just trust the checks: she sees it bold when it's Important and has no controls.
   - **Settings → Outlook** says when it last updated.
   - The warning on the calendar ("Outlook events may be out of date…") appears only when the mirror is over 30 minutes behind. **Dev has no timer, so you'll likely see it there**, which is a chance to see what it looks like. On production it updates every 5 minutes.

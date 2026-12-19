@@ -39,6 +39,12 @@ type Props = {
   onCancel: () => void;
   /** Ignore the form's keys (a dialog is open over it). */
   paused?: boolean;
+  /**
+   * An Outlook event: its facts are Outlook's and show read-only; only how it
+   * shows here (FYI / Important, Plan / Maybe, your tag) can change
+   * (DECISIONS.md, 2026-12-19).
+   */
+  mirrored?: boolean;
 };
 
 const SALIENCE_HELP = {
@@ -56,7 +62,18 @@ function takersHelp(me: boolean, her: boolean, wife: string): string {
 const MAYBE_HELP = 'An option, like storytime you might go to. Drawn dashed; doesn’t block the time.';
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-export function EventForm({ heading, initial, calendars, colors, saving, error, onSave, onCancel, paused }: Props) {
+export function EventForm({
+  heading,
+  initial,
+  calendars,
+  colors,
+  saving,
+  error,
+  onSave,
+  onCancel,
+  paused,
+  mirrored,
+}: Props) {
   const p = usePalette();
   const auth = useAuth();
   const myId = auth.status === 'signedIn' ? auth.me.id : null;
@@ -102,7 +119,8 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
     if (has && r.days.length === 1) return; // at least one day
     set({ repeat: { ...r, days: WEEKDAYS.filter((x) => (x === d ? !has : r.days.includes(x))) } });
   };
-  const num = (s: string, lo: number, hi: number) => Math.min(hi, Math.max(lo, parseInt(s.replace(/\D/g, ''), 10) || lo));
+  const num = (s: string, lo: number, hi: number) =>
+    Math.min(hi, Math.max(lo, parseInt(s.replace(/\D/g, ''), 10) || lo));
 
   const label = (c: Calendar) => (c.owner_user_id === myId ? `Me (${c.name})` : c.name);
   const sep = { borderColor: p.line };
@@ -117,7 +135,11 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
         <Text accessibilityRole="header" style={[styles.heading, { color: p.ink }]}>
           {heading}
         </Text>
-        <Pressable accessibilityRole="button" onPress={save} disabled={saving} style={[styles.headBtn, styles.headRight]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={save}
+          disabled={saving}
+          style={[styles.headBtn, styles.headRight]}>
           <Text style={[styles.headLink, { color: p.accent, fontWeight: '700' }]}>{saving ? 'Saving…' : 'Save'}</Text>
         </Pressable>
       </View>
@@ -130,150 +152,169 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
           </Text>
         ) : null}
 
-        <TextInput
-          value={f.title}
-          onChangeText={(title) => set({ title })}
-          placeholder="Title"
-          placeholderTextColor={p.inkMuted}
-          accessibilityLabel="Title"
-          autoFocus={!initial.title}
-          onSubmitEditing={save}
-          style={[styles.title, { color: p.ink, borderColor: tried && !f.title.trim() ? p.danger : p.line }]}
-        />
-
-        <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
-          <Row label="Calendar">
-            <Segmented
-              label="Calendar"
-              value={f.calendar_id}
-              onChange={(calendar_id) => set({ calendar_id })}
-              options={[...calendars]
-                .sort((a, b) => Number(b.owner_user_id === myId) - Number(a.owner_user_id === myId)) // yours first
-                .map((c) => ({ value: c.id, label: label(c), dot: colors[c.id] }))}
-            />
-          </Row>
-          <Row label="All day" sep={sep}>
-            <Toggle label="All day" on={f.all_day} onChange={(all_day) => set({ all_day })} />
-          </Row>
-          <Row label="Starts" sep={sep} nowrap>
-            <DateTimeField
-              kind="date"
-              label="Start date"
-              value={f.startDate}
-              onChange={(d) => setF((o) => moveStart(o, d, o.startTime))}
-            />
-            {!f.all_day && (
-              <DateTimeField
-                kind="time"
-                label="Start time"
-                value={f.startTime}
-                onChange={(t) => setF((o) => moveStart(o, o.startDate, t))}
-              />
-            )}
-          </Row>
-          <Row label="Ends" sep={sep} nowrap>
-            <DateTimeField
-              kind="date"
-              label={f.all_day ? 'Last day' : 'End date'}
-              value={f.endDate}
-              min={f.startDate}
-              onChange={(endDate) => set({ endDate })}
-            />
-            {!f.all_day && (
-              <DateTimeField kind="time" label="End time" value={f.endTime} onChange={(endTime) => set({ endTime })} />
-            )}
-          </Row>
-          <Row label="Repeat" sep={sep}>
-            <SelectField<'none' | Freq | 'custom'>
-              label="Repeat"
-              value={r.kind === 'rule' ? r.freq : r.kind}
-              onChange={(v) => v !== 'custom' && setFreq(v)}
-              options={[
-                { value: 'none', label: 'Doesn’t repeat' },
-                { value: 'DAILY', label: 'Daily' },
-                { value: 'WEEKLY', label: 'Weekly' },
-                { value: 'MONTHLY', label: 'Monthly' },
-                { value: 'YEARLY', label: 'Yearly' },
-                ...(r.kind === 'custom' ? [{ value: 'custom' as const, label: 'Custom', disabled: true }] : []),
-              ]}
-            />
-          </Row>
-          {r.kind === 'custom' && (
-            <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>
-              A pattern this app can’t edit yet ({toRule(r)}). It stays as it is unless you pick another option.
+        {mirrored ? (
+          <>
+            <Text accessibilityRole="header" style={[styles.title, styles.fixedTitle, { color: p.ink }]}>
+              {f.title}
             </Text>
-          )}
-          {r.kind === 'rule' && (
-            <>
-              <Row label="Every" sep={sep}>
-                <TextInput
-                  value={String(r.interval)}
-                  onChangeText={(s) => set({ repeat: { ...r, interval: num(s, 1, 99) } })}
-                  inputMode="numeric"
-                  accessibilityLabel="Repeat every how many"
-                  style={[styles.small, { color: p.ink, borderColor: p.line, backgroundColor: p.bg }]}
+            <Text style={[styles.help, { color: p.inkMuted }]}>
+              From Outlook: its time and details change there. These settings are for here, and cover every time it
+              repeats.
+            </Text>
+          </>
+        ) : (
+          <TextInput
+            value={f.title}
+            onChangeText={(title) => set({ title })}
+            placeholder="Title"
+            placeholderTextColor={p.inkMuted}
+            accessibilityLabel="Title"
+            autoFocus={!initial.title}
+            onSubmitEditing={save}
+            style={[styles.title, { color: p.ink, borderColor: tried && !f.title.trim() ? p.danger : p.line }]}
+          />
+        )}
+
+        {!mirrored && (
+          <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
+            <Row label="Calendar">
+              <Segmented
+                label="Calendar"
+                value={f.calendar_id}
+                onChange={(calendar_id) => set({ calendar_id })}
+                options={[...calendars]
+                  .sort((a, b) => Number(b.owner_user_id === myId) - Number(a.owner_user_id === myId)) // yours first
+                  .map((c) => ({ value: c.id, label: label(c), dot: colors[c.id] }))}
+              />
+            </Row>
+            <Row label="All day" sep={sep}>
+              <Toggle label="All day" on={f.all_day} onChange={(all_day) => set({ all_day })} />
+            </Row>
+            <Row label="Starts" sep={sep} nowrap>
+              <DateTimeField
+                kind="date"
+                label="Start date"
+                value={f.startDate}
+                onChange={(d) => setF((o) => moveStart(o, d, o.startTime))}
+              />
+              {!f.all_day && (
+                <DateTimeField
+                  kind="time"
+                  label="Start time"
+                  value={f.startTime}
+                  onChange={(t) => setF((o) => moveStart(o, o.startDate, t))}
                 />
-                <Text style={[styles.text, { color: p.ink }]}>{unit(r.freq, r.interval)}</Text>
-              </Row>
-              {r.freq === 'WEEKLY' && (
-                <View style={[styles.days, sep]} accessibilityLabel="On these days">
-                  {WEEKDAYS.map((d, i) => {
-                    const on = r.days.includes(d);
-                    return (
-                      <Pressable
-                        key={d}
-                        accessibilityRole="checkbox"
-                        aria-checked={on}
-                        accessibilityLabel={new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(
-                          new Date(2026, 10, 15 + i),
-                        )}
-                        onPress={() => toggleDay(d)}
-                        style={[
-                          styles.dayChip,
-                          on ? { backgroundColor: p.ink, borderColor: p.ink } : { borderColor: p.line },
-                        ]}>
-                        <Text style={[styles.dayText, { color: on ? p.surface : p.ink }]}>{DAY_LETTERS[i]}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
               )}
-              <Row label="Stops" sep={sep} nowrap>
-                <SelectField
-                  label="Repeat ends"
-                  value={r.ends}
-                  onChange={(ends) => set({ repeat: { ...r, ends } })}
-                  options={[
-                    { value: 'never', label: 'Never' },
-                    { value: 'on', label: 'On' },
-                    { value: 'after', label: 'After' },
-                  ]}
+            </Row>
+            <Row label="Ends" sep={sep} nowrap>
+              <DateTimeField
+                kind="date"
+                label={f.all_day ? 'Last day' : 'End date'}
+                value={f.endDate}
+                min={f.startDate}
+                onChange={(endDate) => set({ endDate })}
+              />
+              {!f.all_day && (
+                <DateTimeField
+                  kind="time"
+                  label="End time"
+                  value={f.endTime}
+                  onChange={(endTime) => set({ endTime })}
                 />
-                {r.ends === 'on' && (
-                  <DateTimeField
-                    kind="date"
-                    label="Repeat until"
-                    value={r.until}
-                    min={f.startDate}
-                    onChange={(until) => set({ repeat: { ...r, until } })}
+              )}
+            </Row>
+            <Row label="Repeat" sep={sep}>
+              <SelectField<'none' | Freq | 'custom'>
+                label="Repeat"
+                value={r.kind === 'rule' ? r.freq : r.kind}
+                onChange={(v) => v !== 'custom' && setFreq(v)}
+                options={[
+                  { value: 'none', label: 'Doesn’t repeat' },
+                  { value: 'DAILY', label: 'Daily' },
+                  { value: 'WEEKLY', label: 'Weekly' },
+                  { value: 'MONTHLY', label: 'Monthly' },
+                  { value: 'YEARLY', label: 'Yearly' },
+                  ...(r.kind === 'custom' ? [{ value: 'custom' as const, label: 'Custom', disabled: true }] : []),
+                ]}
+              />
+            </Row>
+            {r.kind === 'custom' && (
+              <Text style={[styles.help, styles.inset, { color: p.inkMuted }]}>
+                A pattern this app can’t edit yet ({toRule(r)}). It stays as it is unless you pick another option.
+              </Text>
+            )}
+            {r.kind === 'rule' && (
+              <>
+                <Row label="Every" sep={sep}>
+                  <TextInput
+                    value={String(r.interval)}
+                    onChangeText={(s) => set({ repeat: { ...r, interval: num(s, 1, 99) } })}
+                    inputMode="numeric"
+                    accessibilityLabel="Repeat every how many"
+                    style={[styles.small, { color: p.ink, borderColor: p.line, backgroundColor: p.bg }]}
                   />
+                  <Text style={[styles.text, { color: p.ink }]}>{unit(r.freq, r.interval)}</Text>
+                </Row>
+                {r.freq === 'WEEKLY' && (
+                  <View style={[styles.days, sep]} accessibilityLabel="On these days">
+                    {WEEKDAYS.map((d, i) => {
+                      const on = r.days.includes(d);
+                      return (
+                        <Pressable
+                          key={d}
+                          accessibilityRole="checkbox"
+                          aria-checked={on}
+                          accessibilityLabel={new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(
+                            new Date(2026, 10, 15 + i),
+                          )}
+                          onPress={() => toggleDay(d)}
+                          style={[
+                            styles.dayChip,
+                            on ? { backgroundColor: p.ink, borderColor: p.ink } : { borderColor: p.line },
+                          ]}>
+                          <Text style={[styles.dayText, { color: on ? p.surface : p.ink }]}>{DAY_LETTERS[i]}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
                 )}
-                {r.ends === 'after' && (
-                  <>
-                    <TextInput
-                      value={String(r.count)}
-                      onChangeText={(s) => set({ repeat: { ...r, count: num(s, 1, 999) } })}
-                      inputMode="numeric"
-                      accessibilityLabel="How many times in all"
-                      style={[styles.small, { color: p.ink, borderColor: p.line, backgroundColor: p.bg }]}
+                <Row label="Stops" sep={sep} nowrap>
+                  <SelectField
+                    label="Repeat ends"
+                    value={r.ends}
+                    onChange={(ends) => set({ repeat: { ...r, ends } })}
+                    options={[
+                      { value: 'never', label: 'Never' },
+                      { value: 'on', label: 'On' },
+                      { value: 'after', label: 'After' },
+                    ]}
+                  />
+                  {r.ends === 'on' && (
+                    <DateTimeField
+                      kind="date"
+                      label="Repeat until"
+                      value={r.until}
+                      min={f.startDate}
+                      onChange={(until) => set({ repeat: { ...r, until } })}
                     />
-                    <Text style={[styles.text, { color: p.ink }]}>times</Text>
-                  </>
-                )}
-              </Row>
-            </>
-          )}
-        </View>
+                  )}
+                  {r.ends === 'after' && (
+                    <>
+                      <TextInput
+                        value={String(r.count)}
+                        onChangeText={(s) => set({ repeat: { ...r, count: num(s, 1, 999) } })}
+                        inputMode="numeric"
+                        accessibilityLabel="How many times in all"
+                        style={[styles.small, { color: p.ink, borderColor: p.line, backgroundColor: p.bg }]}
+                      />
+                      <Text style={[styles.text, { color: p.ink }]}>times</Text>
+                    </>
+                  )}
+                </Row>
+              </>
+            )}
+          </View>
+        )}
 
         <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
           {onCharlies(f) ? (
@@ -334,26 +375,28 @@ export function EventForm({ heading, initial, calendars, colors, saving, error, 
           </Row>
         </View>
 
-        <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
-          <TextInput
-            value={f.location}
-            onChangeText={(location) => set({ location })}
-            placeholder="Location"
-            placeholderTextColor={p.inkMuted}
-            accessibilityLabel="Location"
-            style={[styles.plain, { color: p.ink }]}
-          />
-          <TextInput
-            value={f.description}
-            onChangeText={(description) => set({ description })}
-            placeholder="Notes"
-            placeholderTextColor={p.inkMuted}
-            multiline
-            numberOfLines={4}
-            accessibilityLabel="Notes"
-            style={[styles.plain, styles.notes, sep, { color: p.ink }]}
-          />
-        </View>
+        {!mirrored && (
+          <View style={[styles.group, { backgroundColor: p.surface, borderColor: p.line }]}>
+            <TextInput
+              value={f.location}
+              onChangeText={(location) => set({ location })}
+              placeholder="Location"
+              placeholderTextColor={p.inkMuted}
+              accessibilityLabel="Location"
+              style={[styles.plain, { color: p.ink }]}
+            />
+            <TextInput
+              value={f.description}
+              onChangeText={(description) => set({ description })}
+              placeholder="Notes"
+              placeholderTextColor={p.inkMuted}
+              multiline
+              numberOfLines={4}
+              accessibilityLabel="Notes"
+              style={[styles.plain, styles.notes, sep, { color: p.ink }]}
+            />
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -414,6 +457,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 }
 
 const styles = StyleSheet.create({
+  fixedTitle: { borderBottomWidth: 0 },
   page: { flex: 1 },
   head: {
     flexDirection: 'row',
@@ -431,7 +475,14 @@ const styles = StyleSheet.create({
   headLink: { fontSize: type.body + 2, fontWeight: '600' },
   heading: { fontSize: type.title + 2, fontWeight: '700', flex: 1, textAlign: 'center' },
   scroll: { flex: 1 },
-  body: { width: '100%', maxWidth: 600, alignSelf: 'center', padding: space(3), gap: space(4), paddingBottom: space(10) },
+  body: {
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+    padding: space(3),
+    gap: space(4),
+    paddingBottom: space(10),
+  },
   title: {
     fontSize: 22,
     fontWeight: '600',
@@ -494,6 +545,12 @@ const styles = StyleSheet.create({
   },
   dayChip: { width: 38, height: 38, borderWidth: 1, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   dayText: { fontSize: type.body, fontWeight: '700' },
-  plain: { minHeight: 48, paddingHorizontal: space(3), paddingVertical: space(3), fontSize: 16, outlineStyle: 'none' as never },
+  plain: {
+    minHeight: 48,
+    paddingHorizontal: space(3),
+    paddingVertical: space(3),
+    fontSize: 16,
+    outlineStyle: 'none' as never,
+  },
   notes: { minHeight: 96, textAlignVertical: 'top', borderTopWidth: StyleSheet.hairlineWidth },
 });
