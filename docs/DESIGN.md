@@ -60,18 +60,18 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 - **Hosting:** everything runs on `church`, the household's Arch server, as user-level services of the `hub` account. Production is the Tailscale Service `svc:cal`; dev is `svc:cal-dev`. Both are tailnet-only, with TLS from Tailscale. No VPS, domain, or reverse proxy [2026-12-15].
 - **Production** [2026-12-18]: user service `cal` (127.0.0.1:8010, `svc:cal`), run from its own clone at `~/srv/cal`, so only pushed code goes live. `deploy/release.sh` ships a commit: install, build, copy the database, migrate, restart, health check. It keeps the `cal` database, which holds the real events; dev uses `cal_dev`, with made-up events only, and shows a "Dev: made-up data" strip. Bug fixes go live once fixed and checked; new features after Acacia checks them on dev.
 - **Backups** [2026-12-18]: nightly at about 3:30 AM (`deploy/backup.sh`, `cal-backup.timer`). A plain copy stays on church for 14 days; an encrypted one (gpg, AES-256) goes to the private repo `alackles/cal-backups`. The passphrase is on church and in Acacia's password manager. A stopgap until whole-machine backups.
-- **Outlook mirror (Phase 2):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. The facts are read-only; Acacia sets their salience, which also survives re-polls [2026-12-19].
+- **Outlook mirror (Phase 2):** poll Acacia's published `.ics` link (a secret, in `.env`). Events are stored with `source=outlook` and the feed's UID in `external_uid`, so tags survive re-polls. The facts are read-only; Acacia sets their salience and attendance, which survive re-polls, for a whole series only [2026-12-19].
 - **Clients:** the Expo codebase, built for the web only. Phones run it from the home screen [2026-12-19].
 
 ## Roadmap
 
 Replaces SPEC.md's build order [2026-12-19]; the widget moved up the same day. Each phase starts with a plan for Acacia's approval.
 
-- **2. Outlook mirror.** Step 0: test how fresh the published feed is. Then poll it, mirror read-only with Acacia-set salience, Windows zone names mapped to IANA, moved occurrences mapped to exceptions, and a "last updated" line.
-- **3. A weekly widget through the Claude app** (the next 7 days). It fetches on the phone, from a login-free, read-only endpoint that returns shared facts only, no tags or private colors [2026-12-19]. Decide whether your wife's FYI events show. Check the Android guide works the same way; fallback, a native Android widget.
-- **4. Shared meta-layer calendar** (family visiting, holidays, maybe `town/`'s picks), its own plan with mockups. It undoes the "three calendars" non-goal, so it needs its own decision. Acacia's fiddly UI changes come here.
+- **2. Outlook mirror.** Step 0: test how fresh the published feed is. Then poll it, mirror read-only with Acacia-set salience and attendance (whole series only), Windows zone names mapped to IANA, moved occurrences mapped to exceptions, and a "last updated" line.
+- **3. A weekly widget through the Claude app** (the next 7 days). It fetches on the phone, from a login-free, read-only endpoint that returns shared facts only, no tags or private colors [2026-12-19]. Your wife's FYI events show, faded as in the web app. One widget per phone: the iPhone and Android builders make separate widgets, with different code, and both fetch on the phone.
+- **4. The Household calendar** (family visiting, holidays, maybe `town/`'s picks), a shared meta layer with its own plan and mockups. No salience. Committing to a town event marks it visually; the mockups decide how [2026-12-19]. It undoes the "three calendars" non-goal, so it needs its own decision. Acacia's fiddly UI changes come here.
 - **5. Home-screen web app:** manifest and icon, plus the phone fixes (44pt touch targets, the view switch wrapping at 360px).
-- **6. Notifications over Web Push:** a push-only service worker, an interface for `reminder_minutes`, alerts for your wife's Important events. Decide whether Charlie reminders go only to the parent taking her.
+- **6. Notifications over Web Push:** a push-only service worker, an interface for `reminder_minutes`, alerts for your wife's Important events. Charlie reminders go to both of us [2026-12-19].
 - **7. Transitions,** if they ever bother us.
 - **Someday:** natural-language quick-add (`claude -p`); a calendar panel on the TV (`~/apps/TODO.md`).
 
