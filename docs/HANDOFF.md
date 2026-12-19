@@ -1,10 +1,10 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2, Step 0: the Outlook freshness test). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2 plan approved; email and "Send to work calendar" moved to Phase 7). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **The roadmap was rewritten on 2026-12-19** (DESIGN.md, Roadmap; DECISIONS rows of that date). Phase 2, the Outlook mirror, is next and isn't planned yet; it begins with a plan for her approval. The rules for her reports:
+**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **The roadmap was rewritten on 2026-12-19** (DESIGN.md, Roadmap; DECISIONS rows of that date). Phase 2, the Outlook mirror, is planned and approved; Step 1 is next. The rules for her reports:
 
 - **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
 - **New features** go to dev first (`npm run export` in the working copy) and live only after she has checked them there.
@@ -48,8 +48,9 @@ What runs on church:
 ## Next actions, in order
 
 1. **Nothing is in flight.** Respond to her reports (rules above).
-2. **Phase 2, Step 0 is done** (DECISIONS, 2026-12-19): the feed is fresh within about a minute for adds, moves, and deletes. `OUTLOOK_ICS_URL` is in `cal/.env` (dev); production's `~/srv/cal/.env` doesn't have it yet, so copy it there when the mirror ships, without printing it. The throwaway poller is `~/.cache/cal-check/outlook/fresh.py` (`shape` prints the feed's structure with no titles).
-3. **Next: the Phase 2 plan** (`docs/plans/`), for approval. Inputs: DESIGN's Roadmap; Acacia sets salience on mirrored events, and it survives re-polls (2026-12-19). Acacia sets attendance on them too, for a whole series only: no per-occurrence overrides on Outlook events (she'll cancel one occurrence in Outlook and make a new event instead). Also Windows zone names and RECURRENCE-ID (Gotchas), and a "last updated" line. **Plus "Send to work calendar"** (DECISIONS, 2026-12-19): emailed invites to Acacia's work address, a switch anyone can flip on any event, real titles, built after the mirror. Bring to Acacia in the plan: the email provider for church (free, no subscription; e.g. a Gmail app password or a free Brevo tier), the poll interval (each poll downloads the whole ~450 KB feed), and how the mirror skips cal's own invites (test whether Exchange keeps cal's UID).
+2. **Phase 2 is planned and approved** (`docs/plans/2026-12-19-phase-2-outlook-mirror.md`; DECISIONS, 2026-12-19). Step 0 (freshness) is done: adds within ~1 minute, moves and deletes within 30 seconds. **Next: Step 1, the mirror job, once Acacia says go.**
+   - `OUTLOOK_ICS_URL` (the real link) is in `cal/.env` (dev) for now. Step 1 moves it to production's `~/srv/cal/.env` without printing it, and points dev's at a made-up fixture feed. The throwaway poller is `~/.cache/cal-check/outlook/fresh.py` (`shape` prints structure, never titles); `props.py` there summarizes which properties the feed uses.
+3. **"Send to work calendar" is Phase 7 now**, with the email setup (a domain we own on a plain IMAP/SMTP host; DECISIONS, 2026-12-19). Its design is settled; nothing to do until then.
 4. **Later phases** are in DESIGN's Roadmap, including the decisions due at each one. Phase 3's weekly widget is settled in outline (DECISIONS, 2026-12-19): fetch on the phone, a login-free 7-day endpoint of shared facts. Church's other accounts reading it is fine, your wife's FYI events show faded, and the Android guide was checked: the same model (V8 on the phone, fetch from the phone, no tokens). The two platforms make separate widgets with different code, so it's two builds. Android notes: Android 12+; loads are often ~10 minutes late; Battery Saver holds them until a tap; a widget can stop if Claude hasn't been opened online for 7 days. Its step 1 checks that the account offers an "Android widget" artifact type. To build one, use the `iphone-widget-builder` skill. `check.mjs` has no network, so take its sample replies from 127.0.0.1:8010 (church can't reach its own Service address). Don't plan native builds or sideloading: retired 2026-12-19.
 
 ## Later (raised by Acacia, not scheduled)

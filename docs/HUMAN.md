@@ -4,7 +4,7 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md); Phase 2, the Outlook mirror, is next. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
+Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md). Phase 2, the Outlook mirror, is planned; Step 1 starts when you say go. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
 
 ## Next time
 
@@ -20,14 +20,16 @@ What's next, from the 2026-12-19 audit:
 - **4.** The shared "general" calendar, with your fiddly UI changes.
 - **5.** The web app on the home screen.
 - **6.** Notifications (Web Push).
-- **7.** Transitions, if they bother us.
+- **7.** Email on church (a domain we own, on a plain mail host), and "Send to work calendar".
+- **8.** Transitions, if they bother us.
 
 ## To do
 
-- Nothing right now. Next: approve the Phase 2 plan when Claude brings it.
+- Nothing right now. Next: say go for Phase 2, Step 1 (the mirror job).
 
 ## Done
 
+- Approved the Phase 2 plan (2026-12-19): polls every 5 minutes, work events arrive as Plans, "last updated" in Settings with a warning only when stale, and you check the real work events on production. Chose your own domain on a plain mail host for church's email, and moved it and "Send to work calendar" to Phase 7.
 - Outlook freshness test (2026-12-19): link in `.env`; your test event showed up in the feed within about a minute, and moving and deleting it within 30 seconds.
 - Look-ahead audit (2026-12-19). Roadmap rewritten: no native app builds (home-screen web app, widgets through the Claude app), Web Push only, no offline mode or onboarding, Claude always an acceptable subscription, you set salience on your work events, and no separate testing step for Katie.
 - Saved the backup passphrase in your password manager, and sent Katie the new address (2026-12-18).
