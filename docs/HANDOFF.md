@@ -35,6 +35,8 @@ The dev stack runs on church:
   - *Settings:* no settings button on the calendar, "no way to log out, change your colors, etc. … it would be good to have at this point." That's Step 8's settings screen. (On phones, Log out currently sits inside the "?" guide, where she didn't find it.) **Step 7 declared done; Step 8 next.**
   - *A "family", "town", or "general" calendar* for events not assigned to one of us: family visiting, holidays, and possibly a hook into `town/`. "Distinct than just 'a third person' … it's like a meta layer." **Deferred to Phase 2** (DECISIONS row); see "Later" below.
 
+- **2026-12-18, Step 8 check.** "Step 8 looks good to me from here": events add and show properly on both calendars. She has "a few things I'd like to change", "fiddly UI changes" to look at once we're in the plumbing for the shared "general" calendar (Phase 2). Not listed yet; ask for them when that work starts. **Step 8 done; Step 9 go-ahead given.**
+
 ## What Step 8 built
 
 - No backend changes: tags, colors, and `PATCH /api/me` were all there from Steps 4 and 7.

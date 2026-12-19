@@ -23,11 +23,11 @@ Anything odd, bring it to Claude, same as before. Your events are still copied e
 
 ## To do
 
-- [ ] **Check Step 8** (settings and tags; see above).
 - [ ] **Choose where nightly backups go** (needed by Step 9). Somewhere off church; never the GitHub repo, which is public. A copy already stays on church each night.
 
 ## Done
 
+- Phase 1, Step 8 check: done (2026-12-18). A few fiddly UI changes to look at later, alongside the shared calendar in Phase 2.
 - Chose Step 8's details (2026-12-18): swatches rather than any color, a gear in place of the theme button (theme and Log out move into Settings), and "New tag…" in the event's tag dropdown.
 - Entered the household's real events (2026-12-18); you'll keep using it and reporting issues.
 - Phase 1, Step 7 check: done (2026-12-18). Real events entered; the salience / taking-Charlie change looks great. Decided to keep the browser's time picker for now, and to leave the "meta layer" calendar for Phase 2.
