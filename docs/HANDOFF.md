@@ -4,7 +4,7 @@
 
 ## Where things stand
 
-**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there. Katie hasn't yet (HUMAN.md). **Phase 2 isn't planned.** Wait for Acacia to start it; it begins with a plan for her approval. The rules for her reports:
+**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **Phase 2 isn't planned.** Wait for Acacia to start it; it begins with a plan for her approval. The rules for her reports:
 
 - **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
 - **New features** go to dev first (`npm run export` in the working copy) and live only after she has checked them there.
@@ -47,7 +47,7 @@ What runs on church:
 
 ## Next actions, in order
 
-1. **Nothing is in flight.** Respond to her reports (rules above). Two to-dos are hers (HUMAN.md): saving the backup passphrase, and sending Katie the new address. If Katie reports trouble logging in, check `journalctl --user -u cal`.
+1. **Nothing is in flight.** Respond to her reports (rules above). Acacia has saved the backup passphrase and sent Katie the new address (2026-12-18). If Katie reports trouble logging in, check `journalctl --user -u cal`. Acacia will start Phase 2 in a new session.
 2. **When Acacia starts Phase 2,** write its plan (`docs/plans/`) for approval. Inputs: the SPEC's Phase 2, as amended (read-only `.ics` mirror of her Outlook, 2026-11-14; Windows time zone names, see Gotchas); the shared "meta layer" calendar (Later, below), deferred to Phase 2; her unlisted "fiddly UI changes" from the Step 8 check (ask for them); and the drift note's open items.
 3. **Later phases, from the drift note:** at Phase 4, decide whether your wife's FYI events appear on the widget at all; at Phase 5, whether Charlie reminders go only to the parent taking her.
 

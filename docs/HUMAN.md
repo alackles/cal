@@ -17,11 +17,11 @@ When you're ready, Phase 2 starts with a plan: your work Outlook calendar shown 
 
 ## To do
 
-- [ ] **Save the backup passphrase** in your password manager. Without it the encrypted copies can't be opened, so this copy is what matters if church is ever lost. To see it: `ssh hub@church cat ~/.config/cal/backup-passphrase`.
-- [ ] **Send Katie the new address** (`https://cal.<tailnet>.ts.net`); she logs in with her usual password. Swap your own bookmark or home-screen icon too.
+(nothing right now)
 
 ## Done
 
+- Saved the backup passphrase in your password manager, and sent Katie the new address (2026-12-18).
 - Phase 1, Step 9 check: done (2026-12-18). You ran the serve line and logged in on the real calendar: "It works!" **Phase 1 is done.**
 - Chose Step 9's details (2026-12-18): encrypted nightly copies in a private GitHub repo (a stopgap until whole-machine backups to your office drives), dev on made-up events once production takes over, and bug fixes going live straight away while new features wait for your check on dev.
 - Phase 1, Step 8 check: done (2026-12-18). A few fiddly UI changes to look at later, alongside the shared calendar in Phase 2.
