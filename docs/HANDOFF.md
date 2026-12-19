@@ -50,7 +50,7 @@ What runs on church:
 1. **Nothing is in flight.** Respond to her reports (rules above).
 2. **Phase 2a, Step 0: the freshness test**, before any mirror code. Acacia first puts the published Outlook link in `cal/.env` as `OUTLOOK_ICS_URL` (HUMAN.md; it's a secret, so never ask for it in chat and never print it). Then she adds an Outlook event and you poll the link until it shows up. Log the lag in a DECISIONS row (it closes the 2026-12-19 freshness prediction).
 3. **Then the Phase 2a plan** (`docs/plans/`), for approval. Inputs: DESIGN's Roadmap; Acacia sets salience on mirrored events, and it survives re-polls (2026-12-19). Open for the plan: attendance mode on mirrored events, and per-occurrence salience on a recurring Outlook series. Also Windows zone names and RECURRENCE-ID (Gotchas), and a "last updated" line.
-4. **Later phases** are in DESIGN's Roadmap, including the decisions due at each one. Phase 5 starts by finding out where a Claude widget fetches its data; this session has the `iphone-widget-builder` and `android-widget-builder` skills for that. Don't plan native builds or sideloading: retired 2026-12-19.
+4. **Later phases** are in DESIGN's Roadmap, including the decisions due at each one. Phase 5's widget is settled in outline (DECISIONS, 2026-12-19): fetch on the phone, a login-free 7-day endpoint of shared facts. Still open: confirm that church's other accounts can read it too (it's on 127.0.0.1), and check the `android-widget-builder` guide. To build one, use the `iphone-widget-builder` skill. `check.mjs` has no network, so take its sample replies from 127.0.0.1:8010 (church can't reach its own Service address). Don't plan native builds or sideloading: retired 2026-12-19.
 
 ## Later (raised by Acacia, not scheduled)
 

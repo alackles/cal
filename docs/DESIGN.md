@@ -71,7 +71,7 @@ Replaces SPEC.md's build order [2026-12-19]. Each phase starts with a plan for A
 - **2b. Shared meta-layer calendar** (family visiting, holidays, maybe `town/`'s picks), its own plan with mockups. It undoes the "three calendars" non-goal, so it needs its own decision. Acacia's fiddly UI changes come here.
 - **3. Home-screen web app:** manifest and icon, plus the phone fixes (44pt touch targets, the view switch wrapping at 360px).
 - **4. Notifications over Web Push:** a push-only service worker, an interface for `reminder_minutes`, alerts for your wife's Important events. Decide whether Charlie reminders go only to the parent taking her.
-- **5. Widgets through the Claude app** (iPhone and Android). First find out where a widget fetches its data: on the phone it can reach the tailnet; from Anthropic's servers it can't. Decide whether your wife's FYI events show. Fallback: a native Android widget.
+- **5. A weekly widget through the Claude app** (the next 7 days). It fetches on the phone, from a login-free, read-only endpoint that returns shared facts only, no tags or private colors [2026-12-19]. Decide whether your wife's FYI events show. Check the Android guide works the same way; fallback, a native Android widget.
 - **6. Transitions,** if they ever bother us.
 - **Someday:** natural-language quick-add (`claude -p`); a calendar panel on the TV (`~/apps/TODO.md`).
 
