@@ -81,4 +81,4 @@ Replaces SPEC.md's build order [2026-12-19]; the widget moved up the same day. E
 
 ## Where things stand
 
-Phase 1 is done (2026-12-18): production runs as `svc:cal` and holds the real events. The drift note against SPEC.md is in DECISIONS.md. The roadmap was rewritten on 2026-12-19. Phase 2 (the Outlook mirror) is planned and approved; Step 0, the freshness test, is done. See HANDOFF.md for the next action.
+Phase 1 is done (2026-12-18): production runs as `svc:cal` and holds the real events. The drift note against SPEC.md is in DECISIONS.md. The roadmap was rewritten on 2026-12-19. Phase 2 (the Outlook mirror) is released (2026-12-19): production mirrors Acacia's real feed every 5 minutes, waiting on her check there. See HANDOFF.md for the next action.

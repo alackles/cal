@@ -1,17 +1,17 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2, Step 2 built: settings on Outlook events, "last updated"). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 2, Step 3: the Outlook mirror released). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **The roadmap was rewritten on 2026-12-19** (DESIGN.md, Roadmap; DECISIONS rows of that date). Phase 2, the Outlook mirror: Steps 1 and 2 are on dev; Step 2 is waiting on her check. The rules for her reports:
+**Phase 1 is done** (DECISIONS.md, 2026-12-18: the Step 9 check and the drift note). Production is live as `svc:cal` and holds the household's real events; Acacia has logged in there, and Katie has the address. **The roadmap was rewritten on 2026-12-19** (DESIGN.md, Roadmap; DECISIONS rows of that date). Phase 2, the Outlook mirror, is released; waiting on her check on production. The rules for her reports:
 
 - **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
 - **New features** go to dev first (`npm run export` in the working copy) and live only after she has checked them there.
 - **Changes to agreed behavior:** bring them to her as a question; they get a DECISIONS row.
 - **Keep the running list of her reports below**, so it survives between sessions.
 - **Never write test events to the `cal` database** (production). Dev's `cal_dev` holds only made-up events (`python -m app.sample_events add|remove`); checks use `cal_dev_test` through a throwaway server.
-- Work meetings stay out: Phase 2's Outlook mirror would duplicate them.
+- Work meetings come from the Outlook mirror (live since 2026-12-19); don't enter them by hand.
 
 What runs on church:
 
@@ -48,14 +48,12 @@ What runs on church:
 ## Next actions, in order
 
 1. **Nothing is in flight.** Respond to her reports (rules above).
-2. **Phase 2, Steps 1 and 2 are built and on dev; Step 2 is waiting on Acacia's check** (HUMAN.md says what to try). Plan: `docs/plans/2026-12-19-phase-2-outlook-mirror.md`. Step 1 passed her check ("It looks great").
-   - Step 1 built `app/outlook.py`, the `sync_status` table (migration `c4e2a9d17b35`, applied to `cal_dev` only), `OUTLOOK_ICS_URL` in `config.py`, `deploy/cal-outlook.{service,timer}` (written, **not installed**; that's Step 3), dev's made-up feed `backend/dev/outlook-sample.ics`, and `tests/test_outlook.py`.
-   - Step 2 built `PATCH /api/events/{id}/mirrored` (salience and attendance only, calendar owner only; `can_adjust_mirrored`), `EventOut.adjustable`, `GET /api/outlook/status` (`routes/outlook.py`, stale after 30 minutes), an Edit button on Acacia's own Outlook events that opens `EventForm` in its `mirrored` mode (her request; first built as details-view controls), `components/OutlookNotice.tsx`, and an Outlook section in Settings. 138 pytest; browser checks: `outlook.js` (34; needs `seed.py`, then `mirror.py sync`, both with `PYTHONPATH` set to `backend/`), and the other suites still pass (132).
-   - **The real link is only in production's `~/srv/cal/.env`.** Dev's `.env` points `OUTLOOK_ICS_URL` at the made-up feed. The freshness poller (`~/.cache/cal-check/outlook/fresh.py`) reads production's `.env`.
-   - **Dev has no mirror timer**, so its status goes stale 30 minutes after a run and dev then shows the warning. That's expected. Run it by hand: `cd backend && uv run python -m app.outlook`.
-   - A dry run against the real feed (in memory, nothing written) parsed 247 events, 31 recurring, all 23 moved occurrences matched, no warnings.
-   - `~/.cache/cal-check/shot-outlook.js` and `shot-outlook2.js` screenshot dev (port 8000) with tokens in `tokens-dev.json` (mode 600; never print it).
-   - **Next after her check: Step 3, the release.** `deploy/release.sh` (it migrates production), then link and enable `cal-outlook.timer` from `~/srv/cal/deploy/` and watch the first real run (`journalctl --user -u cal-outlook`; counts only). Then she checks her real work events on production.
+2. **Phase 2 is released** (Step 3, 2026-12-19, `98885c5`); **waiting on Acacia's check of her real work events on production** (HUMAN.md). When she's happy, Phase 2 is done: reread SPEC.md and write the drift note (CLAUDE.md, phase boundaries), then Phase 3 (the weekly widget) starts with a plan.
+   - **Production mirror:** `cal-outlook.timer` (every 5 minutes) runs `cal-outlook.service` from `~/srv/cal` with the real link in `~/srv/cal/.env`. Units are linked from `~/srv/cal/deploy/`, so a release updates them; run `systemctl --user daemon-reload` if a release changes a unit. Logs (counts only): `journalctl --user -u cal-outlook`. Status: `GET /api/outlook/status`.
+   - First run: +247; scheduled runs since: +0 ~0 -0. `~/.cache/cal-check/outlook/verify.py` compares production's stored series with the raw feed text, independently of `icalendar` (counts only): 247 of 247 matched.
+   - **Dev** mirrors the made-up feed `backend/dev/outlook-sample.ics`, by hand only (`cd backend && uv run python -m app.outlook`), so its status goes stale and shows the warning. That's expected.
+   - What Phase 2 built: `app/outlook.py`, `sync_status`, `routes/outlook.py`, `PATCH /api/events/{id}/mirrored` (salience and attendance, calendar owner only), `EventOut.adjustable`, `EventForm`'s `mirrored` mode behind Edit, `components/OutlookNotice.tsx`, the Outlook section in Settings, `tests/test_outlook.py` (138 pytest in all), and `~/.cache/cal-check/outlook.js` (34; needs `seed.py`, then `mirror.py sync`, with `PYTHONPATH` set to `backend/`). The other browser suites (132) pass.
+   - Checking production's API needs a token minted from `~/srv/cal/.env`'s secret; delete it afterwards (one was minted and deleted on 2026-12-19).
 3. **"Send to work calendar" is Phase 7 now**, with the email setup (a domain we own on a plain IMAP/SMTP host; DECISIONS, 2026-12-19). Its design is settled; nothing to do until then.
 4. **Later phases** are in DESIGN's Roadmap, including the decisions due at each one. Phase 3's weekly widget is settled in outline (DECISIONS, 2026-12-19): fetch on the phone, a login-free 7-day endpoint of shared facts. Church's other accounts reading it is fine, your wife's FYI events show faded, and the Android guide was checked: the same model (V8 on the phone, fetch from the phone, no tokens). The two platforms make separate widgets with different code, so it's two builds. Android notes: Android 12+; loads are often ~10 minutes late; Battery Saver holds them until a tap; a widget can stop if Claude hasn't been opened online for 7 days. Its step 1 checks that the account offers an "Android widget" artifact type. To build one, use the `iphone-widget-builder` skill. `check.mjs` has no network, so take its sample replies from 127.0.0.1:8010 (church can't reach its own Service address). Don't plan native builds or sideloading: retired 2026-12-19.
 

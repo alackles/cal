@@ -4,7 +4,7 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md). Phase 2, the Outlook mirror: Step 2 is on dev, waiting on your check. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
+Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md). Phase 2, the Outlook mirror, is live on production, waiting on your check there. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
 
 ## Next time
 
@@ -25,14 +25,15 @@ What's next, from the 2026-12-19 audit:
 
 ## To do
 
-- **Check Phase 2, Step 2 on dev** (`https://cal-dev.<tailnet>.ts.net`, made-up data):
-  - Open one of the made-up Outlook events (say Department meeting, Wednesdays at 9) and tap **Edit**. The form shows only **For your wife** (FYI / Important), **Going?** (Plan / Maybe), and your tag; the rest comes from Outlook. Save covers every time it repeats.
-  - Log in as Katie, or just trust the checks: she sees it bold when it's Important and has no controls.
-  - **Settings → Outlook** says when it last updated.
-  - The warning on the calendar ("Outlook events may be out of date…") appears only when the mirror is over 30 minutes behind. **Dev has no timer, so you'll likely see it there**, which is a chance to see what it looks like. On production it updates every 5 minutes.
+- **Check your real work events on production** (`https://cal.<tailnet>.ts.net`). The mirror now copies your Outlook calendar every 5 minutes.
+  - Spot-check a few against Outlook: a repeating one, one where a single meeting was moved, an all-day one, and one in another time zone if you have it.
+  - Try Edit on one: set it Important or Maybe, and check it sticks a few minutes later.
+  - Settings → Outlook should say it updated within the last 5 minutes.
+  - Anything you'd entered by hand that's also in Outlook will now show twice; delete the hand-entered one.
 
 ## Done
 
+- Phase 2, Step 2 check (2026-12-19): asked for FYI/Important and Plan/Maybe to sit under Edit like everything else (done); otherwise "looks great". Gave the go-ahead to release.
 - Phase 2, Step 1 check (2026-12-19): "It looks great." The mirror job reads the made-up feed correctly on dev.
 - Approved the Phase 2 plan (2026-12-19): polls every 5 minutes, work events arrive as Plans, "last updated" in Settings with a warning only when stale, and you check the real work events on production. Chose your own domain on a plain mail host for church's email, and moved it and "Send to work calendar" to Phase 7.
 - Outlook freshness test (2026-12-19): link in `.env`; your test event showed up in the feed within about a minute, and moving and deleting it within 30 seconds.
