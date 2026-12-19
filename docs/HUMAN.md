@@ -26,10 +26,11 @@ What's next:
 
 ## To do
 
-- **Phase 3, Step 1 check:** open `https://cal-dev.<tailnet>.ts.net/api/widget/katie` (dev's made-up events) and see whether it holds what the widget should know. Then it goes live.
+- Nothing right now. Next: Claude writes the widget's brief (Phase 3, Step 2) when you say go.
 
 ## Done
 
+- Phase 3, Step 1 check (2026-12-19): "Everything looks good." Released; the widget's feed is live. Titles stay visible on a locked phone.
 - Approved the Phase 3 plan (2026-12-19): iPhone first, a Claude app chat builds the widget from Claude's brief, rows open their event and the title opens the calendar, the TV's A/K/C colors.
 - **Phase 2 done** (2026-12-19). Checked your real work events on production: "It looks great."
 - Phase 2, Step 3: released (2026-12-19). The mirror runs on production every 5 minutes.
