@@ -212,3 +212,18 @@ class ViewerCalendarColor(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
     calendar_id: Mapped[str] = mapped_column(ForeignKey("calendars.id"), primary_key=True)
     color: Mapped[str] = mapped_column(String(16))
+
+
+class SyncStatus(Base):
+    """How the last run of a feed mirror went. One row per feed ('outlook').
+
+    Written by the mirror job (app/outlook.py), read for the "last updated" line.
+    """
+
+    __tablename__ = "sync_status"
+
+    source: Mapped[str] = mapped_column(String(16), primary_key=True)
+    last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)  # null after a success
+    event_count: Mapped[int | None] = mapped_column(Integer)  # VEVENTs in the last good feed

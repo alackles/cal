@@ -4,7 +4,7 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md). Phase 2, the Outlook mirror, is planned; Step 1 starts when you say go. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
+Phase 1 done (2026-12-18). Roadmap rewritten 2026-12-19 (it's in DESIGN.md). Phase 2, the Outlook mirror: Step 1 is on dev, waiting on your check. Building one step at a time, with a check from you after each. Dev and production both live on church now (DECISIONS.md, 2026-12-15).
 
 ## Next time
 
@@ -25,7 +25,11 @@ What's next, from the 2026-12-19 audit:
 
 ## To do
 
-- Nothing right now. Next: say go for Phase 2, Step 1 (the mirror job).
+- **Check Phase 2, Step 1 on dev** (`https://cal-dev.<tailnet>.ts.net`, made-up data). The mirror read a made-up Outlook feed into your calendar. Look at the week of Dec 20 and the week of Jan 3:
+  - Work events have an "Outlook" label: Department meeting (Wednesdays at 9), Advising appointments (Thursdays at 2), Thesis committee (every other Monday at 1), a call at 1pm (2pm Eastern), and all-day "Grades due" (Dec 21) and "Campus closed" (Dec 24 – Jan 1).
+  - Dec 30's department meeting is cancelled, and Jan 6's is moved to 11.
+  - As Katie they look faded (FYI, the default). You can't edit them yet; setting Important and Maybe on them is Step 2.
+  - Your real work events will only show on production, at Step 3.
 
 ## Done
 

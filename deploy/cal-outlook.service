@@ -1,0 +1,16 @@
+# The Outlook mirror (backend/app/outlook.py), production only. It runs from the
+# production clone and reads ~/srv/cal/.env (which holds the real feed link;
+# dev's .env points at a made-up feed). Installed at release with:
+#   systemctl --user link /home/hub/srv/cal/deploy/cal-outlook.service /home/hub/srv/cal/deploy/cal-outlook.timer
+#   systemctl --user enable --now cal-outlook.timer
+# Logs (counts only, never titles or the link): journalctl --user -u cal-outlook
+[Unit]
+Description=cal Outlook mirror
+After=postgres.service
+Requires=postgres.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/srv/cal/backend
+ExecStart=%h/srv/cal/backend/.venv/bin/python -m app.outlook
+TimeoutStartSec=3min

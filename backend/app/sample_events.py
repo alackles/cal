@@ -103,17 +103,7 @@ EVENTS = [
         dict(attendance_mode="background", rule="FREQ=WEEKLY;COUNT=6"),
     ),
     ("pediatrician", "charlie", "Acacia", "Pediatrician (checkup)", 4, "15:00", 30, {}),
-    (
-        "dept",
-        "acacia",
-        "Acacia",
-        "Department meeting",
-        1,
-        "12:00",
-        60,
-        dict(salience="fyi", source="outlook"),
-    ),
-    ("committee", "acacia", "Acacia", "Thesis committee", 3, "13:00", 120, dict(source="outlook")),
+    # Outlook events come from the made-up feed (backend/dev/outlook-sample.ics) instead.
 ]
 # (key, calendar, creator, title, first weekday, number of days, extras)
 ALL_DAY = [
@@ -122,7 +112,7 @@ ALL_DAY = [
 ]
 # (user, tag name, color, event keys)
 TAGS = [
-    ("Acacia", "Teaching", "#5B7FA6", ["class", "dept"]),
+    ("Acacia", "Teaching", "#5B7FA6", ["class"]),
     ("Katie", "Charlie care", "#8C6BA8", ["speech", "pediatrician"]),
 ]
 

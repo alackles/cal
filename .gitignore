@@ -17,7 +17,9 @@ secrets/
 # ---- Real calendar data ----
 # Exports, DB dumps, and anything pulled from Outlook stay local.
 *.ics
-!tests/fixtures/**/*.ics
+# Made-up feeds only (fixtures and dev); real calendar data never goes in the repo.
+!backend/tests/fixtures/*.ics
+!backend/dev/*.ics
 *.sql
 *.dump
 *.sqlite

@@ -24,3 +24,6 @@ CORS_ORIGINS = [
 ]
 # The built web app (`npm run export` in app/), served at / by the API process.
 WEB_DIST = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "app" / "dist"))
+# Acacia's published Outlook calendar (.ics), mirrored read-only by app/outlook.py.
+# A secret: never log or print it. Dev points it at a made-up feed file instead.
+OUTLOOK_ICS_URL = os.environ.get("OUTLOOK_ICS_URL", "")
