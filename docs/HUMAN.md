@@ -4,7 +4,7 @@ Running to-do list and handoff notes for the human side of the project. Move ite
 
 ## Status
 
-Phases 1 and 2 done (2026-12-18, 2026-12-19). The roadmap is in DESIGN.md; Phase 3, the weekly widget, is next. Building one step at a time, with a check from you after each.
+Phases 1–3 done (2026-12-18, 2026-12-19, 2026-12-19). The roadmap is in DESIGN.md; Phase 4, the Household calendar, is next. Building one step at a time, with a check from you after each.
 
 ## Next time
 
@@ -17,7 +17,6 @@ The real calendar is at `https://cal.<tailnet>.ts.net`. The other address (`cal-
 
 What's next:
 
-- **3.** A weekly widget (the next 7 days) through the Claude app.
 - **4.** The shared Household calendar, with your fiddly UI changes.
 - **5.** The web app on the home screen.
 - **6.** Notifications (Web Push).
@@ -26,10 +25,11 @@ What's next:
 
 ## To do
 
-- **Phase 3, Step 2 check:** read the widget brief at `https://hub.<tailnet>.ts.net/paste/cal-widget-brief.txt` (or `docs/widget/brief.md`). Next, Step 3: open a new chat in the Claude app on an iPhone, paste the whole file in, and let it build; then add the widget to Katie's Home Screen.
+- Nothing right now. Claude has one question for you about the widget (maybes), and the Household calendar's plan comes next.
 
 ## Done
 
+- **Phase 3 done** (2026-12-19). Built the widget in the Claude app from Claude's brief: "It works, and Katie really likes it!"
 - Phase 3, Step 1 check (2026-12-19): "Everything looks good." Released; the widget's feed is live. Titles stay visible on a locked phone.
 - Approved the Phase 3 plan (2026-12-19): iPhone first, a Claude app chat builds the widget from Claude's brief, rows open their event and the title opens the calendar, the TV's A/K/C colors.
 - **Phase 2 done** (2026-12-19). Checked your real work events on production: "It looks great."

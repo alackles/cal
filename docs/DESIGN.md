@@ -73,7 +73,7 @@ A calendar for one household: Acacia, Katie, and their toddler Charlie (Charlott
 Replaces SPEC.md's build order [2026-12-19]; the widget moved up the same day. Each phase starts with a plan for Acacia's approval.
 
 - **2. Outlook mirror.** Done 2026-12-19 (`docs/plans/2026-12-19-phase-2-outlook-mirror.md`).
-- **3. A weekly widget through the Claude app** (the next 7 days). It fetches on the phone, from a login-free, read-only endpoint that returns shared facts only, no tags or private colors [2026-12-19]. Your wife's FYI events show, faded as in the web app. One widget per phone: the iPhone and Android builders make separate widgets, with different code, and both fetch on the phone.
+- **3. A weekly widget through the Claude app** (the next 7 days). Done 2026-12-19 for Katie's iPhone (`docs/plans/2026-12-19-phase-3-weekly-widget.md`; brief in `docs/widget/`); Acacia's Android widget is later, on the same feed. It fetches on the phone, from a login-free, read-only endpoint that returns shared facts only, no tags or private colors [2026-12-19]. Your wife's FYI events show, faded as in the web app. One widget per phone: the iPhone and Android builders make separate widgets, with different code, and both fetch on the phone.
 - **4. The Household calendar** (family visiting, holidays, maybe `town/`'s picks), a shared meta layer with its own plan and mockups. No salience. Committing to a town event marks it visually; the mockups decide how [2026-12-19]. It undoes the "three calendars" non-goal, so it needs its own decision. Acacia's fiddly UI changes come here.
 - **5. Home-screen web app:** manifest and icon, plus the phone fixes (44pt touch targets, the view switch wrapping at 360px).
 - **6. Notifications over Web Push:** a push-only service worker, an interface for `reminder_minutes`, alerts for your wife's Important events. Charlie reminders go to both of us [2026-12-19].
@@ -83,4 +83,4 @@ Replaces SPEC.md's build order [2026-12-19]; the widget moved up the same day. E
 
 ## Where things stand
 
-Phases 1 and 2 are done (2026-12-18 and 2026-12-19): production runs as `svc:cal`, holds the real events, and mirrors Acacia's work Outlook every 5 minutes. Both drift notes against SPEC.md are in DECISIONS.md. Phase 3 (the weekly widget) is under way: plan in `docs/plans/2026-12-19-phase-3-weekly-widget.md`; its endpoint is built. See HANDOFF.md for the next action.
+Phases 1–3 are done (2026-12-18, 2026-12-19, 2026-12-19): production runs as `svc:cal`, holds the real events, mirrors Acacia's work Outlook every 5 minutes, and feeds a weekly widget on Katie's iPhone. The drift notes against SPEC.md are in DECISIONS.md. Phase 4 (the Household calendar) is next. See HANDOFF.md for the next action.
