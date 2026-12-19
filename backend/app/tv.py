@@ -51,7 +51,7 @@ def entries(
     """One entry per (occurrence, local day it overlaps), all-day first, then by start.
 
     Takes (calendar id, occurrence) pairs; the calendar becomes `who`, which the page turns
-    into a small A, K, or star."""
+    into a small A, K, or C."""
     out = []
     for n in range(days):
         day = first + timedelta(days=n)
