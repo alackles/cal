@@ -25,7 +25,8 @@ What's next:
 
 ## To do
 
-- Nothing right now. Claude has one question for you about the widget (maybes), and the Household calendar's plan comes next.
+- **Your Android widget:** open `https://hub.<tailnet>.ts.net/paste/cal-widget-android.txt` on your phone, copy it all, paste it into a new chat in the Claude app, and let it build. Then add it to your Home screen. Both briefs live in `docs/widget/`.
+- Claude has one question for you about the widget (maybes). The Household calendar's plan comes next.
 
 ## Done
 

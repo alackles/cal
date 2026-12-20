@@ -70,4 +70,4 @@ Each event holds:
 
 ## The sample reply
 
-The sample is in `sample.json`, next to this file. The paste version has it inline here.
+<!-- sample -->
