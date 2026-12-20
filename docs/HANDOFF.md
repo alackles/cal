@@ -49,7 +49,7 @@ What runs on church:
 
 ## Next actions, in order
 
-1. **Nothing is in flight.** Respond to her reports (rules above).
+1. **Respond to her reports** (rules above).
 2. **Acacia's Android widget, in flight:** she pastes `cal-widget-android.txt` into a Claude app chat on her phone (Android 12+; the account must offer the "Android widget" artifact type). Her check: it shows her week and the taps work.
 3. **Phase 3 follow-ups** (the drift note, DECISIONS 2026-12-19): ask Acacia whether maybes belong on the widget (the spec left them off; the brief put them on, marked, without asking her). Tell Katie titles show in Today View and StandBy while locked (decided; she should know).
 4. **Phase 4: the Household calendar** (DESIGN, Roadmap). Plan and mockups first; ask for her fiddly UI changes then. Also ask where **Katie's month view** goes (Later, below): in Phase 4, or its own phase.
