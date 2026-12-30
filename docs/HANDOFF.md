@@ -52,10 +52,9 @@ What runs on church:
 ## Next actions, in order
 
 1. **Respond to her reports** (rules above).
-2. **Open question, asked 2026-12-30:** Acacia wants Katie's phone to open on Month and hers on List. The app already remembers the last of Week / Month / List picked, per device (`lib/view.ts`), so one tap on each phone does it. If browsing keeps changing the default, the alternative is a fixed "Opens on" setting; build it only if she asks.
-3. **Phase 4: the Household calendar** (DESIGN, Roadmap). Plan and mockups first.
-4. **Phase 7: email on church, and "Send to work calendar"** (DECISIONS, 2026-12-19). Its design is settled: a switch on every event, anyone can flip it on any event, real titles, emailed invites with updates and cancellations, built on a domain Acacia owns on a plain IMAP/SMTP host. It starts with a round-trip test of whether Exchange keeps cal's UID in the published feed, so the mirror can skip cal's own invites. Nothing to do until then.
-5. **The other phases** are in DESIGN's Roadmap.
+2. **Phase 4: the Household calendar** (DESIGN, Roadmap). Plan and mockups first.
+3. **Phase 7: email on church, and "Send to work calendar"** (DECISIONS, 2026-12-19). Its design is settled: a switch on every event, anyone can flip it on any event, real titles, emailed invites with updates and cancellations, built on a domain Acacia owns on a plain IMAP/SMTP host. It starts with a round-trip test of whether Exchange keeps cal's UID in the published feed, so the mirror can skip cal's own invites. Nothing to do until then.
+4. **The other phases** are in DESIGN's Roadmap.
 
 ## Later (raised by Acacia, not scheduled)
 
@@ -63,6 +62,7 @@ What runs on church:
 
 - **Location autocomplete** for "Where". Start with places already used in your own events; after that, a free OpenStreetMap search such as Photon. Not Nominatim (its usage policy forbids search-as-you-type), and nothing paid.
 - **Form time pickers show AM/PM on her phone** even though she uses 24h. That's Firefox following the phone's language, not its clock setting. Agreed behavior (follow the device), so left alone; if it bothers her, a typed time field or our own picker would fix it.
+- **A fixed "Opens on" setting** (Week / Month / List, per device). `/` opens on the last view picked (`lib/view.ts`), so browsing changes it. Offered 2026-12-30; Acacia: "As is is fine right now." Raise it only if one of them finds it annoying.
 
 ## Known rough edges (not fixed; raise them if Acacia does)
 
