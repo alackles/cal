@@ -17,7 +17,8 @@ The real calendar is at `https://cal.<tailnet>.ts.net`. The other address (`cal-
 
 What's next:
 
-- **4.** The shared Household calendar, with your fiddly UI changes.
+- **Now:** a month view (Katie's request), on dev for you to check.
+- **4.** The shared Household calendar.
 - **5.** The web app on the home screen.
 - **6.** Notifications (Web Push).
 - **7.** Email on church (a domain you own, on a plain mail host), and "Send to work calendar".
@@ -25,11 +26,16 @@ What's next:
 
 ## To do
 
-- **Your Android widget:** open `https://hub.<tailnet>.ts.net/paste/cal-widget-android.txt` on your phone, copy it all, paste it into a new chat in the Claude app, and let it build. Then add it to your Home screen. Both briefs live in `docs/widget/`.
-- Claude has one question for you about the widget (maybes). The Household calendar's plan comes next.
+- **Check the month view on dev** (`https://cal-dev.<tailnet>.ts.net/month`), on your phone and your computer. Hand it to Katie too, if you can. Things to try:
+  - January 6 is crowded on purpose, and Aunt June visits January 7–12.
+  - On your phone, tap any day. On a computer, click an event, a date, and an empty spot.
+  - Phones: the Day / Week / Month / List buttons now have their own row in every view. Is that too much height?
+  - Can you tell whose events are whose without the letters?
 
 ## Done
 
+- Approved the month view's plan (2026-12-30): color instead of A/K/C letters, one bar for multi-day events, and arrows rather than a month strip.
+- Happy with how the widgets look, and the fiddly UI changes are done (2026-12-30). Next up: the month view.
 - **Phase 3 done** (2026-12-19). Built the widget in the Claude app from Claude's brief: "It works, and Katie really likes it!"
 - Phase 3, Step 1 check (2026-12-19): "Everything looks good." Released; the widget's feed is live. Titles stay visible on a locked phone.
 - Approved the Phase 3 plan (2026-12-19): iPhone first, a Claude app chat builds the widget from Claude's brief, rows open their event and the title opens the calendar, the TV's A/K/C colors.

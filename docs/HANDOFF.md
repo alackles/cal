@@ -1,10 +1,10 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19 (Phase 3 done: the weekly widget on Katie's iPhone). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19, updated 2026-12-30 (month view on dev). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-**Phases 1–3 are done** (DECISIONS.md: 2026-12-18 for Phase 1; 2026-12-19 for Phases 2 and 3, each with its drift note). Production (`svc:cal`) holds the household's real events and mirrors Acacia's work Outlook calendar every 5 minutes; she can set FYI/Important and Plan/Maybe on her Outlook events under Edit. Katie's iPhone has the weekly widget. **Next is Phase 4, the Household calendar, which starts with a plan (and mockups) for her approval** (DESIGN.md, Roadmap). The rules for her reports:
+**Phases 1–3 are done** (DECISIONS.md: 2026-12-18 for Phase 1; 2026-12-19 for Phases 2 and 3, each with its drift note). Production (`svc:cal`) holds the household's real events and mirrors Acacia's work Outlook calendar every 5 minutes; she can set FYI/Important and Plan/Maybe on her Outlook events under Edit. Katie's iPhone has the weekly widget. **The month view is built and on dev (2026-12-30), waiting for her check; it isn't released.** After it comes Phase 4, the Household calendar, which starts with a plan and mockups for her approval (DESIGN.md, Roadmap). The rules for her reports:
 
 - **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
 - **New features** go to dev first (`npm run export` in the working copy) and live only after she has checked them there. Exception: anything that needs real data (like Phase 2's mirror) is checked on production, its screens on dev first.
@@ -47,32 +47,32 @@ What runs on church:
 
 - **2026-12-19, Phase 3, the weekly widget.** Plan approved (iPhone first; a Claude app chat builds it from Claude's brief; rows open their event and the title opens the calendar; the TV's A/K/C colors). Titles stay visible when locked: "leave it off." Step 1 check: "Everything looks good." Built in the Claude app from the brief: "It works, and Katie really likes it!" **Phase 3 done (iPhone).** Katie asked for a month view (Later, below).
 
+- **2026-12-30.** Her fiddly UI changes from the Step 8 check: "The UI changes are done, I like how it looks." Both widgets: "currently happy with how the widget looks so cross off any of these open items", which closes the Phase 3 follow-ups (maybes stay, marked; nothing more to do about titles on a locked phone) and Acacia's Android widget (DECISIONS row). The month view is what she wants to build now.
+
 ## Next actions, in order
 
 1. **Respond to her reports** (rules above).
-2. **Acacia's Android widget, in flight:** she pastes `cal-widget-android.txt` into a Claude app chat on her phone (Android 12+; the account must offer the "Android widget" artifact type). Her check: it shows her week and the taps work.
-3. **Phase 3 follow-ups** (the drift note, DECISIONS 2026-12-19): ask Acacia whether maybes belong on the widget (the spec left them off; the brief put them on, marked, without asking her). Tell Katie titles show in Today View and StandBy while locked (decided; she should know).
-4. **Phase 4: the Household calendar** (DESIGN, Roadmap). Plan and mockups first; ask for her fiddly UI changes then. Also ask where **Katie's month view** goes (Later, below): in Phase 4, or its own phase.
-5. **Phase 7: email on church, and "Send to work calendar"** (DECISIONS, 2026-12-19). Its design is settled: a switch on every event, anyone can flip it on any event, real titles, emailed invites with updates and cancellations, built on a domain Acacia owns on a plain IMAP/SMTP host. It starts with a round-trip test of whether Exchange keeps cal's UID in the published feed, so the mirror can skip cal's own invites. Nothing to do until then.
-6. **The other phases** are in DESIGN's Roadmap.
+2. **The month view** (Katie's request; Acacia wants it now, 2026-12-30, ahead of Phase 4). Built and on dev, per `docs/plans/2026-12-30-month-view.md`. Waiting for her check on her phone and computer (HUMAN.md says what to try), ideally Katie's too. Then fixes, push, and `deploy/release.sh`. The keyboard-shortcut fix ships with it.
+3. **Phase 4: the Household calendar** (DESIGN, Roadmap). Plan and mockups first.
+4. **Phase 7: email on church, and "Send to work calendar"** (DECISIONS, 2026-12-19). Its design is settled: a switch on every event, anyone can flip it on any event, real titles, emailed invites with updates and cancellations, built on a domain Acacia owns on a plain IMAP/SMTP host. It starts with a round-trip test of whether Exchange keeps cal's UID in the published feed, so the mirror can skip cal's own invites. Nothing to do until then.
+5. **The other phases** are in DESIGN's Roadmap.
 
 ## Later (raised by Acacia, not scheduled)
 
-- **The Household calendar (Phase 4)**: named, no salience, and committing to a town event marks it visually (2026-12-19). The rest of this entry is the earlier sketch. Acacia's fiddly UI changes come with it; ask for them then. For events that belong to none of us: family visiting, holidays, maybe town events. "Distinct than just 'a third person' … like a meta layer." Ideas Claude floated, none decided: draw it as a backdrop (tinted days, a band, holiday names on day headers) rather than blocks; timed things default to maybes; `town/`'s picks arrive as suggestions you add, via the same ICS reading as the Outlook mirror; holidays from a local list (e.g. the Python `holidays` package), not a feed; a name like "Around" or "Household". Open: its name, whether it has salience, and what committing to a town event does. Mockups were offered for when it comes up. It undoes a DESIGN non-goal, so it needs its own decision.
+- **The Household calendar (Phase 4)**: named, no salience, and committing to a town event marks it visually (2026-12-19). The rest of this entry is the earlier sketch. For events that belong to none of us: family visiting, holidays, maybe town events. "Distinct than just 'a third person' … like a meta layer." Ideas Claude floated, none decided: draw it as a backdrop (tinted days, a band, holiday names on day headers) rather than blocks; timed things default to maybes; `town/`'s picks arrive as suggestions you add, via the same ICS reading as the Outlook mirror; holidays from a local list (e.g. the Python `holidays` package), not a feed; a name like "Around" or "Household". Open: its name, whether it has salience, and what committing to a town event does. Mockups were offered for when it comes up. It undoes a DESIGN non-goal, so it needs its own decision.
 
-- **A month view** (Katie's request, relayed by Acacia 2026-12-19, with a screenshot of a phone calendar app's month grid): six week rows, Sunday first, each day a cell holding small colored chips with truncated titles, today circled, months picked from a strip along the top. Not a dependency of the widget, but once it exists the widget's "open the calendar" link could land there. Which phase is open; ask.
+- **A month view** (Katie's request, relayed by Acacia 2026-12-19, with a screenshot of a phone calendar app's month grid): six week rows, Sunday first, each day a cell holding small colored chips with truncated titles, today circled, months picked from a strip along the top. Not a dependency of the widget, but once it exists the widget's "open the calendar" link could land there. **Built 2026-12-30** (Next actions, 2); delete this entry once it's released.
 - **Location autocomplete** for "Where". Start with places already used in your own events; after that, a free OpenStreetMap search such as Photon. Not Nominatim (its usage policy forbids search-as-you-type), and nothing paid.
 - **Form time pickers show AM/PM on her phone** even though she uses 24h. That's Firefox following the phone's language, not its clock setting. Agreed behavior (follow the device), so left alone; if it bothers her, a typed time field or our own picker would fix it.
 
 ## Known rough edges (not fixed; raise them if Acacia does)
 
 - Narrow overlap columns truncate titles in the week view. The day view has room.
-- Multi-day all-day events are drawn as one chip per day, not as a spanning bar.
+- In the week view, multi-day all-day events are drawn as one chip per day, not as a spanning bar (the month view has bars; `lib/month.ts`'s `layoutWeek` could do the week's too).
 - The now-line is drawn over event blocks.
 - The ↻ glyph renders oddly in church's headless Chromium (missing fonts); fine on real devices.
 - The details view is plain on a wide screen (a single column with empty space around it).
 - No drag-to-create or drag-to-move (skipped by decision, 2026-12-18).
-- At 360px the view switch (Day · Week · List) wraps onto its own row under ‹ Today ›, costing a row of height. At 390px it fits.
 - Opening the edit form straight from a URL (nothing under it) and saving "This and following" logs one harmless 404: the closing screen refetches the occurrence that moved to the new series. The normal path doesn't (`settings.js` allows it, with a comment).
 - The gear (⚙︎) is a font glyph; it looks small in church's headless Chromium. Check it on a real phone.
 - Takers are user ids, and the wording assumes exactly two users (`lib/household.ts`). Fine by the working agreement.
@@ -84,7 +84,7 @@ What runs on church:
 - **The browser checks live in `~/.cache/cal-check`** (outside the repo). They never touch the real database:
   - `seed.py` empties `cal_dev_test`, adds both users (Acacia on 24h), and writes `tokens.json` (mode 600; never print it).
   - `serve.py` runs a throwaway API on 127.0.0.1:8001 against `cal_dev_test`. Start it in the background, from `backend/` with `PYTHONPATH=.`.
-  - `create.js` (21), `edit.js` (28), `tz.js` (16), `charlie.js` (32), `settings.js` (35), `outlook.js` (34). Reseed before each (all but `create.js` assume a fresh database). `outlook.js` also needs `mirror.py sync` after the seed, and runs `mirror.py` itself, so start node with `PYTHONPATH` set to `backend/`. `shot-charlie.js` and `shot-settings.js` seed a little data and write screenshots to `shots/`.
+  - `create.js` (21), `edit.js` (28), `tz.js` (16), `charlie.js` (32), `settings.js` (35), `outlook.js` (34), `month.js` (31). `reseed.sh` runs the seed. Reseed before each (all but `create.js` assume a fresh database). `outlook.js` also needs `mirror.py sync` after the seed, and runs `mirror.py` itself, so start node with `PYTHONPATH` set to `backend/`. `shot-charlie.js` and `shot-settings.js` seed a little data and write screenshots to `shots/`.
   - Stop the server before running pytest, which truncates `cal_dev_test` too.
 - Dev screenshots (port 8000, made-up data): `shot-outlook*.js`, with tokens minted into `tokens-dev.json` (mode 600; never print it). For production's API, mint a token from `~/srv/cal/.env`'s secret for read-only checks and delete it afterwards.
 - `~/.cache/cal-check/outlook/`: `fresh.py` (the freshness poller; `shape` prints the feed's structure), `props.py` (which properties the feed uses), and `verify.py` (production's stored series against the raw feed text, independently of `icalendar`: 247 of 247 matched at release). All read production's `.env`, print counts only, and never print titles or the link.
