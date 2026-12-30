@@ -1,11 +1,11 @@
 /**
- * Which view `/` opens on, remembered per device: the last of Week or List
- * you picked. With no choice yet, phones get the list and wider screens the
+ * Which view `/` opens on, remembered per device: the last of Week, Month,
+ * or List you picked. With no choice yet, phones get the list and wider screens the
  * week.
  */
 import { Platform } from 'react-native';
 
-export type View = 'week' | 'list';
+export type View = 'week' | 'month' | 'list';
 const KEY = 'cal.view';
 
 function storage(): Storage | null {
@@ -14,7 +14,7 @@ function storage(): Storage | null {
 
 export function preferredView(width: number): View {
   const saved = storage()?.getItem(KEY);
-  if (saved === 'week' || saved === 'list') return saved;
+  if (saved === 'week' || saved === 'month' || saved === 'list') return saved;
   return width < 640 ? 'list' : 'week';
 }
 

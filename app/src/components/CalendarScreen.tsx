@@ -1,4 +1,4 @@
-/** Shared shell for the week, day, and list screens: data, states, layout. */
+/** Shared shell for the week, day, month, and list screens: data, states, layout. */
 import { router } from 'expo-router';
 import { type ComponentProps, useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -16,6 +16,7 @@ import { Button } from './Button';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarToggles } from './CalendarToggles';
 import { Guide } from './Guide';
+import { MonthGrid } from './MonthGrid';
 import { TopBar } from './TopBar';
 import { OutlookNotice } from './OutlookNotice';
 import { TzNotice } from './TzNotice';
@@ -23,13 +24,13 @@ import { ViewSwitch } from './ViewSwitch';
 
 type Props = {
   days: Date[];
-  variant: 'week' | 'day' | 'list';
+  variant: 'week' | 'day' | 'month' | 'list';
   /** The day to keep in view when switching views. */
   anchor: Date;
   bar: Omit<ComponentProps<typeof TopBar>, 'extra'>;
 };
 
-/** Week and list open a day when you tap its header; any view opens an event when you tap it. */
+/** Week, month, and list open a day when you tap its header; any view opens an event when you tap it. */
 const openDay = (d: Date) => router.push(`/day/${ymd(d)}`);
 const openEvent = (o: Occurrence) => router.push(`/event/${o.event_id}?at=${encodeURIComponent(o.original_start)}`);
 
@@ -51,9 +52,11 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
   const narrow = useWindowDimensions().width < 640;
   const shown = useMemo(() => events.data?.filter((o) => isShown(o, hidden)), [events.data, hidden]);
 
-  // + New starts on today if it's on screen, else the first day shown; the time defaults to the next hour.
-  const newDay = days.find((d) => sameDay(d, new Date())) ?? days[0];
-  const create = () => router.push(sameDay(newDay, new Date()) ? '/event/new' : `/event/new?date=${ymd(newDay)}`);
+  // + New starts on today if it's on screen, else the first day shown (of the month itself, in the
+  // month view); the time defaults to the next hour.
+  const newDay = variant === 'month' ? anchor : (days.find((d) => sameDay(d, new Date())) ?? days[0]);
+  const createOn = (d: Date) => router.push(sameDay(d, new Date()) ? '/event/new' : `/event/new?date=${ymd(d)}`);
+  const create = () => createOn(newDay);
   const keys = useMemo(() => ({ n: create }), [newDay]);
   useKeys(keys);
 
@@ -64,10 +67,16 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
         extra={
           <>
             {events.isFetching && ready ? <ActivityIndicator size="small" color={p.inkMuted} /> : null}
-            <ViewSwitch current={variant} anchor={anchor} />
+            {!narrow && <ViewSwitch current={variant} anchor={anchor} />}
           </>
         }
       />
+      {/* On a phone, four views don't fit beside ‹ Today ›. */}
+      {narrow && (
+        <View style={styles.switchRow}>
+          <ViewSwitch current={variant} anchor={anchor} wide />
+        </View>
+      )}
       <TzNotice />
       <OutlookNotice />
       <View style={styles.controls}>
@@ -100,6 +109,17 @@ export function CalendarScreen({ days, variant, anchor, bar }: Props) {
           onOpenDay={openDay}
           onOpenEvent={openEvent}
         />
+      ) : variant === 'month' ? (
+        <MonthGrid
+          days={days}
+          month={anchor}
+          occurrences={shown}
+          calendars={calendars.data}
+          narrow={narrow}
+          onOpenDay={openDay}
+          onOpenEvent={openEvent}
+          onNew={createOn}
+        />
       ) : (
         <CalendarGrid
           days={days}
@@ -126,5 +146,6 @@ const styles = StyleSheet.create({
     paddingBottom: space(3),
   },
   controlsRight: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  switchRow: { paddingBottom: space(3) },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

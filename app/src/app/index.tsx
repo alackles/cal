@@ -32,7 +32,8 @@ export default function Week() {
   );
   useKeys(keys);
 
-  if (!week && preferredView(width) === 'list') return <Redirect href="/list" />;
+  const view = preferredView(width);
+  if (!week && view !== 'week') return <Redirect href={view === 'month' ? '/month' : '/list'} />;
 
   return (
     <CalendarScreen

@@ -46,6 +46,7 @@ function Routes() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" options={{ title: 'cal' }} />
           <Stack.Screen name="day/[date]" options={{ title: 'Day · cal' }} />
+          <Stack.Screen name="month" options={{ title: 'Month · cal' }} />
           <Stack.Screen name="list" options={{ title: 'List · cal' }} />
           <Stack.Screen name="event/new" options={{ title: 'New event · cal' }} />
           <Stack.Screen name="event/[id]/index" options={{ title: 'Event · cal' }} />

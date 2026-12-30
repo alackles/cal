@@ -30,6 +30,46 @@ const TINT = {
   dark: { normal: 0.34, fyi: 0.17, dashed: 0.12 },
 };
 
+/** An occurrence's colors and edges, from its treatment. Shared with the month view. */
+export function useEventLook(occ: Occurrence) {
+  const p = usePalette();
+  const tint = useIsDark() ? TINT.dark : TINT.light;
+  const d = occ.display;
+  const fyi = d.treatment === 'fyi';
+  const important = d.treatment === 'important';
+  const border: ViewStyle = d.dashed
+    ? { borderWidth: 1.5, borderStyle: 'dashed', borderColor: d.color }
+    : important
+      ? { borderWidth: 2, borderColor: d.color }
+      : {};
+  return {
+    fyi,
+    important,
+    undecided: d.treatment === 'undecided',
+    fill: mix(d.color, p.surface, d.dashed ? tint.dashed : fyi ? tint.fyi : tint.normal),
+    /** Width of the solid bar on the left. */
+    bar: d.dashed ? 0 : important ? 6 : fyi ? 2 : 4,
+    border,
+  };
+}
+
+/** What a screen reader says for an event: everything the look shows, in words. */
+export function eventLabel(occ: Occurrence, calendarName: string, fmt: ReturnType<typeof useFmt>): string {
+  const d = occ.display;
+  return [
+    occ.title,
+    `${calendarName}'s calendar`,
+    occ.all_day ? 'all day' : fmt.range(new Date(occ.start), new Date(occ.end)),
+    d.dashed && 'maybe',
+    d.treatment === 'important' && 'important',
+    occ.calendar_id === 'charlie' ? takersCue(d.treatment) : d.treatment === 'fyi' && 'just so you know',
+    d.source_badge && 'from Outlook',
+    occ.recurring && 'repeats',
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
 type Props = {
   occ: Occurrence;
   calendarName: string;
@@ -43,47 +83,22 @@ type Props = {
 export function EventBlock({ occ, calendarName, calendarColor, variant, heightPx, onPress, style }: Props) {
   const p = usePalette();
   const fmt = useFmt();
-  const tint = useIsDark() ? TINT.dark : TINT.light;
+  const { fill, bar, border, fyi, important, undecided } = useEventLook(occ);
   const d = occ.display;
-  const fyi = d.treatment === 'fyi';
-  const important = d.treatment === 'important';
-  const undecided = d.treatment === 'undecided';
-  const charlies = occ.calendar_id === 'charlie';
   const start = new Date(occ.start);
   const end = new Date(occ.end);
 
   // Meta text sits on a tinted fill, so plain inkMuted can fall below AA there.
   const meta = mix(p.ink, p.inkMuted, 0.5);
-  const fill = mix(d.color, p.surface, d.dashed ? tint.dashed : fyi ? tint.fyi : tint.normal);
-  const bar = d.dashed ? 0 : important ? 6 : fyi ? 2 : 4;
-  const border: ViewStyle = d.dashed
-    ? { borderWidth: 1.5, borderStyle: 'dashed', borderColor: d.color }
-    : important
-      ? { borderWidth: 2, borderColor: d.color }
-      : {};
 
   const roomy = variant === 'day' || (heightPx ?? 0) >= 36;
   const showTime = !occ.all_day && !fyi && roomy;
   const titleLines = variant === 'allDay' ? 1 : Math.max(1, Math.floor(((heightPx ?? 40) - (showTime ? 18 : 4)) / 17));
-  const when = occ.all_day ? 'all day' : fmt.range(start, end);
-
-  const label = [
-    occ.title,
-    `${calendarName}'s calendar`,
-    when,
-    d.dashed && 'maybe',
-    important && 'important',
-    charlies ? takersCue(d.treatment) : fyi && 'just so you know',
-    d.source_badge && 'from Outlook',
-    occ.recurring && 'repeats',
-  ]
-    .filter(Boolean)
-    .join(', ');
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={eventLabel(occ, calendarName, fmt)}
       onPress={onPress}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.block,

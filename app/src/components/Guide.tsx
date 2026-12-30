@@ -90,7 +90,7 @@ export function Guide() {
               )}
 
               <Text style={[styles.section, { color: p.inkMuted }]}>Whose, and where from</Text>
-              {row(null, 'A · K · C', 'on each event: whose calendar it’s on (Acacia, Katie, Charlie).')}
+              {row(null, 'A · K · C', 'on each event: whose calendar it’s on (Acacia, Katie, Charlie). The month view leaves the letters out; go by color there.')}
               {row(
                 null,
                 'Color',
@@ -110,8 +110,8 @@ export function Guide() {
                 <>
                   <Text style={[styles.section, { color: p.inkMuted }]}>Keys</Text>
                   <Text style={[styles.text, { color: p.ink }]}>
-                    {glyph('← →')} back and forward · {glyph('t')} today · {glyph('d')} {glyph('w')} {glyph('l')} day,
-                    week, list · {glyph('?')} this guide · {glyph('Esc')} close it
+                    {glyph('← →')} back and forward · {glyph('t')} today · {glyph('d')} {glyph('w')} {glyph('m')}{' '}
+                    {glyph('l')} day, week, month, list · {glyph('?')} this guide · {glyph('Esc')} close it
                   </Text>
                 </>
               )}

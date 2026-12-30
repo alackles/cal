@@ -103,11 +103,27 @@ EVENTS = [
         dict(attendance_mode="background", rule="FREQ=WEEKLY;COUNT=6"),
     ),
     ("pediatrician", "charlie", "Acacia", "Pediatrician (checkup)", 4, "15:00", 30, {}),
+    # A crowded day, the second Wednesday: more than a month cell can hold.
+    ("haircut", "katie", "Katie", "Haircut", 10, "08:30", 45, {}),
+    ("advising", "acacia", "Acacia", "Advising drop-ins", 10, "11:30", 60, {}),
+    ("piano", "acacia", "Acacia", "Piano tuner", 10, "13:00", 60, dict(salience="important")),
+    (
+        "openstudio",
+        "katie",
+        "Katie",
+        "Open pottery studio",
+        10,
+        "17:00",
+        120,
+        dict(attendance_mode="background"),
+    ),
+    ("concert", "charlie", "Katie", "Winter sing-along", 10, "18:30", 60, {}),
     # Outlook events come from the made-up feed (backend/dev/outlook-sample.ics) instead.
 ]
 # (key, calendar, creator, title, first weekday, number of days, extras)
 ALL_DAY = [
     ("grandma", "charlie", "Katie", "Grandma visiting", 5, 3, {}),
+    ("aunt", "katie", "Katie", "Aunt June visiting", 11, 6, dict(salience="important")),
     ("library", "katie", "Katie", "Library books due", 1, 1, dict(salience="fyi")),
 ]
 # (user, tag name, color, event keys)
