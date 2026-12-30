@@ -1,10 +1,10 @@
 # Handoff
 
-*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19, updated 2026-12-30 (month view on dev). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
+*Rewritten at each stopping point, not appended (see CLAUDE.md). Last rewritten 2026-12-19, updated 2026-12-30 (month view live). Older versions are in git history: `git log -p docs/HANDOFF.md`.*
 
 ## Where things stand
 
-**Phases 1–3 are done** (DECISIONS.md: 2026-12-18 for Phase 1; 2026-12-19 for Phases 2 and 3, each with its drift note). Production (`svc:cal`) holds the household's real events and mirrors Acacia's work Outlook calendar every 5 minutes; she can set FYI/Important and Plan/Maybe on her Outlook events under Edit. Katie's iPhone has the weekly widget. **The month view is built and on dev (2026-12-30), waiting for her check; it isn't released.** After it comes Phase 4, the Household calendar, which starts with a plan and mockups for her approval (DESIGN.md, Roadmap). The rules for her reports:
+**Phases 1–3 are done** (DECISIONS.md: 2026-12-18 for Phase 1; 2026-12-19 for Phases 2 and 3, each with its drift note). Production (`svc:cal`) holds the household's real events and mirrors Acacia's work Outlook calendar every 5 minutes; she can set FYI/Important and Plan/Maybe on her Outlook events under Edit. Katie's iPhone has the weekly widget. **The month view is live (2026-12-30).** Next is Phase 4, the Household calendar, which starts with a plan and mockups for her approval (DESIGN.md, Roadmap). The rules for her reports:
 
 - **Bugs** (it does something other than what was agreed): fix them, check them, and release them straight away (`deploy/release.sh`); tell her.
 - **New features** go to dev first (`npm run export` in the working copy) and live only after she has checked them there. Exception: anything that needs real data (like Phase 2's mirror) is checked on production, its screens on dev first.
@@ -47,12 +47,12 @@ What runs on church:
 
 - **2026-12-19, Phase 3, the weekly widget.** Plan approved (iPhone first; a Claude app chat builds it from Claude's brief; rows open their event and the title opens the calendar; the TV's A/K/C colors). Titles stay visible when locked: "leave it off." Step 1 check: "Everything looks good." Built in the Claude app from the brief: "It works, and Katie really likes it!" **Phase 3 done (iPhone).** Katie asked for a month view (Later, below).
 
-- **2026-12-30.** Her fiddly UI changes from the Step 8 check: "The UI changes are done, I like how it looks." Both widgets: "currently happy with how the widget looks so cross off any of these open items", which closes the Phase 3 follow-ups (maybes stay, marked; nothing more to do about titles on a locked phone) and Acacia's Android widget (DECISIONS row). The month view is what she wants to build now.
+- **2026-12-30.** Her fiddly UI changes from the Step 8 check: "The UI changes are done, I like how it looks." Both widgets: "currently happy with how the widget looks so cross off any of these open items", which closes the Phase 3 follow-ups (maybes stay, marked; nothing more to do about titles on a locked phone) and Acacia's Android widget (DECISIONS row). The month view: built, checked ("This looks really good!!") and released the same day.
 
 ## Next actions, in order
 
 1. **Respond to her reports** (rules above).
-2. **The month view** (Katie's request; Acacia wants it now, 2026-12-30, ahead of Phase 4). Built and on dev, per `docs/plans/2026-12-30-month-view.md`. Waiting for her check on her phone and computer (HUMAN.md says what to try), ideally Katie's too. Then fixes, push, and `deploy/release.sh`. The keyboard-shortcut fix ships with it.
+2. **Open question, asked 2026-12-30:** Acacia wants Katie's phone to open on Month and hers on List. The app already remembers the last of Week / Month / List picked, per device (`lib/view.ts`), so one tap on each phone does it. If browsing keeps changing the default, the alternative is a fixed "Opens on" setting; build it only if she asks.
 3. **Phase 4: the Household calendar** (DESIGN, Roadmap). Plan and mockups first.
 4. **Phase 7: email on church, and "Send to work calendar"** (DECISIONS, 2026-12-19). Its design is settled: a switch on every event, anyone can flip it on any event, real titles, emailed invites with updates and cancellations, built on a domain Acacia owns on a plain IMAP/SMTP host. It starts with a round-trip test of whether Exchange keeps cal's UID in the published feed, so the mirror can skip cal's own invites. Nothing to do until then.
 5. **The other phases** are in DESIGN's Roadmap.
@@ -61,7 +61,6 @@ What runs on church:
 
 - **The Household calendar (Phase 4)**: named, no salience, and committing to a town event marks it visually (2026-12-19). The rest of this entry is the earlier sketch. For events that belong to none of us: family visiting, holidays, maybe town events. "Distinct than just 'a third person' … like a meta layer." Ideas Claude floated, none decided: draw it as a backdrop (tinted days, a band, holiday names on day headers) rather than blocks; timed things default to maybes; `town/`'s picks arrive as suggestions you add, via the same ICS reading as the Outlook mirror; holidays from a local list (e.g. the Python `holidays` package), not a feed; a name like "Around" or "Household". Open: its name, whether it has salience, and what committing to a town event does. Mockups were offered for when it comes up. It undoes a DESIGN non-goal, so it needs its own decision.
 
-- **A month view** (Katie's request, relayed by Acacia 2026-12-19, with a screenshot of a phone calendar app's month grid): six week rows, Sunday first, each day a cell holding small colored chips with truncated titles, today circled, months picked from a strip along the top. Not a dependency of the widget, but once it exists the widget's "open the calendar" link could land there. **Built 2026-12-30** (Next actions, 2); delete this entry once it's released.
 - **Location autocomplete** for "Where". Start with places already used in your own events; after that, a free OpenStreetMap search such as Photon. Not Nominatim (its usage policy forbids search-as-you-type), and nothing paid.
 - **Form time pickers show AM/PM on her phone** even though she uses 24h. That's Firefox following the phone's language, not its clock setting. Agreed behavior (follow the device), so left alone; if it bothers her, a typed time field or our own picker would fix it.
 

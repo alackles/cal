@@ -17,7 +17,6 @@ The real calendar is at `https://cal.<tailnet>.ts.net`. The other address (`cal-
 
 What's next:
 
-- **Now:** a month view (Katie's request), on dev for you to check.
 - **4.** The shared Household calendar.
 - **5.** The web app on the home screen.
 - **6.** Notifications (Web Push).
@@ -26,14 +25,11 @@ What's next:
 
 ## To do
 
-- **Check the month view on dev** (`https://cal-dev.<tailnet>.ts.net/month`), on your phone and your computer. Hand it to Katie too, if you can. Things to try:
-  - January 6 is crowded on purpose, and Aunt June visits January 7–12.
-  - On your phone, tap any day. On a computer, click an event, a date, and an empty spot.
-  - Phones: the Day / Week / Month / List buttons now have their own row in every view. Is that too much height?
-  - Can you tell whose events are whose without the letters?
+- On Katie's phone, tap Month once in the calendar, so it opens there. Yours: tap List, if it isn't opening on it already.
 
 ## Done
 
+- **Month view done and live** (2026-12-30): "This looks really good!!"
 - Approved the month view's plan (2026-12-30): color instead of A/K/C letters, one bar for multi-day events, and arrows rather than a month strip.
 - Happy with how the widgets look, and the fiddly UI changes are done (2026-12-30). Next up: the month view.
 - **Phase 3 done** (2026-12-19). Built the widget in the Claude app from Claude's brief: "It works, and Katie really likes it!"
