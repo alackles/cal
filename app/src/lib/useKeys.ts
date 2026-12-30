@@ -1,9 +1,14 @@
-import { useEffect } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { Platform } from 'react-native';
 
-/** Web keyboard shortcuts (← → and t), ignored while typing in a field or while a dialog is open. */
+/**
+ * Web keyboard shortcuts (← → and t), ignored while typing in a field or while
+ * a dialog is open. Only the screen in front listens: the ones you came from
+ * stay mounted underneath, and would each answer the same key.
+ */
 export function useKeys(map: Record<string, () => void>) {
-  useEffect(() => {
+  const listen = useCallback(() => {
     if (Platform.OS !== 'web') return;
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -18,4 +23,5 @@ export function useKeys(map: Record<string, () => void>) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [map]);
+  useFocusEffect(listen);
 }
